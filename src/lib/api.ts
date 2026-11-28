@@ -123,6 +123,8 @@ export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number | "network",
+    readonly code?: string,
+    readonly details?: unknown,
   ) {
     super(message);
     this.name = "ApiError";
@@ -196,7 +198,16 @@ export async function fetchJSON<T>(url: string, init?: RequestInit): Promise<T> 
   });
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    throw new ApiError(friendlyError(res.status, text), res.status);
+    let code: string | undefined;
+    let details: unknown;
+    try {
+      const parsed = JSON.parse(text) as { code?: unknown };
+      if (typeof parsed.code === "string") code = parsed.code;
+      details = parsed;
+    } catch {
+      // Not JSON; the friendly message handles the text.
+    }
+    throw new ApiError(friendlyError(res.status, text), res.status, code, details);
   }
   const raw = await res.text().catch(() => "");
   // A DELETE answers 204 with no body: that is success, not a parse error.
@@ -1595,31 +1606,58 @@ export function deleteCashExpense(id: number) {
 
 export type ImportSource = "bank" | "card";
 
-export function importStatement(
+export async function importStatement(
   account: string,
   rows: { date: string; description: string; amount: number }[],
   dryRun = false,
   source: ImportSource = "bank",
   fileName?: string,
 ) {
-  return fetchJSON<{
+  const payload = { account, rows, dryRun, source, fileName };
+  type Result = {
     ready: number;
     duplicates: number;
     added: number;
     batchId: number | null;
     categorized: number;
     needsReview: number;
-  }>(`/api/import`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ account, rows, dryRun, source, fileName }),
-  });
+  };
+  try {
+    return await fetchJSON<Result>(`/api/import`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } catch (error) {
+    const response =
+      error instanceof ApiError
+        ? (error.details as { details?: { batchId?: unknown } } | undefined)
+        : undefined;
+    const batchId = response?.details?.batchId;
+    if (
+      error instanceof ApiError &&
+      error.status === 503 &&
+      error.code === "postCommitIncomplete" &&
+      typeof batchId === "number"
+    ) {
+      // The rows committed; retry with the returned batch so it finishes the original batch
+      // instead of creating a batch made only of duplicates.
+      return fetchJSON<Result>(`/api/import`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...payload, batchId }),
+      });
+    }
+    throw error;
+  }
 }
 
 export function listStatementImports() {
   return fetchJSON<{
     imports: {
       id: number;
+      /** `sync-<id>`: the history row identifies its sync run, not a batch id. */
+      ref: string;
       createdAt: string;
       fileName: string | null;
       account: string;
@@ -1628,8 +1666,10 @@ export function listStatementImports() {
   }>(`/api/import`);
 }
 
-export function undoStatementImport(batchId: number) {
-  return fetchJSON<{ removed: number }>(`/api/import?batch=${batchId}`, { method: "DELETE" });
+export function undoStatementImport(batch: string | number) {
+  return fetchJSON<{ removed: number }>(`/api/import?batch=${encodeURIComponent(String(batch))}`, {
+    method: "DELETE",
+  });
 }
 
 export interface SheetRowInput {

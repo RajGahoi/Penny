@@ -1,9 +1,10 @@
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect, beforeAll, vi } from "vitest";
 import os from "os";
 import path from "path";
 import fs from "fs";
 
 let POST: typeof import("@/app/api/import/route").POST;
+let GET: typeof import("@/app/api/import/route").GET;
 let DELETE: typeof import("@/app/api/import/route").DELETE;
 let getDb: typeof import("@/server/db/index").getDb;
 
@@ -17,7 +18,7 @@ const req = (body: unknown) =>
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-import-"));
   getDb = (await import("@/server/db/index")).getDb;
-  ({ POST, DELETE } = await import("@/app/api/import/route"));
+  ({ POST, GET, DELETE } = await import("@/app/api/import/route"));
 });
 
 describe("/api/import", () => {
@@ -54,6 +55,36 @@ describe("/api/import", () => {
     expect((await undo.json()).removed).toBe(2);
   });
 
+  it.each([false, true])("undoes a history row with import v2 enabled: %s", async (v2) => {
+    vi.stubEnv("PENNY_IMPORT_V2", "1");
+    try {
+      const account = `History undo ${v2}`;
+      const fileName = `history-${v2}.csv`;
+      const res = await POST(
+        req({
+          account,
+          fileName,
+          rows: [{ date: "2025-06-01", description: "Test charge", amount: -42 }],
+        }),
+      );
+      const saved = await res.json();
+      expect(saved).toMatchObject({ added: 1 });
+      const history = await GET(new Request("http://127.0.0.1/api/import"));
+      const entry = (await history.json()).imports.find(
+        (row: { fileName: string }) => row.fileName === fileName,
+      );
+      expect(entry.undoRef).toBe(`sync-${entry.id}`);
+      expect(entry.id).not.toBe(saved.batchId);
+      vi.stubEnv("PENNY_IMPORT_V2", v2 ? "1" : "");
+      const undo = await DELETE(
+        new Request(`http://127.0.0.1/api/import?batch=${entry.undoRef}`, { method: "DELETE" }),
+      );
+      expect(await undo.json()).toMatchObject(v2 ? { removed: 1, keptAdopted: 0 } : { removed: 1 });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("treats a positive bank row as income", async () => {
     const res = await POST(
       req({
@@ -67,5 +98,32 @@ describe("/api/import", () => {
       .prepare("SELECT kind FROM transactions WHERE account_number = ?")
       .get("בנק הפועלים 999") as { kind: string };
     expect(row.kind).toBe("income");
+  });
+
+  it("resumes the same v2 batch when the retry names it", async () => {
+    vi.stubEnv("PENNY_IMPORT_V2", "1");
+    try {
+      const account = "Recovery 4242";
+      const rows = [{ date: "2025-07-01", description: "Recovery row", amount: -31 }];
+      const first = await POST(req({ account, rows, source: "bank" }));
+      expect(first.status).toBe(200);
+      const saved = (await first.json()) as { batchId: number; added: number };
+      expect(saved.added).toBe(1);
+      getDb()
+        .prepare("UPDATE import_batches SET post_commit_status = 'failed' WHERE id = ?")
+        .run(saved.batchId);
+
+      const retry = await POST(req({ account, rows, source: "bank", batchId: saved.batchId }));
+      expect(retry.status).toBe(200);
+      const resumed = (await retry.json()) as { batchId: number; added: number };
+      expect(resumed.batchId).toBe(saved.batchId);
+      expect(
+        getDb()
+          .prepare("SELECT COUNT(*) AS n FROM transactions WHERE import_batch_id = ?")
+          .get(saved.batchId),
+      ).toEqual({ n: 1 });
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
