@@ -580,8 +580,10 @@ export function ImportWorkbench({ defaultAccountLabel }: { defaultAccountLabel?:
       const balanceAccountId = statementBalanceAccount(
         parse?.balance,
         parse?.header.row ?? 0,
-        normalized,
-        account.id,
+        drafts.map((draft) => ({
+          rowIndex: draft.rowIndex,
+          accountId: draft.accountId ?? account.id,
+        })),
       );
       let firstBatch = 0;
       let added = 0;

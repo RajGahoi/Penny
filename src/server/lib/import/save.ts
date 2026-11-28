@@ -42,6 +42,8 @@ export interface SaveImportInput {
   groupId?: string | null;
   chunkIndex?: number | null;
   clientToken?: string | null;
+  /** Resume a batch whose rows committed but whose post-commit pass failed. */
+  resumeBatchId?: number | null;
   mappingJson?: string | null;
   headerJson?: string | null;
   profileFingerprint?: string | null;
@@ -71,6 +73,20 @@ const REVIEW_CODES = new Set([
 export function saveImport(input: SaveImportInput): SaveImportResult {
   const account = getAccount(input.workspaceId, input.accountId);
   if (!account) throw new ApiError("account is required", 400, "accountMissing");
+
+  if (input.resumeBatchId != null) {
+    const existing = getImportBatch(input.workspaceId, input.resumeBatchId);
+    if (!existing) throw new ApiError("Import batch not found", 404, "batchNotFound");
+    if (existing.status === "undone")
+      throw new ApiError("This import was undone", 409, "importUndone");
+    if (existing.accountId != null && existing.accountId !== input.accountId)
+      throw new ApiError(
+        "The import batch belongs to another account",
+        400,
+        "batchAccountMismatch",
+      );
+    return finishExistingBatch(existing, input.workspaceId);
+  }
 
   // A token replay must return the batch it already committed before the file-hash gate sees
   // the same file again and answers 409.
@@ -173,6 +189,15 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
   const origin = provider === "cash" ? "manual" : "file";
   const db = getDb();
   const hashCounts = new Map<string, number>();
+  // A stored row already holds a sequence for its hash; new rows must start past every one of
+  // them. A row returned early as a duplicate still occupies its content occurrence, so the next
+  // identical row inserts at the following sequence instead of colliding and being dropped.
+  for (const candidate of stored) {
+    if (!candidate.dedupHash) continue;
+    const next = (candidate.dedupSequence ?? 0) + 1;
+    if (next > (hashCounts.get(candidate.dedupHash) ?? 0))
+      hashCounts.set(candidate.dedupHash, next);
+  }
   const outcomes: SaveImportResult["rows"] = [];
   const counts = { added: 0, duplicates: 0, skipped: 0, errors: 0, adopted: 0 };
 

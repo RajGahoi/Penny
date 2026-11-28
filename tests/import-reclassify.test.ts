@@ -26,15 +26,16 @@ function insertTxn(input: {
   syncRunId: number;
   hash: string;
   kind?: string;
+  currency?: string;
 }): number {
   return Number(
     getDb()
       .prepare(
         `INSERT INTO transactions
            (workspace_id, account_number, account_id, date, processed_date, original_amount,
-            original_currency, charged_amount, description, type, status, provider, sync_run_id,
-            dedup_hash, kind, kind_source, category_origin, import_batch_id)
-         VALUES (1, ?, ?, ?, ?, ?, 'ILS', ?, ?, 'normal', 'completed', 'file', ?, ?,
+            original_currency, charged_amount, charged_currency, description, type, status, provider,
+            sync_run_id, dedup_hash, kind, kind_source, category_origin, import_batch_id)
+         VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'normal', 'completed', 'file', ?, ?,
                  ?, 'default', 'none', ?)`,
       )
       .run(
@@ -43,7 +44,9 @@ function insertTxn(input: {
         input.date,
         input.date,
         input.chargedAmount,
+        input.currency ?? "ILS",
         input.chargedAmount,
+        input.currency ?? "ILS",
         input.description,
         input.syncRunId,
         input.hash,
@@ -156,5 +159,70 @@ describe("reclassifyTransactions", () => {
       .prepare("SELECT kind FROM transactions WHERE dedup_hash = 'transfer-current'")
       .get() as { kind: string };
     expect(current.kind).toBe("expense");
+  });
+
+  it("does not treat a same-amount charge in another currency as coverage", () => {
+    const { syncRunId, bank, card, batchId } = fixture();
+    insertTxn({
+      accountId: bank.id,
+      accountNumber: bank.number,
+      date: "2026-05-10",
+      description: "???? ?????",
+      chargedAmount: -1000,
+      batchId,
+      syncRunId,
+      hash: "bill-currency",
+    });
+    insertTxn({
+      accountId: card.id,
+      accountNumber: card.number,
+      date: "2026-05-01",
+      description: "USD purchase",
+      chargedAmount: -1000,
+      currency: "USD",
+      batchId,
+      syncRunId,
+      hash: "charge-currency",
+    });
+
+    reclassifyBatch(1, batchId);
+
+    const bill = getDb()
+      .prepare("SELECT kind FROM transactions WHERE dedup_hash = 'bill-currency'")
+      .get() as { kind: string };
+    expect(bill.kind).toBe("expense");
+  });
+
+  it("does not treat charges after the bill date as coverage", () => {
+    const { syncRunId, bank, card, batchId } = fixture();
+    insertTxn({
+      accountId: bank.id,
+      accountNumber: bank.number,
+      date: "2026-04-10",
+      description: "???? ?????",
+      chargedAmount: -1000,
+      batchId,
+      syncRunId,
+      hash: "bill-late",
+    });
+    for (const [index, charge] of [400, 600].entries()) {
+      insertTxn({
+        accountId: card.id,
+        accountNumber: card.number,
+        date: `2026-04-2${index}`,
+        description: `Late purchase ${index + 1}`,
+        chargedAmount: -charge,
+        batchId,
+        syncRunId,
+        hash: `charge-late-${index + 1}`,
+      });
+    }
+
+    reclassifyBatch(1, batchId);
+
+    const bill = getDb()
+      .prepare("SELECT kind FROM transactions WHERE dedup_hash = 'bill-late'")
+      .get() as { kind: string };
+    expect(bill.kind).toBe("expense");
   });
 });

@@ -17,6 +17,9 @@ export interface DedupeRow {
 
 export interface StoredCandidate extends DedupeRow {
   id: number;
+  /** Stored occurrence identity, when the caller selected it, so a new row can start after it. */
+  dedupHash?: string | null;
+  dedupSequence?: number | null;
 }
 
 type MatchStatus = "new" | "duplicate" | "possibleDuplicate";

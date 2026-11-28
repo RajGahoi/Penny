@@ -4,11 +4,13 @@ import os from "os";
 import path from "path";
 
 let insertTransactions: typeof import("@/server/db/queries/transactions").insertTransactions;
+let insertFileImport: typeof import("@/server/db/queries/transactions").insertFileImport;
 let createLegacySyncRun: typeof import("@/server/db/queries/imports").createLegacySyncRun;
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-sync-identity-"));
   insertTransactions = (await import("@/server/db/queries/transactions")).insertTransactions;
+  insertFileImport = (await import("@/server/db/queries/transactions")).insertFileImport;
   createLegacySyncRun = (await import("@/server/db/queries/imports")).createLegacySyncRun;
 });
 
@@ -70,6 +72,56 @@ describe("sync dedup account identity", () => {
       getDb()
         .prepare(
           "SELECT COUNT(*) AS n FROM transactions WHERE workspace_id = 1 AND account_number = '5555'",
+        )
+        .get(),
+    ).toEqual({ n: 2 });
+  });
+
+  it("matches a legacy and an identity occurrence without inserting a third copy", async () => {
+    const repeat = {
+      ...txn,
+      accountNumber: "6666",
+      date: "2026-12-01",
+      processedDate: "2026-12-01",
+      originalAmount: -77,
+      chargedAmount: -77,
+      description: "Repeat purchase",
+    };
+    const first = insertTransactions(
+      1,
+      [repeat],
+      "leumi",
+      null as unknown as number,
+      createLegacySyncRun(1, null),
+    );
+    expect(first.added).toBe(1);
+
+    const file = insertFileImport(
+      1,
+      "6666",
+      [
+        { date: "2026-12-01", description: "Repeat purchase", amount: -77, seq: 0 },
+        { date: "2026-12-01", description: "Repeat purchase", amount: -77, seq: 1 },
+      ],
+      "bank",
+    );
+    expect(file.added).toBe(1);
+
+    const again = insertTransactions(
+      1,
+      [repeat, repeat],
+      "leumi",
+      null as unknown as number,
+      createLegacySyncRun(1, null),
+    );
+    expect(again.added).toBe(0);
+    expect(again.updated).toBe(2);
+
+    const { getDb } = await import("@/server/db");
+    expect(
+      getDb()
+        .prepare(
+          "SELECT COUNT(*) AS n FROM transactions WHERE workspace_id = 1 AND account_number = '6666'",
         )
         .get(),
     ).toEqual({ n: 2 });

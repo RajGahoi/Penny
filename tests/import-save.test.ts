@@ -420,4 +420,73 @@ describe("saveImport replay and atomicity", () => {
         .get("atomic-failure-token"),
     ).toEqual({ n: 0 });
   });
+
+  it("keeps a repeated row after its twin was stored", () => {
+    const account = resolveAccount(1, {
+      provider: "leumi",
+      kind: "bank",
+      number: "repeat-save",
+      label: "Repeat save",
+      create: true,
+    })!.account;
+    const [row] = rowsFor(account.id);
+    const first = saveImport({
+      workspaceId: 1,
+      accountId: account.id,
+      origin: "upload",
+      rows: [row],
+    });
+    expect(first.added).toBe(1);
+
+    const second = saveImport({
+      workspaceId: 1,
+      accountId: account.id,
+      origin: "upload",
+      rows: [row, { ...row, rowIndex: row.rowIndex + 1000 }],
+    });
+    expect(second.added).toBe(1);
+    expect(second.duplicates).toBe(1);
+    const stored = getDb()
+      .prepare(
+        "SELECT dedup_sequence AS seq FROM transactions WHERE account_id = ? ORDER BY dedup_sequence",
+      )
+      .all(account.id) as { seq: number }[];
+    expect(stored.map((entry) => entry.seq)).toEqual([0, 1]);
+  });
+
+  it("resumes a batch by id after its post-commit pass failed", () => {
+    const account = resolveAccount(1, {
+      provider: "leumi",
+      kind: "bank",
+      number: "resume-by-id",
+      label: "Resume by id",
+      create: true,
+    })!.account;
+    const rows = rowsFor(account.id);
+    const first = saveImport({
+      workspaceId: 1,
+      accountId: account.id,
+      origin: "upload",
+      rows,
+    });
+    expect(first.added).toBe(3);
+    getDb()
+      .prepare("UPDATE import_batches SET post_commit_status = 'failed' WHERE id = ?")
+      .run(first.batchId);
+
+    const resumed = saveImport({
+      workspaceId: 1,
+      accountId: account.id,
+      origin: "upload",
+      rows,
+      resumeBatchId: first.batchId,
+    });
+    expect(resumed.batchId).toBe(first.batchId);
+    expect(getImportBatch(1, first.batchId)?.postCommitStatus).toBe("completed");
+    expect(
+      getDb()
+        .prepare("SELECT COUNT(*) AS n FROM transactions WHERE import_batch_id = ?")
+        .get(first.batchId),
+    ).toEqual({ n: 3 });
+  });
 });

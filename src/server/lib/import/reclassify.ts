@@ -17,6 +17,7 @@ interface ReclassifyRow {
   kind_source: string;
   category_origin: string;
   category_id: number | null;
+  currency: string;
 }
 
 const SAFE_SOURCES = new Set(["default", "sign", "pattern", "sync"]);
@@ -34,16 +35,22 @@ function hasCardCoverage(
   const db = getDb();
   const single = db
     .prepare(
-      `SELECT 1 FROM transactions t JOIN accounts a ON a.id = t.account_id
+      `SELECT 1 FROM transactions t
+       JOIN accounts a ON a.id = t.account_id
+       JOIN transactions bill ON bill.id = ?
        WHERE t.workspace_id = ? AND t.id != ? AND a.kind = 'card'
-         AND abs(julianday(substr(t.date, 1, 10)) - julianday(substr(?, 1, 10))) <= 45
+         AND julianday(substr(?, 1, 10)) - julianday(substr(t.date, 1, 10)) BETWEEN 0 AND 45
          AND (
            t.linked_txn_id = ? OR t.transfer_pair_id = ?
-           OR abs(abs(t.charged_amount) - ?) <= ?
+           OR (
+             abs(abs(t.charged_amount) - ?) <= ?
+             AND COALESCE(t.charged_currency, t.original_currency)
+               = COALESCE(bill.charged_currency, bill.original_currency)
+           )
          )
        LIMIT 1`,
     )
-    .get(workspaceId, id, date, id, id, Math.abs(amount), tolerance);
+    .get(id, workspaceId, id, date, id, id, Math.abs(amount), tolerance);
   if (single !== undefined) return true;
   // A bill can be covered by several completed purchases in the same period (400 + 600 = 1000).
   // Look for a contiguous run on one card account whose sum matches within tolerance.
@@ -57,7 +64,7 @@ function hasCardCoverage(
          AND t.status = 'completed' AND t.charged_amount < 0 AND t.is_excluded = 0
          AND COALESCE(t.charged_currency, t.original_currency)
            = COALESCE(bill.charged_currency, bill.original_currency)
-         AND abs(julianday(substr(t.date, 1, 10)) - julianday(substr(?, 1, 10))) <= 45
+         AND julianday(substr(?, 1, 10)) - julianday(substr(t.date, 1, 10)) BETWEEN 0 AND 45
        ORDER BY t.account_id, t.date, t.id`,
     )
     .all(id, workspaceId, id, date) as { accountId: number; amount: number }[];
@@ -88,6 +95,7 @@ function hasTransferPair(
   accountNumber: string,
   date: string,
   amount: number,
+  currency: string,
 ): boolean {
   return (
     getDb()
@@ -98,11 +106,21 @@ function hasTransferPair(
              (? IS NOT NULL AND account_id IS NOT NULL AND account_id != ?)
              OR ((? IS NULL OR account_id IS NULL) AND account_number != ?)
            )
+           AND COALESCE(charged_currency, original_currency) = ?
            AND abs(julianday(substr(date, 1, 10)) - julianday(substr(?, 1, 10))) <= 2
          LIMIT 1`,
       )
-      .get(workspaceId, id, -amount, accountId, accountId, accountId, accountNumber, date) !==
-    undefined
+      .get(
+        workspaceId,
+        id,
+        -amount,
+        accountId,
+        accountId,
+        accountId,
+        accountNumber,
+        currency,
+        date,
+      ) !== undefined
   );
 }
 
@@ -129,7 +147,8 @@ function reclassifyTransactions(
   const rows = db
     .prepare(
       `SELECT id, account_id, account_number, date, description, charged_amount, kind, kind_source,
-              category_origin, category_id
+              category_origin, category_id,
+              COALESCE(charged_currency, original_currency) AS currency
        FROM transactions WHERE ${where.join(" AND ")}`,
     )
     .all(...params) as ReclassifyRow[];
@@ -182,6 +201,7 @@ function reclassifyTransactions(
           row.account_number,
           row.date,
           row.charged_amount,
+          row.currency,
         ),
         allPositive: false,
       });

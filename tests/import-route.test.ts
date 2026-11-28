@@ -99,4 +99,31 @@ describe("/api/import", () => {
       .get("בנק הפועלים 999") as { kind: string };
     expect(row.kind).toBe("income");
   });
+
+  it("resumes the same v2 batch when the retry names it", async () => {
+    vi.stubEnv("PENNY_IMPORT_V2", "1");
+    try {
+      const account = "Recovery 4242";
+      const rows = [{ date: "2025-07-01", description: "Recovery row", amount: -31 }];
+      const first = await POST(req({ account, rows, source: "bank" }));
+      expect(first.status).toBe(200);
+      const saved = (await first.json()) as { batchId: number; added: number };
+      expect(saved.added).toBe(1);
+      getDb()
+        .prepare("UPDATE import_batches SET post_commit_status = 'failed' WHERE id = ?")
+        .run(saved.batchId);
+
+      const retry = await POST(req({ account, rows, source: "bank", batchId: saved.batchId }));
+      expect(retry.status).toBe(200);
+      const resumed = (await retry.json()) as { batchId: number; added: number };
+      expect(resumed.batchId).toBe(saved.batchId);
+      expect(
+        getDb()
+          .prepare("SELECT COUNT(*) AS n FROM transactions WHERE import_batch_id = ?")
+          .get(saved.batchId),
+      ).toEqual({ n: 1 });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

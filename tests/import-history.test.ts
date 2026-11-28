@@ -114,4 +114,59 @@ describe("import history and undo", () => {
     reclassifyWorkspace(ws);
     expect(bill()).toEqual({ kind: "transfer" });
   });
+
+  it("does not link a statement to a same-numbered account of another kind", async () => {
+    const { getDb } = await import("@/server/db");
+    const { createAccountResult } = await import("@/server/db/queries/accounts");
+    const { insertFileImport } = await import("@/server/db/queries/transactions");
+    const bank = createAccountResult(1, {
+      provider: "leumi",
+      kind: "bank",
+      number: "kind-1234",
+      label: "Kind bank",
+      currency: "ILS",
+    }).account;
+    insertFileImport(
+      ws,
+      "kind-1234",
+      [{ date: "2026-07-01", description: "Card kind row", amount: -10, seq: 0 }],
+      "card",
+    );
+    const row = getDb()
+      .prepare(
+        "SELECT account_id AS accountId FROM transactions WHERE workspace_id = ? AND description = ?",
+      )
+      .get(ws, "Card kind row") as { accountId: number | null };
+    expect(row.accountId).not.toBe(bank.id);
+    expect(row.accountId).toBeNull();
+  });
+
+  it("resolves a legacy statement in ILS, not a same-numbered USD account", async () => {
+    const { getDb } = await import("@/server/db");
+    const { createAccountResult } = await import("@/server/db/queries/accounts");
+    const { insertFileImport } = await import("@/server/db/queries/transactions");
+    const usd = createAccountResult(1, {
+      provider: "leumi",
+      kind: "bank",
+      number: "usd-77777",
+      label: "USD account",
+      currency: "USD",
+    }).account;
+    insertFileImport(
+      ws,
+      "usd-77777",
+      [{ date: "2026-08-01", description: "Ils amount row", amount: -20, seq: 0 }],
+      "bank",
+    );
+    const row = getDb()
+      .prepare(
+        "SELECT account_id AS accountId FROM transactions WHERE workspace_id = ? AND description = ?",
+      )
+      .get(ws, "Ils amount row") as { accountId: number | null };
+    expect(row.accountId).not.toBe(usd.id);
+    const account = getDb()
+      .prepare("SELECT provider, currency FROM accounts WHERE id = ?")
+      .get(row.accountId) as { provider: string; currency: string } | undefined;
+    expect(account).toMatchObject({ provider: "file", currency: "ILS" });
+  });
 });

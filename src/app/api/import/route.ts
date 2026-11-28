@@ -29,6 +29,7 @@ export const POST = handle("import", async (request: Request) => {
     dryRun?: unknown;
     source?: unknown;
     fileName?: unknown;
+    batchId?: unknown;
   }>(request);
   const account = typeof body.account === "string" ? body.account.trim().slice(0, 40) : "";
   if (!account) return bad("account is required");
@@ -91,6 +92,8 @@ export const POST = handle("import", async (request: Request) => {
       rows: normalized,
       fileName,
       sourceFormat: "text",
+      resumeBatchId:
+        typeof body.batchId === "number" && Number.isInteger(body.batchId) ? body.batchId : null,
     });
     return NextResponse.json({
       dryRun: false,
@@ -118,12 +121,18 @@ export const GET = handle("import", async (request: Request) => {
 export const DELETE = handle("import", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const ref = (new URL(request.url).searchParams.get("batch") ?? "").trim();
-  if (importV2Enabled(workspaceId)) {
+  // Explicit references keep their namespace even when v2 is off: a `sync-<id>` that names a
+  // v2 batch must undo that batch, not fall through to the legacy row delete and leave it saved.
+  if (/^(?:batch-|sync-|sheet-)/.test(ref)) {
     const id = resolveBatchId(workspaceId, ref);
     if (id != null) return NextResponse.json(deleteImportBatch(workspaceId, id));
-    // A v2 batch that does not exist is a bad explicit reference. A bare number or `sync-<id>`
-    // may name a legacy import made before v2, so it falls through to the legacy path.
     if (/^(?:batch-|sheet-)/.test(ref)) return bad("invalid batch");
+  }
+  if (importV2Enabled(workspaceId)) {
+    // A bare number is a v2 batch id while the flag is on; `sync-<id>` without a v2 batch and
+    // other names may still be legacy imports, so they fall through.
+    const id = resolveBatchId(workspaceId, ref);
+    if (id != null) return NextResponse.json(deleteImportBatch(workspaceId, id));
   }
   // History rows identify their sync run as `sync-<id>`; a bare number is still accepted.
   const legacy = /^(?:sync-)?(\d+)$/.exec(ref);

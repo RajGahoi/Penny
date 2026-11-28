@@ -485,8 +485,8 @@ describe("workbench account and balance helpers", () => {
       { rowIndex: 4, accountId: 8 },
       { rowIndex: 5, accountId: 7 },
     ];
-    expect(statementBalanceAccount({ rowIndex: 0 }, 2, rows, 9)).toBe(8);
-    expect(statementBalanceAccount({ rowIndex: 9 }, 2, rows, 9)).toBe(9);
-    expect(statementBalanceAccount(null, 2, rows, 9)).toBeNull();
+    expect(statementBalanceAccount({ rowIndex: 0 }, 2, rows)).toBe(8);
+    expect(statementBalanceAccount({ rowIndex: 9 }, 2, rows)).toBeNull();
+    expect(statementBalanceAccount(null, 2, rows)).toBeNull();
   });
 });

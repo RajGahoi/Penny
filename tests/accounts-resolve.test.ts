@@ -101,6 +101,76 @@ describe("account resolution", () => {
       accounts.resolveAccount(1, { provider: "leumi", label: "Household", create: false }),
     ).toBeNull();
   });
+
+  it("finds the eligible account when providers share a label", () => {
+    const leumi = accounts.createAccountResult(1, {
+      provider: "leumi",
+      kind: "bank",
+      number: "label-leumi",
+      label: "Shared Label",
+      currency: "ILS",
+    }).account;
+    const hapoalim = accounts.createAccountResult(1, {
+      provider: "hapoalim",
+      kind: "bank",
+      number: "label-hapoalim",
+      label: "Shared Label",
+      currency: "ILS",
+    }).account;
+    expect(
+      accounts.resolveAccount(1, {
+        provider: "hapoalim",
+        label: "Shared Label",
+        create: false,
+      })?.account.id,
+    ).toBe(hapoalim.id);
+    expect(
+      accounts.resolveAccount(1, { provider: "leumi", label: "Shared Label", create: false })
+        ?.account.id,
+    ).toBe(leumi.id);
+    const cross = accounts.resolveAccount(1, {
+      provider: "file",
+      label: "Shared Label",
+      create: false,
+    });
+    expect(cross?.ambiguous).toBe(true);
+    expect(cross?.candidates.map((account) => account.id).sort()).toEqual(
+      [leumi.id, hapoalim.id].sort(),
+    );
+  });
+
+  it("applies the requested account kind when resolving by label", () => {
+    const bank = accounts.createAccountResult(1, {
+      provider: "file",
+      kind: "bank",
+      number: "label-kind-bank",
+      label: "Kind Label",
+      currency: "ILS",
+    }).account;
+    const card = accounts.createAccountResult(1, {
+      provider: "file",
+      kind: "card",
+      number: "label-kind-card",
+      label: "Kind Label",
+      currency: "ILS",
+    }).account;
+    expect(
+      accounts.resolveAccount(1, {
+        provider: "file",
+        kind: "card",
+        label: "Kind Label",
+        create: false,
+      })?.account.id,
+    ).toBe(card.id);
+    expect(
+      accounts.resolveAccount(1, {
+        provider: "file",
+        kind: "bank",
+        label: "Kind Label",
+        create: false,
+      })?.account.id,
+    ).toBe(bank.id);
+  });
 });
 
 describe("linked account balances", () => {

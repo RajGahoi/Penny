@@ -87,4 +87,22 @@ describe("import history undo reference", () => {
     expect((await result.json()).removed).toBe(1);
     expect(listFileImports(1).some((row) => row.id === latest.id)).toBe(false);
   });
+
+  it("undos a v2 import through sync-<id> after v2 is disabled", async () => {
+    setImportV2(1, true);
+    const response = await POST(req({ account: "Disabled 999", rows, source: "bank" }));
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as { batchId: number; added: number };
+    expect(body.added).toBe(1);
+
+    const latest = listFileImports(1)[0];
+    expect(latest.ref).toBe(`sync-${latest.id}`);
+    expect(latest.id).not.toBe(body.batchId);
+
+    setImportV2(1, false);
+    const result = await undo(latest.ref);
+    expect(result.status).toBe(200);
+    expect((await result.json()).removed).toBe(1);
+    expect(getImportBatch(1, body.batchId)?.status).toBe("undone");
+  });
 });

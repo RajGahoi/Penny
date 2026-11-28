@@ -637,6 +637,8 @@ export interface StoredImportCandidate {
   identifier: string | null;
   installmentNumber: number | null;
   installmentTotal: number | null;
+  dedupHash: string;
+  dedupSequence: number;
 }
 
 /** Stored rows of one account within a date range, for the duplicate scorer. */
@@ -651,7 +653,8 @@ export function storedImportCandidates(
     .prepare(
       `SELECT t.id, a.id AS accountId, substr(t.date, 1, 10) AS date, t.description,
               t.charged_amount AS signedAmount, t.identifier,
-              t.installment_number AS installmentNumber, t.installment_total AS installmentTotal
+              t.installment_number AS installmentNumber, t.installment_total AS installmentTotal,
+              t.dedup_hash AS dedupHash, t.dedup_sequence AS dedupSequence
        FROM accounts a JOIN transactions t ON t.workspace_id = a.workspace_id
        WHERE a.workspace_id = ? AND a.id = ?
          AND (t.account_id = a.id OR (

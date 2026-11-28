@@ -110,6 +110,50 @@ export function getAccountByLabel(workspaceId: number, label: string): Account |
   );
 }
 
+/**
+ * Accounts whose label or alias matches, with the provider/currency/kind constraints applied
+ * before the choice. A same-named account on another provider must not hide the eligible one.
+ */
+function labelCandidates(
+  workspaceId: number,
+  label: string,
+  filters: {
+    provider: string | null;
+    currency: string;
+    kind: "bank" | "card" | "other" | null;
+  },
+): Account[] {
+  const conditions = [
+    "a.workspace_id = ?",
+    "(a.label = ? COLLATE NOCASE OR al.normalized_alias = ?)",
+  ];
+  const params: (string | number)[] = [workspaceId, label, normalizeAccountAlias(label)];
+  if (filters.provider) {
+    conditions.push("a.provider = ?");
+    params.push(filters.provider);
+  }
+  if (filters.currency) {
+    conditions.push("a.currency = ?");
+    params.push(filters.currency);
+  }
+  if (filters.kind) {
+    conditions.push("a.kind = ?");
+    params.push(filters.kind);
+  }
+  const rows = getDb()
+    .prepare(
+      `SELECT ${ACCOUNT_COLUMNS_A} FROM accounts a
+       LEFT JOIN account_aliases al
+         ON al.account_id = a.id AND al.workspace_id = a.workspace_id
+       WHERE ${conditions.join(" AND ")}
+       ORDER BY a.id`,
+    )
+    .all(...params) as Account[];
+  const matches = new Map<number, Account>();
+  for (const account of rows) matches.set(account.id, account);
+  return [...matches.values()];
+}
+
 export interface CreateAccountInput {
   provider?: string;
   kind?: "bank" | "card" | "other";
@@ -266,25 +310,17 @@ export function resolveAccount(
   const label = (input.label ?? "").trim();
   if (label) {
     // A real bank/card provider resolves labels within its own accounts; "file"/"cash"/no
-    // provider may still match a bank account by label, as before.
-    const providerMatches = (account: Account) =>
-      crossProviderLookup || !provider || account.provider === provider;
-    const byAlias = getAccountByAlias(workspaceId, label);
-    if (
-      byAlias &&
-      providerMatches(byAlias) &&
-      (!currency || byAlias.currency === currency) &&
-      (!kind || byAlias.kind === kind)
-    )
-      return { account: byAlias, created: false, ambiguous: false, candidates: [byAlias] };
-    const byLabel = getAccountByLabel(workspaceId, label);
-    if (
-      byLabel &&
-      providerMatches(byLabel) &&
-      (!currency || byLabel.currency === currency) &&
-      (!kind || byLabel.kind === kind)
-    )
-      return { account: byLabel, created: false, ambiguous: false, candidates: [byLabel] };
+    // provider may still match a bank account by label, as before. Filter inside the query:
+    // another provider's same-named account must not hide the eligible one.
+    const candidates = labelCandidates(workspaceId, label, {
+      provider: crossProviderLookup || !provider ? null : provider,
+      currency,
+      kind,
+    });
+    if (candidates.length === 1)
+      return { account: candidates[0], created: false, ambiguous: false, candidates };
+    if (candidates.length > 1)
+      return { account: candidates[0], created: false, ambiguous: true, candidates };
   }
   const reference = crossProviderLookup ? label || number : "";
   if (reference) {

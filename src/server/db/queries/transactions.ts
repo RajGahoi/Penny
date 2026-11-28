@@ -88,7 +88,8 @@ export function insertTransactions(
   let updated = 0;
   const cardExplainsBill = hasCardCredential(workspaceId);
 
-  const hashCounts = new Map<string, number>();
+  const occurrenceCounts = new Map<string, number>();
+  const usedTwinIds = new Set<number>();
   const accountIds = new Map<string, number | null>();
   const accountIdFor = (accountNumber: string): number | null => {
     if (accountIds.has(accountNumber)) return accountIds.get(accountNumber) ?? null;
@@ -105,11 +106,11 @@ export function insertTransactions(
     return id;
   };
 
-  const existingLinkedCountStmt = db.prepare(
-    "SELECT COUNT(*) as count FROM transactions WHERE workspace_id = ? AND dedup_hash = ? AND account_id IS ?",
+  const existingAtStmt = db.prepare(
+    "SELECT 1 FROM transactions WHERE workspace_id = ? AND dedup_hash = ? AND dedup_sequence = ? AND (account_id IS ? OR (account_id IS NULL AND account_number = ? AND provider = ?)) LIMIT 1",
   );
-  const existingUnlinkedCountStmt = db.prepare(
-    "SELECT COUNT(*) as count FROM transactions WHERE workspace_id = ? AND dedup_hash = ? AND account_id IS NULL AND account_number = ? AND provider = ?",
+  const existingUnlinkedAtStmt = db.prepare(
+    "SELECT 1 FROM transactions WHERE workspace_id = ? AND dedup_hash = ? AND dedup_sequence = ? AND account_id IS NULL AND account_number = ? AND provider = ? LIMIT 1",
   );
 
   const insertStmt = db.prepare(`
@@ -166,38 +167,34 @@ export function insertTransactions(
   const batchInsert = db.transaction(() => {
     for (const txn of transactions) {
       const accountId = accountIdFor(txn.accountNumber);
-      const existingCountFor = (hash: string): number => {
-        const linked =
-          accountId == null
-            ? 0
-            : (
-                existingLinkedCountStmt.get(workspaceId, hash, accountId) as {
-                  count: number;
-                }
-              ).count;
-        const unlinked = (
-          existingUnlinkedCountStmt.get(workspaceId, hash, txn.accountNumber, provider) as {
-            count: number;
-          }
-        ).count;
-        return linked + unlinked;
-      };
       // Keep the legacy account-number hash when this account already has such a row, so an
       // upgrade does not duplicate history. New rows hash the account identity so two providers
-      // with the same number no longer collide.
+      // with the same number no longer collide. An existing occurrence is matched on either
+      // hash: a legacy row stays on its hash, while a file row stored under the identity hash
+      // is adopted instead of inserting a third copy.
       const legacyHash = dedupHashFor(txn);
       const identityHash =
         accountId == null ? legacyHash : dedupHashFor(txn, `${accountId}:${provider}`);
-      const legacyCount = existingCountFor(legacyHash);
-      const identityCount =
-        identityHash === legacyHash ? legacyCount : existingCountFor(identityHash);
-      const hash = identityCount > 0 || legacyCount === 0 ? identityHash : legacyHash;
-      const existingCount = hash === identityHash ? identityCount : legacyCount;
+      const occurrenceKey = `${legacyHash}|${identityHash}`;
+      const sequence = occurrenceCounts.get(occurrenceKey) ?? 0;
+      occurrenceCounts.set(occurrenceKey, sequence + 1);
+      const existsAt = (hash: string): boolean =>
+        accountId == null
+          ? existingUnlinkedAtStmt.get(workspaceId, hash, sequence, txn.accountNumber, provider) !==
+            undefined
+          : existingAtStmt.get(
+              workspaceId,
+              hash,
+              sequence,
+              accountId,
+              txn.accountNumber,
+              provider,
+            ) !== undefined;
+      const legacyExists = identityHash !== legacyHash && existsAt(legacyHash);
+      const identityExists = existsAt(identityHash);
+      const hash = legacyExists && !identityExists ? legacyHash : identityHash;
+      const exists = hash === legacyHash ? legacyExists : identityExists;
 
-      const batchCount = (hashCounts.get(hash) ?? 0) + 1;
-      hashCounts.set(hash, batchCount);
-
-      const sequence = batchCount - 1;
       const kind = detectKind(txn.description, provider, txn.chargedAmount, { cardExplainsBill });
 
       const params = {
@@ -228,24 +225,24 @@ export function insertTransactions(
         merchantKey: normalizeMerchant(txn.description),
       };
 
-      const twin = (
-        batchCount > existingCount
-          ? fileTwinStmt.get(
-              workspaceId,
-              txn.accountNumber,
-              roundCents(txn.chargedAmount),
-              params.date,
-              accountId,
-              params.date,
-            )
-          : exactFileTwin.get(workspaceId, hash, sequence, accountId)
-      ) as { id: number } | undefined;
+      let twin = exists
+        ? (exactFileTwin.get(workspaceId, hash, sequence, accountId) as { id: number } | undefined)
+        : (fileTwinStmt.get(
+            workspaceId,
+            txn.accountNumber,
+            roundCents(txn.chargedAmount),
+            params.date,
+            accountId,
+            params.date,
+          ) as { id: number } | undefined);
+      if (twin && usedTwinIds.has(twin.id)) twin = undefined;
       if (twin) {
+        usedTwinIds.add(twin.id);
         adoptStmt.run({ ...params, id: twin.id });
         updated++;
       } else {
         const result = insertStmt.run(params);
-        if (batchCount > existingCount) added++;
+        if (!exists) added++;
         else if (result.changes > 0) updated++;
       }
     }
@@ -1369,13 +1366,18 @@ function resolveStatementAccount(
   source: "bank" | "card",
   create = false,
 ) {
-  return resolveAccount(workspaceId, {
+  const resolved = resolveAccount(workspaceId, {
     provider: "file",
     kind: source,
     number: account,
     label: account,
+    // insertFileImport writes ILS amounts; a same-numbered USD account is not the destination.
+    currency: "ILS",
     create,
   });
+  // A lone account-number match of the wrong kind is not this statement's destination.
+  if (resolved && resolved.account.kind !== source) return null;
+  return resolved;
 }
 
 /** Stored rows of one account from a day before `from` to a day after `to` (bank sync and earlier files alike). */

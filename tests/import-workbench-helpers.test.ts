@@ -41,10 +41,13 @@ describe("import workbench account hints", () => {
       accountId: index === 0 ? 8 : 7,
     }));
     // The latest balance sits on the second row, owned by account 7, not the first group.
-    expect(statementBalanceAccount(balance, headerRow, normalized, 9)).toBe(7);
+    expect(statementBalanceAccount(balance, headerRow, normalized)).toBe(7);
   });
 
-  it("does not attach a balance when no row carries it", () => {
-    expect(statementBalanceAccount(null, 0, [], 9)).toBeNull();
+  it("does not fall back to the selector when the carrier row cannot be resolved", () => {
+    const rows = [{ rowIndex: 2, accountId: null }];
+    expect(statementBalanceAccount({ rowIndex: 0 }, 0, rows)).toBeNull();
+    expect(statementBalanceAccount({ rowIndex: 0 }, 0, [])).toBeNull();
+    expect(statementBalanceAccount(null, 0, [])).toBeNull();
   });
 });

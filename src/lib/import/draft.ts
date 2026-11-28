@@ -204,10 +204,11 @@ export function clearDefaultAccountStamp(
 export function statementBalanceAccount(
   balance: { rowIndex: number } | null | undefined,
   headerRow: number,
-  rows: readonly { rowIndex: number; accountId: number }[],
-  fallbackAccountId: number,
+  rows: readonly { rowIndex: number; accountId: number | null }[],
 ): number | null {
   if (!balance) return null;
   const rowIndex = balance.rowIndex + headerRow + 2;
-  return rows.find((row) => row.rowIndex === rowIndex)?.accountId ?? fallbackAccountId;
+  // The balance belongs to its carrier row. If that row cannot be resolved, do not move the
+  // balance to the selector's default account.
+  return rows.find((row) => row.rowIndex === rowIndex)?.accountId ?? null;
 }
