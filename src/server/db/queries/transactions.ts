@@ -193,7 +193,7 @@ export function insertTransactions(
       const legacyExists = identityHash !== legacyHash && existsAt(legacyHash);
       const identityExists = existsAt(identityHash);
       const hash = legacyExists && !identityExists ? legacyHash : identityHash;
-      const exists = hash === legacyHash ? legacyExists : identityExists;
+      const exists = legacyExists || identityExists;
 
       const kind = detectKind(txn.description, provider, txn.chargedAmount, { cardExplainsBill });
 

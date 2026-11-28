@@ -1629,20 +1629,23 @@ export async function importStatement(
       body: JSON.stringify(payload),
     });
   } catch (error) {
-    const details =
-      error instanceof ApiError ? (error.details as { batchId?: unknown } | undefined) : undefined;
+    const response =
+      error instanceof ApiError
+        ? (error.details as { details?: { batchId?: unknown } } | undefined)
+        : undefined;
+    const batchId = response?.details?.batchId;
     if (
       error instanceof ApiError &&
       error.status === 503 &&
       error.code === "postCommitIncomplete" &&
-      typeof details?.batchId === "number"
+      typeof batchId === "number"
     ) {
       // The rows committed; retry with the returned batch so it finishes the original batch
       // instead of creating a batch made only of duplicates.
       return fetchJSON<Result>(`/api/import`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...payload, batchId: details.batchId }),
+        body: JSON.stringify({ ...payload, batchId }),
       });
     }
     throw error;

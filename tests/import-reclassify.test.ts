@@ -2,11 +2,13 @@ import { beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { isCardBill } from "@/lib/import/patterns";
 
 let getDb: typeof import("@/server/db/index").getDb;
 let createAccountResult: typeof import("@/server/db/queries/accounts").createAccountResult;
 let createImportBatch: typeof import("@/server/db/queries/imports").createImportBatch;
 let reclassifyBatch: typeof import("@/server/lib/import/reclassify").reclassifyBatch;
+const CARD_BILL = "\u05d7\u05d9\u05d5\u05d1 \u05db\u05e8\u05d8\u05d9\u05e1";
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-import-reclassify-"));
@@ -27,6 +29,7 @@ function insertTxn(input: {
   hash: string;
   kind?: string;
   currency?: string;
+  workspaceId?: number;
 }): number {
   return Number(
     getDb()
@@ -35,10 +38,11 @@ function insertTxn(input: {
            (workspace_id, account_number, account_id, date, processed_date, original_amount,
             original_currency, charged_amount, charged_currency, description, type, status, provider,
             sync_run_id, dedup_hash, kind, kind_source, category_origin, import_batch_id)
-         VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'normal', 'completed', 'file', ?, ?,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'normal', 'completed', 'file', ?, ?,
                  ?, 'default', 'none', ?)`,
       )
       .run(
+        input.workspaceId ?? 1,
         input.accountNumber,
         input.accountId,
         input.date,
@@ -56,23 +60,38 @@ function insertTxn(input: {
   );
 }
 
-function fixture() {
+function isolatedWorkspace(): number {
+  const db = getDb();
+  const existing = db
+    .prepare("SELECT id FROM workspaces WHERE slug = 'reclassify-isolated'")
+    .get() as { id: number } | undefined;
+  if (existing) return existing.id;
+  return Number(
+    db
+      .prepare(
+        "INSERT INTO workspaces (name, slug) VALUES ('Reclassify isolated', 'reclassify-isolated')",
+      )
+      .run().lastInsertRowid,
+  );
+}
+
+function fixture(workspaceId = 1) {
   const db = getDb();
   const syncRunId = Number(
     db
       .prepare(
-        "INSERT INTO sync_runs (workspace_id, provider, status, scrape_from_date, started_at) VALUES (1, 'file', 'completed', '1970-01-01', '2026-01-01')",
+        "INSERT INTO sync_runs (workspace_id, provider, status, scrape_from_date, started_at) VALUES (?, 'file', 'completed', '1970-01-01', '2026-01-01')",
       )
-      .run().lastInsertRowid,
+      .run(workspaceId).lastInsertRowid,
   );
-  const bank = createAccountResult(1, {
+  const bank = createAccountResult(workspaceId, {
     provider: "file",
     kind: "bank",
     number: "1111",
     label: "Bank 1111",
     currency: "ILS",
   }).account;
-  const card = createAccountResult(1, {
+  const card = createAccountResult(workspaceId, {
     provider: "file",
     kind: "card",
     number: "2222",
@@ -80,7 +99,7 @@ function fixture() {
     currency: "ILS",
   }).account;
   const batchId = createImportBatch({
-    workspaceId: 1,
+    workspaceId,
     accountId: bank.id,
     syncRunId,
     origin: "upload",
@@ -162,18 +181,22 @@ describe("reclassifyTransactions", () => {
   });
 
   it("does not treat a same-amount charge in another currency as coverage", () => {
-    const { syncRunId, bank, card, batchId } = fixture();
+    const workspaceId = isolatedWorkspace();
+    const { syncRunId, bank, card, batchId } = fixture(workspaceId);
+    expect(isCardBill(CARD_BILL)).toBe(true);
     insertTxn({
+      workspaceId,
       accountId: bank.id,
       accountNumber: bank.number,
       date: "2026-05-10",
-      description: "???? ?????",
+      description: CARD_BILL,
       chargedAmount: -1000,
       batchId,
       syncRunId,
       hash: "bill-currency",
     });
     insertTxn({
+      workspaceId,
       accountId: card.id,
       accountNumber: card.number,
       date: "2026-05-01",
@@ -185,7 +208,7 @@ describe("reclassifyTransactions", () => {
       hash: "charge-currency",
     });
 
-    reclassifyBatch(1, batchId);
+    reclassifyBatch(workspaceId, batchId);
 
     const bill = getDb()
       .prepare("SELECT kind FROM transactions WHERE dedup_hash = 'bill-currency'")
@@ -194,12 +217,15 @@ describe("reclassifyTransactions", () => {
   });
 
   it("does not treat charges after the bill date as coverage", () => {
-    const { syncRunId, bank, card, batchId } = fixture();
+    const workspaceId = isolatedWorkspace();
+    const { syncRunId, bank, card, batchId } = fixture(workspaceId);
+    expect(isCardBill(CARD_BILL)).toBe(true);
     insertTxn({
+      workspaceId,
       accountId: bank.id,
       accountNumber: bank.number,
       date: "2026-04-10",
-      description: "???? ?????",
+      description: CARD_BILL,
       chargedAmount: -1000,
       batchId,
       syncRunId,
@@ -207,6 +233,7 @@ describe("reclassifyTransactions", () => {
     });
     for (const [index, charge] of [400, 600].entries()) {
       insertTxn({
+        workspaceId,
         accountId: card.id,
         accountNumber: card.number,
         date: `2026-04-2${index}`,
@@ -218,7 +245,7 @@ describe("reclassifyTransactions", () => {
       });
     }
 
-    reclassifyBatch(1, batchId);
+    reclassifyBatch(workspaceId, batchId);
 
     const bill = getDb()
       .prepare("SELECT kind FROM transactions WHERE dedup_hash = 'bill-late'")

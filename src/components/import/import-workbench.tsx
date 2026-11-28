@@ -555,7 +555,22 @@ export function ImportWorkbench({ defaultAccountLabel }: { defaultAccountLabel?:
     if (!account || normalized.length === 0) return;
     setSaving(true);
     setError(null);
-    const fingerprint = JSON.stringify({ rows: normalized, includePossible });
+    // The balance destination depends on the selected account, so it is part of the retry
+    // fingerprint. Otherwise changing the selector could send one statement balance to two accounts.
+    const balanceAccountId = statementBalanceAccount(
+      parse?.balance,
+      parse?.header.row ?? 0,
+      drafts.map((draft) => ({
+        rowIndex: draft.rowIndex,
+        accountId: draft.accountId ?? account.id,
+      })),
+    );
+    const fingerprint = JSON.stringify({
+      rows: normalized,
+      includePossible,
+      balanceAccountId,
+      balance: balanceAccountId != null ? parse?.balance : null,
+    });
     if (pendingSave && pendingSave.fingerprint !== fingerprint) {
       parseError(new Error(t("partialEditBlocked")));
       setSaving(false);
@@ -575,16 +590,6 @@ export function ImportWorkbench({ defaultAccountLabel }: { defaultAccountLabel?:
       // Keep the same token and group across a retry so already-committed chunks replay instead
       // of becoming a second batch.
       setPendingSave({ groupId, token, fingerprint });
-      // The balance belongs to the account of the row that carried the balance cell, never to
-      // whichever account happens to be saved first.
-      const balanceAccountId = statementBalanceAccount(
-        parse?.balance,
-        parse?.header.row ?? 0,
-        drafts.map((draft) => ({
-          rowIndex: draft.rowIndex,
-          accountId: draft.accountId ?? account.id,
-        })),
-      );
       let firstBatch = 0;
       let added = 0;
       let duplicates = 0;
