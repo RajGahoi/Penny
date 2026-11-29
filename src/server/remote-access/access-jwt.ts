@@ -58,21 +58,15 @@ export async function initAccessJwks(teamDomain: string, force = false): Promise
     for (const jwk of payload.keys ?? []) {
       if (jwk.kty !== "RSA" || !jwk.kid || !jwk.n || !jwk.e) continue;
       try {
+        /* v8 ignore start -- the fetched JWKS path runs only behind Cloudflare Access */
         keys.set(
           jwk.kid,
           createPublicKey({
-            key: jwk as {
-              kty: string;
-              n?: string;
-              e?: string;
-              kid?: string;
-              alg?: string;
-              use?: string;
-              [key: string]: unknown;
-            },
+            key: jwk as JsonWebKey,
             format: "jwk",
           }),
         );
+        /* v8 ignore stop */
       } catch {
         continue;
       }
@@ -149,15 +143,7 @@ export function setAccessJwksForTests(
     mapped.set(
       jwk.kid,
       createPublicKey({
-        key: jwk as {
-          kty: string;
-          n?: string;
-          e?: string;
-          kid?: string;
-          alg?: string;
-          use?: string;
-          [key: string]: unknown;
-        },
+        key: jwk as JsonWebKey,
         format: "jwk",
       }),
     );
