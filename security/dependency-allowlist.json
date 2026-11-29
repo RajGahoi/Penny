@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "comment": "Exact integrity pins for the third-party scraper stack. A change to any version, tarball or lifecycle-script flag requires updating this file in the same reviewed PR. Regenerate intentionally with `npm run security:deps:update` after reviewing the lockfile diff.",
+  "packages": {
+    "israeli-bank-scrapers": {
+      "version": "6.13.0",
+      "resolved": "https://registry.npmjs.org/israeli-bank-scrapers/-/israeli-bank-scrapers-6.13.0.tgz",
+      "integrity": "sha512-xDG+v9BK1BvueJs+oUXN01PXSLhaYGhajUM3rUZXdYGPFDH2CJuNHdZC0VTj63CQSogW2FIuGWSHs9LD5iM89w==",
+      "license": "MIT"
+    },
+    "@sergienko4/israeli-bank-scrapers": {
+      "version": "10.1.1",
+      "resolved": "https://registry.npmjs.org/@sergienko4/israeli-bank-scrapers/-/israeli-bank-scrapers-10.1.1.tgz",
+      "integrity": "sha512-8VUQtEafC+rV8AMcRm1A8Gf5rLttqg7VMsEZk7kMhnGnTAduwHat4k+W1j4VMMu+K9MbnLDgVOV3ZnwHX+7BWQ==",
+      "license": "PolyForm-Noncommercial-1.0.0"
+    },
+    "israeli-pension-scrapers": {
+      "version": "0.1.0",
+      "resolved": "https://registry.npmjs.org/israeli-pension-scrapers/-/israeli-pension-scrapers-0.1.0.tgz",
+      "integrity": "sha512-9je7IKmLPXnrkwHSf/IIzCBc24N5uOik0tnE5Q7a/zZMxCpmJe+PETZE0KrEmG7uxtqIeRMEQx45+lSMQcsWyw==",
+      "license": "MIT"
+    },
+    "puppeteer": {
+      "version": "24.43.1",
+      "resolved": "https://registry.npmjs.org/puppeteer/-/puppeteer-24.43.1.tgz",
+      "integrity": "sha512-/FSOViCrqRdb1HDocpsM9Z1giA71gTQPUt3SpHGVRALKAy/rJr1fLFYZW9F23qPxqVxTHQnbh/5B5opJST3kAw==",
+      "license": "Apache-2.0",
+      "allowInstallScript": true,
+      "why": "Its postinstall downloads a browser; Penny uses the system Chromium, so the script is skipped by ignore-scripts."
+    },
+    "puppeteer-extra": {
+      "version": "3.3.6",
+      "resolved": "https://registry.npmjs.org/puppeteer-extra/-/puppeteer-extra-3.3.6.tgz",
+      "integrity": "sha512-rsLBE/6mMxAjlLd06LuGacrukP2bqbzKCLzV1vrhHFavqQE/taQ2UXv3H5P0Ls7nsrASa+6x3bDbXHpqMwq+7A==",
+      "license": "MIT"
+    },
+    "puppeteer-extra-plugin-stealth": {
+      "version": "2.11.2",
+      "resolved": "https://registry.npmjs.org/puppeteer-extra-plugin-stealth/-/puppeteer-extra-plugin-stealth-2.11.2.tgz",
+      "integrity": "sha512-bUemM5XmTj9i2ZerBzsk2AN5is0wHMNE6K0hXBzBXOzP5m5G3Wl0RHhiqKeHToe/uIH8AoZiGhc1tCkLZQPKTQ==",
+      "license": "MIT"
+    },
+    "@puppeteer/browsers": {
+      "version": "2.13.2",
+      "resolved": "https://registry.npmjs.org/@puppeteer/browsers/-/browsers-2.13.2.tgz",
+      "integrity": "sha512-5EUZSUIc37H6aIXyWO0Z4y8NlF8NnjgmqeQgOGiswAU7pY0HOo16ho4+alIWmSfdZnjqBRawMsP3I5YqLSn6kw==",
+      "license": "Apache-2.0"
+    },
+    "boopface": {
+      "version": "0.8.0",
+      "resolved": "https://registry.npmjs.org/boopface/-/boopface-0.8.0.tgz",
+      "integrity": "sha512-V3VI+SoCqopipRNQqNrRmMbtSFMQTY6CnvMMtYMgIa8WIAtF+6nWTyPQISVpA974un0FFKpo7lYGQ+zUTLlk4w==",
+      "license": "MIT"
+    },
+    "unpdf": {
+      "version": "2.2.1",
+      "resolved": "https://registry.npmjs.org/unpdf/-/unpdf-2.2.1.tgz",
+      "integrity": "sha512-tstQpe/fhxkDGY1ZtpejwnU14QZ9w0SYLo9lIZooB1zQ7QXVE4t+SBQUN/2a9+EBg9UrrO2bWlqdzV+UtoebHw==",
+      "license": "MIT"
+    }
+  }
+}

@@ -32,6 +32,8 @@ jobs:
       - run: npm ci --ignore-scripts
         env:
           PUPPETEER_SKIP_DOWNLOAD: "1"
+      - run: npm run security:deps
+      - run: npm run security:signatures
       - run: npm test
       - run: npm run desktop:build
       - name: Collect the installers

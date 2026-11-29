@@ -16,6 +16,8 @@ COPY package.json package-lock.json ./
 # No dependency install scripts: better-sqlite3 and sharp ship prebuilt binaries, and Chromium comes from Debian.
 RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY . .
+# The reviewed allowlist and npm registry signatures must match before tests or a runtime image.
+RUN npm run security:deps && npm run security:signatures
 # Tests run as part of the build: if they fail, no image is produced and the running version stays.
 RUN npm test
 RUN npm run build && npm prune --omit=dev --no-audit --no-fund

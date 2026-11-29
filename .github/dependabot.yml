@@ -5,13 +5,22 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly, day: sunday, time: "06:00", timezone: Asia/Jerusalem }
+    # Give a compromised or broken release time to be yanked before a bot PR arrives. Security
+    # updates can still be requested manually; the allowlist guard makes every scraper change visible.
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+      semver-minor-days: 7
+      semver-patch-days: 3
     open-pull-requests-limit: 5
     groups:
       bank-scrapers:
-        patterns: ["israeli-bank-scrapers", "@sergienko4/israeli-bank-scrapers", "israeli-pension-scrapers"]
+        patterns:
+          ["israeli-bank-scrapers", "@sergienko4/israeli-bank-scrapers", "israeli-pension-scrapers"]
       minor-and-patch:
         update-types: [minor, patch]
-        exclude-patterns: ["israeli-bank-scrapers", "@sergienko4/israeli-bank-scrapers", "israeli-pension-scrapers"]
+        exclude-patterns:
+          ["israeli-bank-scrapers", "@sergienko4/israeli-bank-scrapers", "israeli-pension-scrapers"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

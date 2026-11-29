@@ -6,12 +6,12 @@ deploy it, almost none of the assumptions hold.
 
 ## Assets
 
-| Asset | Location | How it's protected |
-|-------|----------|--------------------|
-| Bank credentials | `data/penny.db` (`bank_credentials` table) | Encrypted with AES-256-GCM |
-| Claude API key | `data/penny.db` (`settings` table) | Encrypted with AES-256-GCM |
-| Encryption key | `data/.encryption-key` | File permissions `0o600` (owner read-write only). **Not encrypted itself.** |
-| Transaction data | `data/penny.db` (`transactions` table) | Plaintext inside the SQLite file |
+| Asset            | Location                                   | How it's protected                                                          |
+| ---------------- | ------------------------------------------ | --------------------------------------------------------------------------- |
+| Bank credentials | `data/penny.db` (`bank_credentials` table) | Encrypted with AES-256-GCM                                                  |
+| Claude API key   | `data/penny.db` (`settings` table)         | Encrypted with AES-256-GCM                                                  |
+| Encryption key   | `data/.encryption-key`                     | File permissions `0o600` (owner read-write only). **Not encrypted itself.** |
+| Transaction data | `data/penny.db` (`transactions` table)     | Plaintext inside the SQLite file                                            |
 
 ## What's protected at rest
 
@@ -172,9 +172,31 @@ Configured in `next.config.ts`:
 The credential-touching libraries are pinned to exact versions in
 `package.json` (no caret prefix):
 
-- `israeli-bank-scrapers` — scrapes your bank with your password
+- `israeli-bank-scrapers` and `@sergienko4/israeli-bank-scrapers` — scrape
+  your bank with your password
+- `israeli-pension-scrapers` — scrapes pension providers
+- `puppeteer`, `puppeteer-extra` and its stealth plugin — drive the browser
 - `better-sqlite3` — reads/writes the DB file
 - `@anthropic-ai/sdk` — sends data to Claude
+
+Those packages are also protected by a reviewed allowlist
+([`security/dependency-allowlist.json`](security/dependency-allowlist.json)):
+`npm run security:deps` fails if a version, tarball, registry, license or
+lifecycle script changes without updating the allowlist in the same PR.
+`npm run security:signatures` verifies npm registry signatures and
+attestations, and every install path uses `npm ci --ignore-scripts`
+(`.npmrc`, CI, Dockerfile and the release workflow) so dependency install
+scripts never run. Dependabot waits for a cooldown before proposing updates,
+and scraper updates are grouped for review.
+
+These controls reduce the chance of a malicious dependency release; they do
+not sandbox a compromised package that is already running. The scrapers run
+in the server process and can read the database, encryption key and any
+credential the process can decrypt. **See
+[docs/supply-chain.md](docs/supply-chain.md) for the threat model, update
+procedure and the recommended process/network isolation work.** If a scraper
+compromise is suspected, assume secrets were exposed: change bank passwords,
+restore a pre-compromise backup, and rotate the encryption and API keys.
 
 Run `npm run security:audit` to check for known vulnerabilities, and
 `npm run security:outdated` to see if anything is out of date. Re-audit
@@ -218,14 +240,14 @@ application provably never executes, and each entry is documented above.
 
 ## Threats this design accepts
 
-| Threat | Why we accept it |
-|--------|------------------|
-| Local attacker with file system access | Out of scope for a local app. Use full-disk encryption. |
-| Compromised laptop / malware | Out of scope. Don't run untrusted code. |
-| Supply chain attack on a transitive dependency | Real, mitigated by pinning + `npm audit`. |
-| Bank changes its UI and the scraper breaks | Library updates fix this; we pin so they don't auto-upgrade. |
-| Bank blocks/flags automated logins | Possible. Many banks tolerate it; some don't. |
-| Memory dump of the Node.js process | If you can do this you've already won. |
+| Threat                                         | Why we accept it                                             |
+| ---------------------------------------------- | ------------------------------------------------------------ |
+| Local attacker with file system access         | Out of scope for a local app. Use full-disk encryption.      |
+| Compromised laptop / malware                   | Out of scope. Don't run untrusted code.                      |
+| Supply chain attack on a transitive dependency | Real, mitigated by pinning + `npm audit`.                    |
+| Bank changes its UI and the scraper breaks     | Library updates fix this; we pin so they don't auto-upgrade. |
+| Bank blocks/flags automated logins             | Possible. Many banks tolerate it; some don't.                |
+| Memory dump of the Node.js process             | If you can do this you've already won.                       |
 
 ## What to do if you're more paranoid
 

@@ -24,7 +24,7 @@ jobs:
       - run: npm ci --ignore-scripts
         env:
           PUPPETEER_SKIP_DOWNLOAD: "1"
-      - run: npx next typegen   # route types (PageProps) are generated, not committed
+      - run: npx next typegen # route types (PageProps) are generated, not committed
       - run: npx tsc --noEmit
       - run: npm run lint
       - run: npm run check:anonymity
@@ -78,6 +78,8 @@ jobs:
       - run: npm ci --ignore-scripts
         env:
           PUPPETEER_SKIP_DOWNLOAD: "1"
+      - run: npm run security:deps
+      - run: npm run security:signatures
       - run: npm run security:audit:gate
 
   # Vulnerable dependencies, committed secrets and Dockerfile misconfiguration. Fails on HIGH and

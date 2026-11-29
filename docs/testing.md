@@ -21,7 +21,7 @@ that owns it instead of at "something in the app".
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Unit              | most of `tests/*.test.ts`                                                                                                                                                                                   | Budget maths, tax and pension rules, CSV/OFX parsing, dedupe, redaction helpers                                                                                         |
 | Route integration | `tests/api-contract.test.ts`, `*-route.test.ts`, `api-boundaries.test.ts`                                                                                                                                   | A real handler against a real SQLite database answers 4xx (never 5xx) to bad input                                                                                      |
-| Security sweeps   | `tests/security-policy.test.ts`, `tests/security-headers.test.ts`, `tests/proxy.test.ts`, `tests/host-guard.test.ts`, `tests/lan-access.test.ts`, `tests/user-access.test.ts`, `tests/access-route.test.ts` | Every API path is 401 signed out, 403 for a foreign workspace, and only the documented routes are member-reachable; CSP and browser headers cannot be weakened silently |
+| Security sweeps   | `tests/security-policy.test.ts`, `tests/security-headers.test.ts`, `tests/proxy.test.ts`, `tests/host-guard.test.ts`, `tests/lan-access.test.ts`, `tests/user-access.test.ts`, `tests/access-route.test.ts`, `tests/dependency-allowlist.test.ts` | Every API path is 401 signed out, 403 for a foreign workspace, and only the documented routes are member-reachable; CSP and browser headers cannot be weakened silently |
 | Privacy           | `tests/privacy.test.ts`, `tests/backup*.test.ts`, `tests/portable-backup.test.ts`                                                                                                                           | Diagnostics, connected-account lists and exports never carry a secret; backups stay encrypted                                                                           |
 | End to end        | `e2e/app.spec.ts`, `e2e/api-security.spec.ts`                                                                                                                                                               | Real production server: headers on real responses, CSRF rejection, 4xx-not-500, and the screens people actually use                                                     |
 
@@ -79,7 +79,7 @@ npx vitest run tests/api-contract.test.ts
 npx playwright test                 # end to end, builds and serves on port 3100
 npm run test:coverage               # same suites + coverage floors, writes coverage/lcov.info
 npm run lint && npx tsc --noEmit && npm run format:check
-npm run security:audit:gate         # fails on a new critical advisory
+npm run security:gate              # allowlist + registry signatures + critical advisories
 ```
 
 The Vitest suites use a temporary `PENNY_DATA_DIR` per file, so they never read or write
