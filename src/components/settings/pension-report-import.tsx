@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { FileUp } from "lucide-react";
 import { InfoTip } from "@/components/ui/info-tip";
 import { importPensionReport, listPensionReports } from "@/lib/api";
+import { parsePensionReportCsv } from "@/lib/pension-report-csv";
 import { formatLastSync } from "@/lib/formatters";
 import { useFormatterLabels } from "@/lib/i18n-data";
 import { shekels } from "@/lib/money";
@@ -21,9 +22,15 @@ export function PensionReportImport() {
 
   const upload = useMutation({
     mutationFn: async (file: File) => {
+      const text = await file.text();
+      if (file.name.toLowerCase().endsWith(".csv")) {
+        const report = parsePensionReportCsv(text);
+        if (typeof report === "string") throw new Error(report);
+        return importPensionReport(report);
+      }
       let json: unknown;
       try {
-        json = JSON.parse(await file.text());
+        json = JSON.parse(text);
       } catch {
         throw new Error(t("reportInvalidJson"));
       }
@@ -54,7 +61,7 @@ export function PensionReportImport() {
         <input
           id="pension-report-file"
           type="file"
-          accept="application/json,.json"
+          accept="application/json,.json,.csv,text/csv"
           className="peer sr-only"
           aria-disabled={upload.isPending}
           onChange={(e) => {
@@ -76,6 +83,13 @@ export function PensionReportImport() {
           className="text-footnote text-primary underline underline-offset-4"
         >
           {t("reportExample")}
+        </a>
+        <a
+          href="/pension-report.example.csv"
+          download
+          className="text-footnote text-primary underline underline-offset-4"
+        >
+          {t("reportExampleCsv")}
         </a>
       </div>
       <p className="mt-2 text-caption text-pretty text-muted-foreground" role="status">

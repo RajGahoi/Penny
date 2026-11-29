@@ -1,0 +1,3 @@
+asOf,member,source,totalSavings,type,name,provider,policyNumber,balance,feeDeposit,feeBalance,employer,status,joinDate,lastDeposit,regularDeposit,insuredSalary,expectedAnnuity,expectedAnnuityWithDeposits
+2026-06-30,דנה כהן,CSV,150000,pension,קרן פנסיה,מגדל,12345,100000,1.5,0.15,סופר טק,active,2018-01-01,2026-06-01,1500,12000,4500,4300
+2026-06-30,דנה כהן,CSV,150000,keren_hishtalmut,השתלמות,הראל,67890,50000,1.0,0.1,סופר טק,active,2020-01-01,2026-06-01,500,,,

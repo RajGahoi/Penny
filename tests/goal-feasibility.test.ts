@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { goalsFit, monthsBetween } from "@/lib/goal-feasibility";
+﻿import { describe, expect, it } from "vitest";
+import { goalSuccessProbability, goalsFit, monthsBetween } from "@/lib/goal-feasibility";
 
 const today = new Date(2026, 0, 15); // Jan 2026
 
@@ -55,5 +55,53 @@ describe("goalsFit", () => {
     const [first, second] = goalsFit([a, b], 1500, today);
     expect([first.id, first.allocated, first.slipMonths]).toEqual([3, 1000, 0]);
     expect([second.id, second.allocated, second.reach]).toEqual([7, 500, "2027-01"]);
+  });
+});
+
+describe("goalSuccessProbability", () => {
+  it("returns certainty for an already-funded goal", () => {
+    expect(
+      goalSuccessProbability({ gap: 0, monthlySaving: 0, monthlyVolatility: 0, months: 0 })
+        .probability,
+    ).toBe(1);
+  });
+
+  it("returns zero when there is no time or no saving", () => {
+    expect(
+      goalSuccessProbability({ gap: 1000, monthlySaving: 500, monthlyVolatility: 100, months: 0 })
+        .probability,
+    ).toBe(0);
+    expect(
+      goalSuccessProbability({ gap: 1000, monthlySaving: 0, monthlyVolatility: 100, months: 12 })
+        .probability,
+    ).toBe(0);
+  });
+
+  it("is certain with no volatility when the projection covers the gap", () => {
+    expect(
+      goalSuccessProbability({ gap: 6000, monthlySaving: 500, monthlyVolatility: 0, months: 12 }),
+    ).toMatchObject({ probability: 1, projected: 6000 });
+    expect(
+      goalSuccessProbability({ gap: 9000, monthlySaving: 500, monthlyVolatility: 0, months: 12 })
+        .probability,
+    ).toBe(0);
+  });
+
+  it("moves with the monthly amount", () => {
+    const low = goalSuccessProbability({
+      gap: 12000,
+      monthlySaving: 500,
+      monthlyVolatility: 200,
+      months: 12,
+    }).probability;
+    const high = goalSuccessProbability({
+      gap: 12000,
+      monthlySaving: 1000,
+      monthlyVolatility: 200,
+      months: 12,
+    }).probability;
+    expect(high).toBeGreaterThan(low);
+    expect(high).toBeLessThanOrEqual(1);
+    expect(low).toBeGreaterThanOrEqual(0);
   });
 });

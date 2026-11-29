@@ -571,6 +571,8 @@ export function getCashAhead() {
 export function getSuggestions() {
   return fetchJSON<{
     suggestions: import("./suggestions").Suggestion[];
+    insights?: import("./insight-evidence").InsightDraft[];
+    coverage?: import("./coverage").CoverageScore;
     dismissed: string[];
     stageHints: import("./stage-detect").StageHint[];
     donations?: { year: number; total: number }[];
@@ -582,6 +584,14 @@ export function dismissSuggestion(key: string) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ key }),
+  });
+}
+
+export function snoozeSuggestion(key: string, days = 7) {
+  return fetchJSON<{ success: boolean }>(`/api/suggestions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ key, action: "snoozed", days }),
   });
 }
 
@@ -674,6 +684,14 @@ export function setInsuranceDocumentKind(docId: number, kind: string) {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ kind }),
+  });
+}
+
+export function setInsuranceClaimStatus(docId: number, claimStatus: string) {
+  return fetchJSON<{ success: boolean }>(`/api/insurance/documents/${docId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ claimStatus }),
   });
 }
 
@@ -1488,6 +1506,8 @@ export function getCashflowHealth() {
     level: import("./cashflow-health").CashflowLevel;
     avgIncome: number;
     avgExpenses: number;
+    savingsVolatility: number;
+    monthsOfHistory: number;
   }>(`/api/cashflow-health`);
 }
 

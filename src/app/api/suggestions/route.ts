@@ -8,7 +8,7 @@ import {
   type SuggestionTxn,
 } from "@/lib/suggestions";
 import { loadInsights } from "@/server/insights/data";
-import { listPolicies, getPlan } from "@/server/db/queries/plan";
+import { listPolicies, getPlan, listGoals } from "@/server/db/queries/plan";
 import { listAssets } from "@/server/db/queries/assets";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { israelDay, israelToday } from "@/server/lib/date-utils";
@@ -21,6 +21,10 @@ import { liquidCash } from "@/lib/allocation";
 import { getAppSettings } from "@/server/db/queries/settings";
 import { detectStageChanges } from "@/lib/stage-detect";
 import { dictionaryCategory } from "@/lib/merchant-dictionary";
+import { selectInsights, suggestionToInsight } from "@/lib/insight-evidence";
+import { coverageScore } from "@/lib/coverage";
+import { listInsightState, setInsightState } from "@/server/db/queries/insight-state";
+import { addDaysISO, isInsightSuppressed } from "@/lib/insight-lifecycle";
 
 export const dynamic = "force-dynamic";
 
@@ -43,8 +47,10 @@ export const GET = handle("suggestions", async (request: Request) => {
       }[]
     ).map((r) => r.key),
   );
-  const known = [...listPolicies(ws).map((p) => p.name), ...listAssets(ws).map((a) => a.name)].map(
-    (n) => n.toLowerCase(),
+  const insightState = listInsightState(ws);
+  const policies = listPolicies(ws);
+  const known = [...policies.map((p) => p.name), ...listAssets(ws).map((a) => a.name)].map((n) =>
+    n.toLowerCase(),
   );
   const priceChanges = loadInsights(ws, today)
     .series.filter((s) => s.status === "suggested" && s.priceChange)
@@ -141,6 +147,25 @@ export const GET = handle("suggestions", async (request: Request) => {
     .sort((a, b) => a.year - b.year);
 
   const { assets } = await getAssetsPayload(ws);
+  const pensionTypes = new Set(["pension", "provident", "study_fund"]);
+  const liquidTypes = new Set(["cash", "deposit"]);
+  const coverage = coverageScore({
+    transactions: txns.length,
+    accounts: assets.filter(
+      (a) => !a.isLiability && (a.source === "bank" || liquidTypes.has(a.type)),
+    ).length,
+    pension: assets.filter((a) => !a.isLiability && pensionTypes.has(a.type)).length,
+    investments: assets.filter(
+      (a) =>
+        !a.isLiability &&
+        !a.source &&
+        !liquidTypes.has(a.type) &&
+        !pensionTypes.has(a.type) &&
+        !["real_estate", "vehicle"].includes(a.type),
+    ).length,
+    insurance: policies.length,
+    goals: listGoals(ws).length,
+  });
   const banks = assets.filter((a) => a.source === "bank");
   const liquid = assets.length ? liquidCash(assets) : undefined;
   const checking = banks.length
@@ -157,23 +182,51 @@ export const GET = handle("suggestions", async (request: Request) => {
     taxYears,
     liquid,
     checking,
-  }).filter((s) => !dismissed.has(s.key));
+  }).filter((s) => !dismissed.has(s.key) && !isInsightSuppressed(insightState.get(s.key), today));
+  const insights = selectInsights(
+    suggestions
+      .map((suggestion) => suggestionToInsight(suggestion, today))
+      .filter((insight) => !isInsightSuppressed(insightState.get(insight.dedupeKey), today))
+      .map((insight) => ({
+        ...insight,
+        status: insightState.get(insight.dedupeKey)?.status ?? "new",
+      })),
+  );
   // getAppSettings falls back to an empty household on a missing or corrupt setting.
   const knownEvents = getAppSettings(ws).household.events.map((e) => e.type);
   const stageHints = detectStageChanges(txns, knownEvents, today).filter(
     (h) => !dismissed.has(h.key),
   );
-  return NextResponse.json({ suggestions, dismissed: [...dismissed], stageHints, donations });
+  return NextResponse.json({
+    suggestions,
+    insights,
+    coverage,
+    dismissed: [...dismissed],
+    stageHints,
+    donations,
+  });
 });
 
-/** Body: { key } — hides a suggestion for good. */
+const ACTIONS = ["seen", "planned", "done", "dismissed", "snoozed"] as const;
+type Action = (typeof ACTIONS)[number];
+
+/** Body: { key, action?, days? } — default keeps the old dismiss behavior. */
 export const POST = handle("suggestions", async (request: Request) => {
   const ws = getWorkspaceIdFromRequest(request);
   const body = await request.json().catch(() => null);
   const key = typeof body?.key === "string" ? body.key.slice(0, 300) : "";
   if (!key) return NextResponse.json({ error: "key is required" }, { status: 400 });
-  getDb()
-    .prepare("INSERT OR IGNORE INTO dismissed_suggestions (workspace_id, key) VALUES (?, ?)")
-    .run(ws, key);
-  return NextResponse.json({ success: true });
+  const action: Action = ACTIONS.includes(body?.action) ? body.action : "dismissed";
+  if (action === "dismissed" || action === "done") {
+    getDb()
+      .prepare("INSERT OR IGNORE INTO dismissed_suggestions (workspace_id, key) VALUES (?, ?)")
+      .run(ws, key);
+  }
+  if (action === "snoozed") {
+    const days = Math.min(90, Math.max(1, Math.trunc(Number(body?.days ?? 7)) || 7));
+    setInsightState(ws, key, "snoozed", addDaysISO(israelToday(), days));
+  } else {
+    setInsightState(ws, key, action);
+  }
+  return NextResponse.json({ success: true, status: action });
 });

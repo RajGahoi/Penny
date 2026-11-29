@@ -334,6 +334,9 @@ export interface AppSettings {
   autoSyncTime: string;
   /** Days before an expected bill to remind about it; 0 = off. */
   billReminderDays: number;
+  notifyQuietEnabled: boolean;
+  notifyQuietStart: string;
+  notifyQuietEnd: string;
   language: "en" | "he";
   displayName: string;
   household: Household;
@@ -1050,6 +1053,7 @@ export interface InsuranceDocument {
   mime: string;
   size: number;
   kind: (typeof INSURANCE_DOC_KINDS)[number];
+  claimStatus?: "open" | "submitted" | "approved" | "paid" | "rejected" | null;
   uploadedAt: string;
 }
 

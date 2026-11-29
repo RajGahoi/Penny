@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -11,6 +11,7 @@ import {
   BadgePercent,
   CalendarDays,
   Check,
+  Clock,
   Copy,
   Globe,
   Landmark,
@@ -34,6 +35,7 @@ import {
   getSuggestions,
   savePlan,
   savePlanItem,
+  snoozeSuggestion,
 } from "@/lib/api";
 import { translateCategoryName } from "@/lib/i18n-data";
 import { shekels } from "@/lib/money";
@@ -88,6 +90,7 @@ export function SuggestionsCard({
   bare,
 }: { limit?: number; empty?: React.ReactNode; href?: string; bare?: boolean } = {}) {
   const t = useTranslations("suggestions");
+  const tEvidence = useTranslations("insightEvidence");
   const tCat = useTranslations("categoriesSeeded");
   const locale = useLocale();
   const gentle = useGentle();
@@ -99,6 +102,10 @@ export function SuggestionsCard({
 
   const dismiss = useMutation({
     mutationFn: (key: string) => dismissSuggestion(key),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["suggestions"] }),
+  });
+  const snooze = useMutation({
+    mutationFn: (key: string) => snoozeSuggestion(key),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["suggestions"] }),
   });
   const accept = useMutation({
@@ -131,6 +138,8 @@ export function SuggestionsCard({
   });
 
   const items = query.data?.suggestions ?? [];
+  const insights = new Map((query.data?.insights ?? []).map((i) => [i.dedupeKey, i]));
+  const coverage = query.data?.coverage;
   const [showAll, setShowAll] = useState(false);
   const shown = showAll ? items.length : limit;
   if (items.length === 0) return <>{empty}</>;
@@ -234,6 +243,7 @@ export function SuggestionsCard({
       <ul className="divide-y divide-border">
         {items.slice(0, shown).map((s) => {
           const Icon = ICONS[s.type];
+          const insight = insights.get(s.key);
           return (
             <li key={s.key} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
               <span
@@ -242,7 +252,15 @@ export function SuggestionsCard({
               >
                 <Icon className="size-4" />
               </span>
-              <p className="min-w-0 flex-1 text-footnote text-pretty">{text(s)}</p>
+              <div className="min-w-0 flex-1">
+                <p className="text-footnote text-pretty">{text(s)}</p>
+                {insight && (
+                  <p className="mt-0.5 text-caption text-muted-foreground">
+                    {tEvidence("source")}:{" "}
+                    {insight.evidence[0]?.formula ?? insight.evidence[0]?.label}
+                  </p>
+                )}
+              </div>
               <div className="flex shrink-0 gap-1">
                 <IconButton
                   label={INFO.includes(s.type) ? t("gotIt") : t("add")}
@@ -252,6 +270,14 @@ export function SuggestionsCard({
                   onClick={() => onAccept(s)}
                 >
                   <Check className="size-4" aria-hidden />
+                </IconButton>
+                <IconButton
+                  label={t("snooze")}
+                  size="icon-sm"
+                  disabled={snooze.isPending}
+                  onClick={() => snooze.mutate(s.key)}
+                >
+                  <Clock className="size-4" aria-hidden />
                 </IconButton>
                 {!INFO.includes(s.type) && (
                   <IconButton
@@ -267,6 +293,12 @@ export function SuggestionsCard({
           );
         })}
       </ul>
+      {coverage && !coverage.complete && (
+        <p className="mt-3 text-caption text-muted-foreground">
+          {tEvidence("coverage", { score: coverage.score })} ·{" "}
+          {tEvidence("missing", { list: coverage.missing.join(", ") })}
+        </p>
+      )}
       {items.length > limit && href && (
         <Link
           href={href}

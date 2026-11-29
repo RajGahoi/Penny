@@ -5,9 +5,10 @@ import {
   deleteInsuranceDocument,
   getInsuranceDocument,
   insuranceDocumentFile,
+  setInsuranceDocumentClaimStatus,
   setInsuranceDocumentKind,
 } from "@/server/db/queries/insurance";
-import { parseDocumentKind } from "@/server/lib/insurance-input";
+import { parseClaimStatus, parseDocumentKind } from "@/server/lib/insurance-input";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 
 export const dynamic = "force-dynamic";
@@ -32,18 +33,32 @@ export const GET = handle(
   },
 );
 
-/** Body: { kind } — policy | appendix | renewal | claim | other. */
+/** Body: { kind } and/or { claimStatus } — kind is policy | appendix | renewal | claim | other. */
 export const PATCH = handle(
   "insurance/documents/[docId]",
   async (request: Request, { params }: { params: Promise<{ docId: string }> }) => {
     const workspaceId = getWorkspaceIdFromRequest(request);
     const { docId } = await params;
-    const body = await request.json().catch(() => null);
-    const kind = parseDocumentKind((body as { kind?: unknown } | null)?.kind);
-    if (!kind) return NextResponse.json({ error: "bad kind" }, { status: 400 });
-    return setInsuranceDocumentKind(workspaceId, Number(docId), kind)
-      ? NextResponse.json({ success: true })
-      : NextResponse.json({ error: "not found" }, { status: 404 });
+    const body = (await request.json().catch(() => null)) as {
+      kind?: unknown;
+      claimStatus?: unknown;
+    } | null;
+    if (!body || (body.kind === undefined && body.claimStatus === undefined)) {
+      return NextResponse.json({ error: "kind or claimStatus is required" }, { status: 400 });
+    }
+    if (body.claimStatus !== undefined) {
+      const status = parseClaimStatus(body.claimStatus);
+      if (!status) return NextResponse.json({ error: "bad claim status" }, { status: 400 });
+      if (!setInsuranceDocumentClaimStatus(workspaceId, Number(docId), status))
+        return NextResponse.json({ error: "not found" }, { status: 404 });
+    }
+    if (body.kind !== undefined) {
+      const kind = parseDocumentKind(body.kind);
+      if (!kind) return NextResponse.json({ error: "bad kind" }, { status: 400 });
+      if (!setInsuranceDocumentKind(workspaceId, Number(docId), kind))
+        return NextResponse.json({ error: "not found" }, { status: 404 });
+    }
+    return NextResponse.json({ success: true });
   },
 );
 

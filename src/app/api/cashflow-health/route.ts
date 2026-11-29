@@ -61,6 +61,17 @@ export const GET = handle("cashflow-health", async (request: Request) => {
   const hasData = months.length > 0 || (inst.total ?? 0) > 0;
   const avg = (key: "income" | "expenses") =>
     months.length ? months.reduce((s, m) => s + m[key], 0) / months.length : 0;
+  const savings = months.map((m) => m.income - m.expenses);
+  const meanSavings = savings.length
+    ? savings.reduce((sum, value) => sum + value, 0) / savings.length
+    : 0;
+  const savingsVolatility =
+    savings.length > 1
+      ? Math.sqrt(
+          savings.reduce((sum, value) => sum + (value - meanSavings) ** 2, 0) /
+            (savings.length - 1),
+        )
+      : 0;
   return NextResponse.json({
     hasData,
     facts,
@@ -68,5 +79,7 @@ export const GET = handle("cashflow-health", async (request: Request) => {
     level: cashflowLevel(signs),
     avgIncome: avg("income"),
     avgExpenses: avg("expenses"),
+    savingsVolatility,
+    monthsOfHistory: months.length,
   });
 });

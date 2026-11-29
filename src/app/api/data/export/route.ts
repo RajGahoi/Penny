@@ -7,6 +7,7 @@ import { toCsv } from "@/lib/csv";
 import { toOfx, type OfxAccount } from "@/lib/ofx";
 import { BANK_PROVIDERS } from "@/lib/types";
 import { exportPipData } from "@/server/pip/repository";
+import { exportWorkspace } from "@/server/export/workspace";
 
 const HEADERS = [
   "date",
@@ -76,6 +77,16 @@ export const GET = handle("data/export", async (request: Request) => {
   const format = new URL(request.url).searchParams.get("format");
   if (format === "ofx") return ofx(workspaceId);
   if (format === "pip") return NextResponse.json(exportPipData(workspaceId));
+  if (format === "workspace") {
+    const stamp = israelToday();
+    return new NextResponse(JSON.stringify(exportWorkspace(workspaceId), null, 2), {
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Disposition": `attachment; filename="penny-workspace-${stamp}.json"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  }
   const rows = getDb()
     .prepare(
       `SELECT t.date, t.processed_date, t.account_number AS account, t.provider, t.description, t.memo,
