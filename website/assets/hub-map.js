@@ -7,6 +7,7 @@ const hub = document.querySelector("[data-hub]");
 if (hub) {
   const rtl = document.documentElement.dir === "rtl";
   const he = document.documentElement.lang.startsWith("he");
+  const variant = hub.dataset.variant || "board";
   const chips = [...hub.querySelectorAll("[data-island]")];
   const scene = hub.querySelector(".hub-scene");
 
@@ -90,24 +91,32 @@ if (hub) {
       ? `<g transform="${at(row, along, z)} ${RISO}"><text class="${cls}" direction="rtl" text-anchor="start">${esc(text)}</text></g>`
       : `<g transform="${at(along, row, z)} ${ISO}"><text class="${cls}" text-anchor="start">${esc(text)}</text></g>`;
 
+  const paper = "--island-paper";
+  const edge = "--island-edge";
+  const accent = "--island-accent";
+  const ledgerLines = (x, y, z, lengths) =>
+    lengths.map((width, i) => box(x, y + i * 10, z, width, 2, 0.6, i === 0 ? accent : edge)).join("");
+
   const ICONS = {
     bank: () =>
-      box(-34, -26, 0, 68, 52, 6, "--k-stone") +
-      box(-28, -22, 6, 56, 10, 26, "--k-stone") +
-      [-28, -13, 4, 19].map((x) => box(x, 10, 6, 7, 7, 26, "--k-paper")).join("") +
-      box(-38, -30, 32, 76, 60, 6, "--k-blue") +
-      box(-30, -22, 38, 60, 44, 6, "--k-blue") +
-      box(-20, -12, 44, 40, 24, 6, "--k-blue"),
+      box(-36, -27, 0, 72, 57, 5, edge) +
+      [-25, -9, 7, 23].map((x) => box(x, 12, 5, 7, 7, 27, paper)).join("") +
+      box(-35, -23, 32, 70, 49, 6, paper) +
+      box(-31, 23, 32, 62, 3, 4, accent),
     folder: () =>
-      box(-34, -24, 0, 68, 48, 24, "--k-orange") +
-      box(-24, -4, 24, 46, 3, 26, "--k-paper") +
-      box(-18, 4, 24, 46, 3, 20, "--k-paper") +
-      box(-34, -24, 24, 26, 10, 5, "--k-orange"),
+      box(-34, -26, 0, 68, 57, 4, edge) +
+      box(-30, -21, 4, 61, 48, 4, paper) +
+      box(-24, -17, 8, 59, 48, 3, paper) +
+      ledgerLines(-17, -10, 11, [42, 34, 42, 28]) +
+      box(18, 12, 11, 18, 17, 5, accent),
     list: () =>
-      box(-36, -30, 0, 72, 60, 6, "--k-paper") +
-      box(-30, -24, 6, 60, 12, 4, "--k-purple") +
-      box(-30, -6, 6, 44, 12, 4, "--k-green") +
-      box(-30, 12, 6, 52, 12, 4, "--k-blue"),
+      box(-36, -25, 0, 72, 55, 5, edge) +
+      box(-33, -23, 5, 66, 50, 3, paper) +
+      [-14, -3, 8, 19].map((y, i) =>
+        box(-26, y, 8, 5, 4, 1, i === 0 ? accent : edge) +
+        box(-16, y + 1, 8, 24, 2, 0.6, edge) +
+        box(15, y + 1, 8, 11, 2, 0.6, i === 0 ? accent : edge)
+      ).join(""),
     chip: () =>
       box(-28, -28, 0, 56, 56, 10, "--k-purple") +
       [-20, -6, 8]
@@ -118,28 +127,22 @@ if (hub) {
       box(-16, -16, 10, 32, 32, 6, "--k-paper") +
       box(-6, -6, 16, 12, 12, 10, "--k-green"),
     chat: () =>
-      box(-14, -34, 10, 46, 30, 22, "--k-paper") +
-      box(-34, -14, 0, 60, 40, 30, "--k-blue") +
-      box(-30, 26, 0, 10, 10, 10, "--k-blue") +
-      [-20, -4, 12].map((x) => cyl(x, 6, 30, 4, 2, "--k-paper")).join(""),
+      box(-30, -25, 0, 63, 41, 5, edge) +
+      box(-36, -7, 5, 64, 34, 7, paper) +
+      box(-27, 27, 5, 9, 6, 4, paper) +
+      [-20, -7, 6].map((x) => cyl(x, 9, 12, 3.5, 1.5, accent)).join(""),
     jars: () =>
-      byDepth([
-        [-22, cyl(-24, 2, 0, 13, 22, "--k-green")],
-        [-2, cyl(2, -4, 0, 13, 38, "--k-purple")],
-        [14, cyl(-2, 26, 0, 13, 14, "--k-orange")],
-        [32, cyl(22, 18, 0, 13, 30, "--k-blue")],
-      ]),
-    calendar: () => {
-      const tiles = [];
-      const hts = [6, 12, 4, 18, 8, 26],
-        col = ["--k-purple", "--k-green", "--k-blue", "--k-orange", "--k-purple", "--k-pink"];
-      for (let i = 0; i < 6; i++) {
-        const x = -28 + (i % 3) * 20,
-          y = -22 + Math.floor(i / 3) * 24;
-        tiles.push([x + y, box(x, y, 8, 16, 18, hts[i], col[i])]);
-      }
-      return box(-34, -28, 0, 68, 56, 8, "--k-paper") + byDepth(tiles);
-    },
+      box(-36, -26, 0, 72, 55, 4, edge) +
+      [-21, 0, 21].map((x, i) => {
+        const height = [13, 22, 30][i];
+        return box(x - 7, -8, 4, 14, 20, height, i === 2 ? accent : paper);
+      }).join(""),
+    calendar: () =>
+      box(-36, -26, 0, 72, 56, 5, paper) +
+      box(-36, -26, 5, 72, 11, 1, edge) +
+      Array.from({ length: 12 }, (_, i) =>
+        box(-26 + (i % 4) * 14, -9 + Math.floor(i / 4) * 12, 5, 8, 6, 1, i === 6 ? accent : edge)
+      ).join(""),
     table: () =>
       [
         [-28, -20],
@@ -162,11 +165,11 @@ if (hub) {
         [38, coins(18, 20, 3, "--k-gold")],
       ]),
     bars: () =>
-      box(-36, -10, 0, 16, 16, 18, "--k-purple") +
-      box(-12, -10, 0, 16, 16, 32, "--k-purple") +
-      box(12, -10, 0, 16, 16, 50, "--k-purple") +
-      cyl(-8, 22, 0, 9, 8, "--k-gold") +
-      cyl(-8, 22, 8, 9, 8, "--k-gold"),
+      box(-36, -24, 0, 72, 53, 5, edge) +
+      byDepth([[-25, -4, 10], [-9, -4, 19], [7, -4, 29], [23, -4, 41]].map(([x, y, height], i) =>
+        [x + y, box(x - 5, y, 5, 10, 13, height, i === 3 ? accent : paper)]
+      )) +
+      cyl(-20, 18, 5, 8, 4, paper) + cyl(-20, 18, 9, 8, 4, accent),
     peak: () =>
       box(-34, -30, 0, 68, 60, 10, "--k-green") +
       box(-24, -20, 10, 48, 40, 10, "--k-green") +
@@ -216,18 +219,10 @@ if (hub) {
         ])}</g>`
       );
     },
-    lock: () => {
-      const a = P(-11, 11, 36),
-        b = P(11, -11, 36);
-      return (
-        `<path class="shackle" d="M${a[0]} ${a[1]}v-16a${r1((b[0] - a[0]) / 2)} ${r1((b[0] - a[0]) / 2)} 0 0 1 ${r1(b[0] - a[0])} 0v16"/>` +
-        box(-24, -16, 0, 48, 32, 36, "--k-green") +
-        (() => {
-          const [cx, cy] = P(0, 16, 20);
-          return `<circle class="keyhole" cx="${cx}" cy="${cy}" r="4"/><path class="keyhole" d="M${cx - 1.6} ${cy}h3.2l1 9h-5.2z"/>`;
-        })()
-      );
-    },
+    lock: () =>
+      box(-28, -22, 0, 56, 48, 33, paper) +
+      inset(-25, 27, 3, 50, 27, "vault-door", 2) +
+      `<g transform="${at(4, 28, 16)} matrix(${C} ${S} 0 -1 0 0)"><circle class="vault-dial" r="6"/><path class="vault-dial" d="M-8 0h16M0-8v16"/></g>`,
     desk: () =>
       box(-14, -12, 0, 28, 24, 4, "--k-stone") +
       box(-3, -3, 4, 6, 6, 14, "--k-stone") +
@@ -253,7 +248,7 @@ if (hub) {
   };
 
   const H = 62,
-    DEPTH = 14; // island half-size and thickness
+    DEPTH = 10; // island half-size and thickness
   const money = new Intl.NumberFormat(he ? "he-IL" : "en-IL", {
     style: "currency",
     currency: "ILS",
@@ -270,7 +265,6 @@ if (hub) {
       gy,
       sx,
       sy,
-      soon: chip.classList.contains("soon"),
       icon: chip.dataset.icon,
       short: chip.dataset.short,
       c: chip.dataset.c,
@@ -281,43 +275,30 @@ if (hub) {
   const mat = (x, y, z = 0) => at(...M(x, y), z); // a point given in English-layout plane coordinates
   const mbox = (x, y, z, w, d, h, c) => (rtl ? box(y, x, z, d, w, h, c) : box(x, y, z, w, d, h, c));
 
-  // The strip along a lot's outer edge, in the lot's own colour: what makes a ring of squares read as a board.
-  const strip = (it) => {
-    const w = 13,
-      m = 7;
-    const r =
-      it.gy >= 2
-        ? [-H + m, H - m - w, 2 * (H - m), w]
-        : it.gx >= 2
-          ? [H - m - w, -H + m, w, 2 * (H - m)]
-          : it.gy <= -2
-            ? [-H + m, -H + m, 2 * (H - m), w]
-            : [-H + m, -H + m, w, 2 * (H - m)];
-    return `<rect class="strip" style="fill:var(${it.c})" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="5" transform="${ISO}"/>`;
-  };
   const islandSvg = (it) => {
-    const label = planeText(-H + 14, H - 16, 0, "lbl", it.short);
     return (
-      `<g class="isl${it.soon ? " soon" : ""}" data-id="${it.id}" transform="translate(${it.sx} ${it.sy})">` +
-      `<ellipse class="shadow" cx="0" cy="${DEPTH + 26}" rx="120" ry="54"/>` +
-      `<g class="lift">${slab(H, it.soon ? 0 : DEPTH, it.soon ? "soon" : "isl")}${it.soon ? "" : strip(it)}` +
-      `<g transform="${at(-4, -12)}">${(ICONS[it.icon] || (() => ""))()}</g>${label}` +
-      (it.soon
-        ? `<g transform="${mat(H - 6, -H + 6)}"><rect class="badge-bg" x="${he ? -23 : -26}" y="-30" width="${he ? 46 : 52}" height="22" rx="11"/><text class="badge-t" y="-15" text-anchor="middle">${he ? "בקרוב" : "SOON"}</text></g>`
-        : "") +
-      `</g></g>`
+      `<g class="isl" data-id="${it.id}" transform="translate(${it.sx} ${it.sy})">` +
+      `<g class="bob"><ellipse class="shadow" cx="0" cy="${DEPTH + 26}" rx="120" ry="54"/>` +
+      `<g class="lift">${slab(H, DEPTH, "isl", 22)}` +
+      `<g transform="${at(-7, -16)}">${ICONS[it.icon]?.() ?? ""}</g>` +
+      (variant === "hero" ? planeText(-47, 47, 0, "island-label", it.short) : "") +
+      `</g></g></g>`
     );
   };
 
   // The hub: a large slab with four tiles of a sample month, and the Penny mark.
   const T = he
-    ? { worth: "שווי נקי", left: "נשאר החודש", budget: "מהתקציב נוצל" }
-    : { worth: "Net worth", left: "Left this month", budget: "Of budget used" };
+    ? { worth: "שווי נקי", left: "יתרה לתקציב", budget: "ניצול תקציב" }
+    : { worth: "Net worth", left: "Budget left", budget: "Budget used" };
   const tile = (cx, cy) => `<g transform="${mat(cx, cy, 6)}">${slab(64, 6, "tile", 14)}</g>`;
   const spark = [10, 14, 12, 20, 24, 22, 30, 36, 34, 42];
   const sparkPts = spark.map((v, i) => [-50 + i * 11, 40 - v]);
-  const hubSvg =
-    `<g class="hub-core">` +
+  const barRow = [6, 10, 8, 13, 11, 16].map((height, i) => {
+    const bar = mbox(-120 + i * 16, 102, 0, 10, 10, height, i === 5 ? "--k-green" : "--k-purple");
+    return `<g class="t-bar" data-height="${height}">${bar}</g>`;
+  }).join("");
+  const boardSvg =
+    `<g class="hub-core" id="penny-vault-island"><ellipse class="shadow" cx="0" cy="40" rx="245" ry="135"/>` +
     slab(150, 24, "hub", 26) +
     tile(-74, -74) +
     tile(74, -74) +
@@ -325,29 +306,40 @@ if (hub) {
     tile(74, 74) +
     // Net worth: label, value, sparkline lying on the tile.
     planeText(74 - 50, -74 - 44, 6, "t-lbl", T.worth) +
-    planeText(74 - 50, -74 - 20, 6, "t-val", money.format(486000)) +
-    `<g transform="${mat(74, -74 + 2, 6)} ${FRAME}"><path class="t-area" d="M${sparkPts.map((p) => p.join(" ")).join("L")}L${sparkPts.at(-1)[0]} 44L-50 44Z"/><polyline class="t-line" points="${sparkPts.map((p) => p.join(",")).join(" ")}"/></g>` +
+    planeText(74 - 50, -74 - 20, 6, "t-val t-val-a", money.format(80000)) +
+    `<g transform="${mat(74, -74 + 2, 6)} ${FRAME}"><path class="t-area" d="M${sparkPts.map((p) => p.join(" ")).join("L")}L${sparkPts.at(-1)[0]} 44L-50 44Z"/><polyline class="t-line" points="${sparkPts.map((p) => p.join(",")).join(" ")}"/><circle class="t-point" cx="${sparkPts.at(-1)[0]}" cy="${sparkPts.at(-1)[1]}" r="3.5"/></g>` +
     // Left this month: label, value and a little bar row.
     planeText(-74 - 50, 74 - 44, 6, "t-lbl", T.left) +
-    planeText(-74 - 50, 74 - 20, 6, "t-val", money.format(5700)) +
-    `<g transform="${at(0, 0, 6)}">${byDepth([6, 10, 8, 13, 11, 16].map((h, i) => [i, mbox(-74 - 46 + i * 16, 74 + 28, 0, 10, 10, h, i === 5 ? "--k-green" : "--k-purple")]))}</g>` +
+    planeText(-74 - 50, 74 - 20, 6, "t-val t-val-b", money.format(5700)) +
+    `<g transform="${at(0, 0, 6)}">${barRow}</g>` +
     // Budget: label, value and a ring.
     planeText(74 - 50, 74 - 44, 6, "t-lbl", T.budget) +
-    planeText(74 - 50, 74 - 20, 6, "t-val", "72%") +
-    `<g transform="${mat(74 + 28, 74 + 24, 6)} ${ISO}"><circle class="ring-bg" r="18"/><circle class="ring" r="18" stroke-dasharray="${r1(0.72 * 2 * Math.PI * 18)} 200" transform="rotate(-90)"/></g>` +
+    planeText(74 - 50, 74 - 20, 6, "t-val t-val-c", "72%") +
+    `<g transform="${mat(74 + 28, 74 + 24, 6)} ${ISO}"><circle class="ring-bg" r="18"/><circle class="ring" r="18" pathLength="100" stroke-dasharray="72 100" transform="rotate(-90)"/></g>` +
+    // The vault identifies the selected source without replacing the other metrics.
+    (variant === "hero"
+      ? planeText(-74 - 52, -74 + 29, 6, "hub-source-label", "") +
+        planeText(-74 - 52, -74 + 46, 6, "hub-source-detail", "")
+      : "") +
     // The Penny mark, floating a little.
-    `<g class="mark-float"><g transform="${at(-74, -74, 32)}">${slab(30, 26, "mark", 10)}<g transform="${ISO}"><rect class="eye" x="-11" y="-8" width="7" height="16" rx="3.5"/><rect class="eye" x="4" y="-8" width="7" height="16" rx="3.5"/></g></g></g>` +
+    `<g class="mark-float"><g transform="${at(...M(-78, -88), 32)}">${slab(30, 26, "mark", 10)}<g transform="${ISO}"><rect class="eye" x="-11" y="-8" width="7" height="16" rx="3.5"/><rect class="eye" x="4" y="-8" width="7" height="16" rx="3.5"/></g></g></g>` +
     `</g>`;
 
   const back = islands.filter((it) => it.gx + it.gy < 0);
   const front = islands.filter((it) => it.gx + it.gy >= 0);
   const order = (a) => a.sort((p, q) => p.gx + p.gy - (q.gx + q.gy));
 
+  const sources = ["import", "banks", "forecasts", "budgets"];
   const links = islands
     .map((it) => {
-      const d = `M${it.sx} ${it.sy}L0 0`;
-      const [mx, my] = [r1(it.sx * 0.55), r1(it.sy * 0.55)];
-      return `<path class="link${it.soon ? " soon" : ""}" d="${d}"/><circle class="node" cx="${mx}" cy="${my}" r="3.5"/>`;
+      const elbow = P(it.gx * G * 0.65, it.gy * G * 0.82);
+      const d = `M${it.sx} ${it.sy}L${elbow.join(" ")}L0 0`;
+      const index = sources.indexOf(it.id);
+      const pulse = index < 0 ? "" : `<path class="route-pulse" pathLength="100" style="--delay:${index * 1.5}s" d="${d}"/>`;
+      const selectionPulse = variant === "hero"
+        ? `<path class="selection-pulse" data-pulse-for="${it.id}" pathLength="100" d="${d}"/>`
+        : "";
+      return `<g class="hub-route"><path class="link" data-route-for="${it.id}" d="${d}"/>${pulse}${selectionPulse}</g>`;
     })
     .join("");
 
@@ -374,8 +366,9 @@ if (hub) {
       [-E, E, -DEPTH - 8],
     ]);
 
+  const viewBox = variant === "hero" ? "-690 -410 1380 820" : "-760 -480 1520 960";
   scene.innerHTML =
-    `<svg viewBox="-760 -480 1520 960" role="presentation" focusable="false">` +
+    `<svg viewBox="${viewBox}" role="presentation" focusable="false">` +
     `<defs>` +
     `<pattern id="hub-grid" width="50" height="50" patternUnits="userSpaceOnUse" patternTransform="${ISO}"><path d="M50 0H0V50" class="grid"/></pattern>` +
     `<radialGradient id="hub-fade"><stop offset="0.35" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>` +
@@ -388,20 +381,44 @@ if (hub) {
     `</defs>` +
     `<rect x="-760" y="-480" width="1520" height="960" fill="url(#hub-grid)" mask="url(#hub-mask)"/>` +
     `<ellipse class="glow" cx="0" cy="40" rx="460" ry="250" fill="url(#hub-glow)"/>` +
-    plate +
+    (variant === "hero" ? "" : plate) +
     `<g class="links">${links}</g>` +
     order(back)
       .map((it) => islandSvg(it))
       .join("") +
-    hubSvg +
+    `<g${variant === "hero" ? ' transform="scale(1.32)"' : ""}>` + boardSvg + `</g>` +
     order(front)
       .map((it) => islandSvg(it))
       .join("") +
     `</svg>`;
 
+  {
+    const wrap = hub.querySelector(".hub-scene-wrap");
+    let tags = wrap?.querySelector(".hub-tags");
+    if (wrap && !tags && variant !== "hero") {
+      tags = document.createElement("div");
+      tags.className = "hub-tags";
+      wrap.append(tags);
+    }
+    if (tags && variant !== "hero") {
+      tags.setAttribute("aria-hidden", "true");
+      tags.innerHTML = islands
+        .map((it) => {
+          const left = r1(((it.sx + 760) / 1520) * 100);
+          const top = r1(((it.sy + 480 + 54) / 960) * 100);
+          return `<span class="hub-tag${variant === "hero" ? "" : " hub-tag-small"}" style="--x:${left}%;--y:${top}%">${esc(it.short)}</span>`;
+        })
+        .join("");
+    }
+  }
+
   // Selection: chips are the keyboard path (roving focus, arrow keys); islands answer to the pointer.
   const groups = new Map([...scene.querySelectorAll(".isl")].map((g) => [g.dataset.id, g]));
-  const select = (id, focus) => {
+  const sourceLabel = scene.querySelector(".hub-source-label");
+  const sourceDetail = scene.querySelector(".hub-source-detail");
+  const routes = [...scene.querySelectorAll("[data-route-for]")];
+  const pulses = [...scene.querySelectorAll("[data-pulse-for]")];
+  const select = (id, focus, animate = true) => {
     for (const c of chips) {
       const on = c.dataset.island === id;
       c.setAttribute("aria-pressed", on);
@@ -410,6 +427,19 @@ if (hub) {
       if (on && focus) c.focus();
     }
     for (const [gid, g] of groups) g.classList.toggle("on", gid === id);
+    if (!sourceLabel) return;
+    const source = chips.find((chip) => chip.dataset.island === id);
+    sourceLabel.textContent = source.dataset.short;
+    sourceDetail.textContent = source.dataset.sample ?? "";
+    for (const route of routes) route.classList.toggle("on", route.dataset.routeFor === id);
+    if (!animate) return;
+    for (const pulse of pulses) pulse.classList.remove("is-traveling");
+    const pulse = pulses.find((path) => path.dataset.pulseFor === id);
+    if (pulse) {
+      // Repeated clicks replay the same path.
+      pulse.getBoundingClientRect();
+      pulse.classList.add("is-traveling");
+    }
   };
   chips.forEach((c, i) => {
     c.addEventListener("click", () => select(c.dataset.island));
@@ -433,6 +463,10 @@ if (hub) {
   select(
     chips.find((c) => c.getAttribute("aria-pressed") === "true")?.dataset.island ??
       chips[0].dataset.island,
+    false,
+    false,
   );
   hub.classList.add("ready");
+  hub.closest(".hero-board")?.classList.add("is-enhanced");
 }
+
