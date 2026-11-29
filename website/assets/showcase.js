@@ -1,14 +1,14 @@
 const svgNS = "http://www.w3.org/2000/svg";
 const privacyMap = document.querySelector(".boundary-map");
-const showcase = document.querySelector("[data-hero-showcase]");
-
-if (showcase && "IntersectionObserver" in window) {
-  const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    showcase.classList.add("showcase-entered");
-    observer.disconnect();
-  }, { threshold: 0.22 });
-  observer.observe(showcase);
+const vault = document.getElementById("sample-vault");
+if (vault) {
+  document.querySelector(".vault-cta")?.addEventListener("click", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    if (location.hash !== "#sample-vault") history.pushState(null, "", "#sample-vault");
+    vault.scrollIntoView({ block: "nearest" });
+    vault.querySelector('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
+  });
 }
 
 if (privacyMap) {

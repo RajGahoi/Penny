@@ -320,8 +320,13 @@ if (hub) {
     planeText(74 - 50, 74 - 44, 6, "t-lbl", T.budget) +
     planeText(74 - 50, 74 - 20, 6, "t-val t-val-c", "72%") +
     `<g transform="${mat(74 + 28, 74 + 24, 6)} ${ISO}"><circle class="ring-bg" r="18"/><circle class="ring" r="18" pathLength="100" stroke-dasharray="72 100" transform="rotate(-90)"/></g>` +
+    // The vault identifies the selected source without replacing the other metrics.
+    (variant === "hero"
+      ? planeText(-74 - 52, -74 + 29, 6, "hub-source-label", "") +
+        planeText(-74 - 52, -74 + 46, 6, "hub-source-detail", "")
+      : "") +
     // The Penny mark, floating a little.
-    `<g class="mark-float"><g transform="${at(-74, -74, 32)}">${slab(30, 26, "mark", 10)}<g transform="${ISO}"><rect class="eye" x="-11" y="-8" width="7" height="16" rx="3.5"/><rect class="eye" x="4" y="-8" width="7" height="16" rx="3.5"/></g></g></g>` +
+    `<g class="mark-float"><g transform="${at(...M(-78, -88), 32)}">${slab(30, 26, "mark", 10)}<g transform="${ISO}"><rect class="eye" x="-11" y="-8" width="7" height="16" rx="3.5"/><rect class="eye" x="4" y="-8" width="7" height="16" rx="3.5"/></g></g></g>` +
     `</g>`;
 
   const back = islands.filter((it) => it.gx + it.gy < 0);
@@ -335,7 +340,10 @@ if (hub) {
       const d = `M${it.sx} ${it.sy}L${elbow.join(" ")}L0 0`;
       const index = sources.indexOf(it.id);
       const pulse = index < 0 ? "" : `<path class="route-pulse" pathLength="100" style="--delay:${index * 1.5}s" d="${d}"/>`;
-      return `<path class="link${it.soon ? " soon" : ""}" d="${d}"/>${pulse}`;
+      const selectionPulse = variant === "hero"
+        ? `<path class="selection-pulse" data-pulse-for="${it.id}" pathLength="100" d="${d}"/>`
+        : "";
+      return `<path class="link${it.soon ? " soon" : ""}" data-route-for="${it.id}" d="${d}"/>${pulse}${selectionPulse}`;
     })
     .join("");
 
@@ -410,7 +418,11 @@ if (hub) {
 
   // Selection: chips are the keyboard path (roving focus, arrow keys); islands answer to the pointer.
   const groups = new Map([...scene.querySelectorAll(".isl")].map((g) => [g.dataset.id, g]));
-  const select = (id, focus) => {
+  const sourceLabel = scene.querySelector(".hub-source-label");
+  const sourceDetail = scene.querySelector(".hub-source-detail");
+  const routes = [...scene.querySelectorAll("[data-route-for]")];
+  const pulses = [...scene.querySelectorAll("[data-pulse-for]")];
+  const select = (id, focus, animate = true) => {
     for (const c of chips) {
       const on = c.dataset.island === id;
       c.setAttribute("aria-pressed", on);
@@ -419,6 +431,20 @@ if (hub) {
       if (on && focus) c.focus();
     }
     for (const [gid, g] of groups) g.classList.toggle("on", gid === id);
+    if (!sourceLabel) return;
+    const source = chips.find((chip) => chip.dataset.island === id);
+    sourceLabel.textContent = source.dataset.short;
+    sourceDetail.textContent = source.dataset.sample;
+    for (const route of routes) route.classList.toggle("on", route.dataset.routeFor === id);
+    if (!animate) return;
+    hub.classList.add("has-selection");
+    for (const pulse of pulses) pulse.classList.remove("is-traveling");
+    const pulse = pulses.find((path) => path.dataset.pulseFor === id);
+    if (pulse) {
+      // Repeated clicks replay the same path.
+      pulse.getBoundingClientRect();
+      pulse.classList.add("is-traveling");
+    }
   };
   chips.forEach((c, i) => {
     c.addEventListener("click", () => select(c.dataset.island));
@@ -442,6 +468,8 @@ if (hub) {
   select(
     chips.find((c) => c.getAttribute("aria-pressed") === "true")?.dataset.island ??
       chips[0].dataset.island,
+    false,
+    false,
   );
   hub.classList.add("ready");
   hub.closest(".hero-board")?.classList.add("is-enhanced");
