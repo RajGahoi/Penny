@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(localStorage.getItem("penny.site.motion")==="off")d.classList.add("motion-off")}catch(e){}})()</script>
 <script src="lang.js"></script>
-<link rel="stylesheet" href="styles.css?v=0.5.0-46">
+<link rel="stylesheet" href="styles.css?v=0.5.0-47">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.png">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/">
@@ -61,6 +61,7 @@
         <li><a href="./#how">איך זה עובד</a></li>
         <li><a href="./#demo">דמו</a></li>
         <li><a href="./#telegram">בוט טלגרם</a></li>
+        <li><a href="./#ai">עוזר AI וחיבור MCP</a></li>
         <li><a href="./#privacy">פרטיות</a></li>
         <li><a href="compare.html">השוואה</a></li>
         <li><a href="install.html">התקנה</a></li>
@@ -166,7 +167,7 @@
                   <article class="hub-card" id="hc-forecasts" hidden><div class="hub-card-head"><h3>תחזיות ותובנות</h3></div><p>כמה יישאר, ומה עוד בדרך.</p><ul class="ticks"><li>תחזית יתרה לכל חשבון, עם טווח</li><li>חיובים קבועים ומנויים, שנמצאים לבד</li><li>תשלומים שנותרו והתחייבויות קרובות</li><li>חריגות בהוצאות לפי בית עסק</li></ul></article>
                   <article class="hub-card" id="hc-pension" hidden><div class="hub-card-head"><h3>פנסיה והשקעות</h3></div><p>פנסיה, השתלמות וגמל, ליד הכסף של היום-יום.</p><ul class="ticks"><li>יתרות מ-8 גופי פנסיה ובתי השקעות</li><li>דמי הניהול שלכם מול השוק</li><li>אחזקות, קניות ומכירות בכל מטבע</li><li>שווי נקי לאורך זמן</li></ul></article>
                   <article class="hub-card" id="hc-privacy" hidden><div class="hub-card-head"><h3>פרטיות ואבטחה</h3></div><p>הנתונים נשארים בקובץ אחד על המחשב שלכם.</p><ul class="ticks"><li>מאזינה רק ל-127.0.0.1</li><li>סיסמאות הבנק מוצפנות ב-AES-256-GCM</li><li>נעילה עם סיסמה, PIN או passkey</li><li>מצב פרטיות מסתיר כל סכום</li></ul></article>
-                  <article class="hub-card" id="hc-telegram" hidden><div class="hub-card-head"><h3>טלגרם ו-AI</h3></div><p>בוט פרטי שעונה רק לצ'אט שלכם, ו-AI אם בחרתם.</p><ul class="ticks"><li>סיכום שלוש פעמים בשבוע</li><li>הוצאות חדשות ומה נשאר בתקציב</li><li>סיווג תנועות ושמירת SMS על חיוב</li><li>Ollama מקומי, ספק בענן או MCP בקריאה בלבד</li></ul></article>
+                  <article class="hub-card" id="hc-telegram" hidden><div class="hub-card-head"><h3>בוט טלגרם</h3></div><p>בוט פרטי לסיכומים ולהתראות בצ׳אט שלכם.</p><ul class="ticks"><li>סיכום שלוש פעמים בשבוע</li><li>הוצאות חדשות ומה נשאר בתקציב</li><li>סיווג תנועות ושמירת SMS על חיוב</li></ul></article>
                 </div>
               </div>
               <div class="hub-chips" role="group" aria-label="החלקים של Penny">
@@ -177,7 +178,7 @@
                 <button type="button" class="chip" data-island="forecasts" data-sample="חיובים קרובים" data-cell="2,0" data-icon="calendar" data-c="--k-blue" data-short="תחזיות" aria-pressed="false" aria-controls="hc-forecasts" tabindex="-1">תחזיות ותובנות</button>
                 <button type="button" class="chip" data-island="pension" data-sample="₪58,000" data-cell="2,2" data-icon="bars" data-c="--k-purple" data-short="פנסיה" aria-pressed="false" aria-controls="hc-pension" tabindex="-1">פנסיה והשקעות</button>
                 <button type="button" class="chip" data-island="privacy" data-sample="אחסון מקומי" data-cell="0,2" data-icon="lock" data-c="--k-green" data-short="פרטיות" aria-pressed="false" aria-controls="hc-privacy" tabindex="-1">פרטיות ואבטחה</button>
-                <button type="button" class="chip" data-island="telegram" data-sample="סיכומים והתראות" data-cell="-2,2" data-icon="chat" data-c="--k-blue" data-short="טלגרם" aria-pressed="false" aria-controls="hc-telegram" tabindex="-1">טלגרם ו-AI</button>
+                <button type="button" class="chip" data-island="telegram" data-sample="סיכומים והתראות" data-cell="-2,2" data-icon="chat" data-c="--k-blue" data-short="טלגרם" aria-pressed="false" aria-controls="hc-telegram" tabindex="-1">בוט טלגרם</button>
               </div>
               <p class="hub-hint">בחרו אי כדי לראות איזה מידע הוא מוסיף לכספת.</p>
             </div>
@@ -303,12 +304,6 @@
         <p>18 בנקים וחברות אשראי בישראל, ו-8 גופי פנסיה ובתי השקעות. כל השאר נכנס מקובץ, בהדבקה או בייבוא דוח.</p>
       </div>
       <nav class="coverage-methods" aria-label="דרכי חיבור"><a href="#how"><b>בנקאות פתוחה</b><span>חיבור ל־API תואם עם הסכמה ואסימון גישה.</span></a><a href="feature-bank-sync.html"><b>סנכרון מאתר הבנק</b><span>קריאת תנועות מבנקים וכרטיסים נתמכים.</span></a><a href="feature-import-files.html"><b>ייבוא מקובץ</b><span>דף חשבון שהורדתם או טבלה שהדבקתם.</span></a></nav>
-      <div class="coverage-search" hidden>
-        <label for="coverage-filter">חפשו בנק, חברת אשראי או גוף פנסיוני</label>
-        <input id="coverage-filter" type="search" autocomplete="off">
-      </div>
-      <p class="coverage-empty" hidden>לא נמצא גוף תואם. אפשר לייבא דף חשבון מקובץ. <a href="feature-import-files.html">איך מייבאים קובץ</a></p>
-      <p class="sr" data-coverage-count aria-live="polite"></p>
       <div class="coverage-grid" data-reveal>
         <div class="coverage-card" data-reveal-item><h3>בנקים וחברות אשראי</h3><p>סנכרון אוטומטי, או בנקאות פתוחה עם אסימון גישה במקום סיסמה.</p>
           <ul class="chips" aria-label="בנקים וחברות אשראי נתמכים"><li title="הפועלים"><span class="org-logo"><img src="assets/logos/hapoalim.png" alt="לוגו הפועלים" loading="lazy" decoding="async"></span><span class="org-name">הפועלים</span></li><li title="לאומי"><span class="org-logo"><img src="assets/logos/leumi.png" alt="לוגו לאומי" loading="lazy" decoding="async"></span><span class="org-name">לאומי</span></li><li title="דיסקונט"><span class="org-logo"><img src="assets/logos/discount.png" alt="לוגו דיסקונט" loading="lazy" decoding="async"></span><span class="org-name">דיסקונט</span></li><li title="מזרחי טפחות"><span class="org-logo"><img src="assets/logos/mizrahi.png" alt="לוגו מזרחי טפחות" loading="lazy" decoding="async"></span><span class="org-name">מזרחי טפחות</span></li><li title="הבינלאומי"><span class="org-logo"><img src="assets/logos/fibi.png" alt="לוגו הבינלאומי" loading="lazy" decoding="async"></span><span class="org-name">הבינלאומי</span></li><li title="מרכנתיל"><span class="org-logo"><img src="assets/logos/mercantile.png" alt="לוגו מרכנתיל" loading="lazy" decoding="async"></span><span class="org-name">מרכנתיל</span></li><li title="אוצר החייל"><span class="org-logo"><img src="assets/logos/otsar.png" alt="לוגו אוצר החייל" loading="lazy" decoding="async"></span><span class="org-name">אוצר החייל</span></li><li title="איגוד"><span class="org-logo"><img src="assets/logos/union.png" alt="לוגו איגוד" loading="lazy" decoding="async"></span><span class="org-name">איגוד</span></li><li title="מסד"><span class="org-logo"><img src="assets/logos/massad.png" alt="לוגו מסד" loading="lazy" decoding="async"></span><span class="org-name">מסד</span></li><li title="יהב"><span class="org-logo"><img src="assets/logos/yahav.png" alt="לוגו יהב" loading="lazy" decoding="async"></span><span class="org-name">יהב</span></li><li title="פאגי"><span class="org-logo"><img src="assets/logos/pagi.png" alt="לוגו פאגי" loading="lazy" decoding="async"></span><span class="org-name">פאגי</span></li><li title="וואן זירו"><span class="org-logo"><img src="assets/logos/onezero.png" alt="לוגו וואן זירו" loading="lazy" decoding="async"></span><span class="org-name">וואן זירו</span></li><li title="ישראכרט"><span class="org-logo"><img src="assets/logos/isracard.png" alt="לוגו ישראכרט" loading="lazy" decoding="async"></span><span class="org-name">ישראכרט</span></li><li title="מקס"><span class="org-logo"><img src="assets/logos/max.png" alt="לוגו מקס" loading="lazy" decoding="async"></span><span class="org-name">מקס</span></li><li title="כאל"><span class="org-logo"><img src="assets/logos/cal.png" alt="לוגו כאל" loading="lazy" decoding="async"></span><span class="org-name">כאל</span></li><li title="אמריקן אקספרס"><span class="org-logo"><img src="assets/logos/amex.png" alt="לוגו אמריקן אקספרס" loading="lazy" decoding="async"></span><span class="org-name">אמריקן אקספרס</span></li><li title="ביחד בשבילך"><span class="org-logo"><img src="assets/logos/beyahad.png" alt="לוגו ביחד בשבילך" loading="lazy" decoding="async"></span><span class="org-name">ביחד בשבילך</span></li><li title="בהצדעה"><span class="org-logo"><img src="assets/logos/behatsdaa.png" alt="לוגו בהצדעה" loading="lazy" decoding="async"></span><span class="org-name">בהצדעה</span></li></ul>
@@ -359,20 +354,19 @@
         <h2>כמה אפשר להוציא, ומה אפשר לחסוך</h2>
         <p>ראו בנתוני ההדגמה איך תקציב, תחזית ובדיקת עמלות עוזרים לתכנן את החודש.</p>
       </div>
-      <div class="tabs picture-tabs" role="tablist" aria-label="כלי תכנון"><button type="button" role="tab" id="planning-tab-0" aria-selected="true" aria-controls="planning-0">תקציב</button><button type="button" role="tab" id="planning-tab-1" aria-selected="false" aria-controls="planning-1" tabindex="-1">תחזית יתרה</button><button type="button" role="tab" id="planning-tab-2" aria-selected="false" aria-controls="planning-2" tabindex="-1">הזדמנויות לחיסכון</button></div>
-      <div class="planning-panels picture-panels">
-        <div class="plate plan-card spread panel" id="planning-0" role="tabpanel" aria-labelledby="planning-tab-0" tabindex="0">
-          <div class="copy"><h3>תקציב שמראה את הקצב</h3><p>לכל קטגוריה תקציב, כמה יצא וכמה נשאר, עם קצב שמראה בעיה באמצע החודש ולא בסופו.</p><a class="feat-more" href="feature-budgeting.html">לדף הפיצ'ר <span aria-hidden="true">←</span></a></div>
-          <div class="plan-viz" aria-hidden="true"><div class="plan-preview-label"><span>נשאר בתקציב המזון</span><strong dir="ltr">₪520</strong></div><div class="plan-bars"><span>אוכל<i style="--w:74%"></i></span><span>דיור<i style="--w:92%"></i></span><span>תחבורה<i style="--w:48%"></i></span><span>פנאי<i style="--w:62%"></i></span></div></div>
-        </div>
-        <div class="plate plan-card spread panel" id="planning-1" role="tabpanel" aria-labelledby="planning-tab-1" tabindex="0" hidden>
-          <div class="copy"><h3>תחזית יתרה וחיובים בדרך</h3><p>כמה יישאר בכל חשבון, ואילו חיובים ומנויים עוד יורדים החודש ובחודש הבא.</p><a class="feat-more" href="feature-forecasts-insights.html">לדף הפיצ'ר <span aria-hidden="true">←</span></a></div>
-          <div class="plan-viz" aria-hidden="true"><div class="plan-preview-label"><span>צפוי אחרי חיוב האשראי</span><strong dir="ltr">₪18,833</strong></div><svg class="plan-line" viewBox="0 0 240 84" preserveAspectRatio="none"><path class="area" d="M0 68 L34 58 L70 62 L106 44 L142 50 L178 30 L214 24 L240 12 L240 84 L0 84 Z"></path><path class="line" d="M0 68 L34 58 L70 62 L106 44 L142 50 L178 30 L214 24 L240 12"></path><circle class="dot" cx="240" cy="12" r="4"></circle></svg></div>
-        </div>
-        <div class="plate plan-card spread panel" id="planning-2" role="tabpanel" aria-labelledby="planning-tab-2" tabindex="0" hidden>
-          <div class="copy"><h3>כסף על השולחן</h3><p>סכום שנתי אחד לדמי ניהול גבוהים, ביטוח כפול, עמלות בנק והחזר מס שאולי מגיע לכם.</p><a class="feat-more" href="feature-money-on-the-table.html">לדף הפיצ'ר <span aria-hidden="true">←</span></a></div>
-          <div class="plan-viz plan-savings" aria-hidden="true"><div class="plan-preview-label"><span>חיסכון שנתי אפשרי</span><strong dir="ltr">₪790</strong></div><div class="plan-save-row"><i>✓</i><span style="--w:82%"></span><b style="--w:44%"></b></div><div class="plan-save-row"><i>✓</i><span style="--w:66%"></span><b style="--w:34%"></b></div><div class="plan-save-row"><i>✓</i><span style="--w:74%"></span><b style="--w:52%"></b></div></div>
-        </div>
+      <div class="plan-grid">
+        <article class="plate plan-card">
+          <div class="plan-viz"><div class="plan-preview-label"><span>נשאר בתקציב המזון</span><strong dir="ltr">₪520</strong></div><div class="plan-bars" aria-hidden="true"><span>אוכל<i style="--w:74%"></i></span><span>דיור<i style="--w:92%"></i></span><span>תחבורה<i style="--w:48%"></i></span><span>פנאי<i style="--w:62%"></i></span></div></div>
+          <div class="copy"><h3>תקציב לפי קטגוריה</h3><p>ראו כמה כבר יצא בכל קטגוריה וכמה נשאר עד סוף החודש.</p><a class="feat-more" href="feature-budgeting.html">לניהול תקציב <span aria-hidden="true">←</span></a></div>
+        </article>
+        <article class="plate plan-card">
+          <div class="plan-viz"><div class="plan-preview-label"><span>צפוי אחרי חיוב האשראי</span><strong dir="ltr">₪18,833</strong></div><svg class="plan-line" aria-hidden="true" viewBox="0 0 240 84" preserveAspectRatio="none"><path class="area" d="M2 18 H96 C116 18 120 57 145 57 H238 V84 H2 Z"></path><path class="line" d="M2 18 H96 C116 18 120 57 145 57 H238"></path><circle class="dot" cx="238" cy="57" r="4"></circle></svg></div>
+          <div class="copy"><h3>תחזית יתרה</h3><p>בדקו אילו חיובים ומנויים צפויים להשפיע על היתרה בכל חשבון.</p><a class="feat-more" href="feature-forecasts-insights.html">לתחזית היתרה <span aria-hidden="true">←</span></a></div>
+        </article>
+        <article class="plate plan-card">
+          <div class="plan-viz plan-savings"><div class="plan-preview-label"><span>חיסכון שנתי אפשרי</span><strong dir="ltr">₪790</strong></div><ul class="plan-breakdown"><li><span>דמי ניהול</span><bdi dir="ltr">₪360</bdi></li><li><span>כפל ביטוח</span><bdi dir="ltr">₪250</bdi></li><li><span>עמלות בנק</span><bdi dir="ltr">₪180</bdi></li></ul></div>
+          <div class="copy"><h3>בדיקת עמלות וביטוחים</h3><p>בדקו איפה אפשר לחסוך בדמי ניהול, בכפל ביטוח ובעמלות בנק.</p><a class="feat-more" href="feature-money-on-the-table.html">להזדמנויות לחיסכון <span aria-hidden="true">←</span></a></div>
+        </article>
       </div>
     </div>
   </section>
@@ -380,19 +374,12 @@
   <section id="telegram">
     <div class="wrap">
       <div class="head-center" data-reveal>
-        <h2>הכסף שלכם, גם בטלגרם.</h2>
-        <p>בוט פרטי שעונה רק לצ'אט שלכם, ו-AI אם בחרתם בו. שניהם מדברים עם Penny שעל המחשב שלכם, לא עם שרת שלנו.</p>
+        <h2>הבוט של Penny בטלגרם</h2>
+        <p>קבלו סיכומי יתרה והתראות על חיובים קרובים בצ׳אט הפרטי שלכם.</p>
       </div>
-      <span id="ai" class="sr"></span>
-      <div class="tabs" role="tablist" aria-label="טלגרם ו-AI">
-        <button type="button" role="tab" id="t-tg" aria-controls="p-tg" aria-selected="true">בוט טלגרם</button>
-        <button type="button" role="tab" id="t-ai" aria-controls="p-ai" aria-selected="false" tabindex="-1">AI ו-MCP</button>
-      </div>
-      <div role="tabpanel" id="p-tg" aria-labelledby="t-tg" tabindex="0">
         <div class="spread">
           <div class="copy">
-            <h3>הכסף שלכם, בצ'אט בטלגרם.</h3>
-            <p>יוצרים בוט פרטי משלכם בטלגרם, מדביקים את האסימון שלו בהגדרות ולוחצים Start. הוא עונה רק לצ'אט שלכם, ומדבר עם Penny שעל המחשב שלכם, לא עם שרת שלנו.</p>
+            <p>חברו בהגדרות בוט משלכם. הוא עונה רק בצ׳אט שאישרתם.</p>
             <ul class="tg-list">
               <li><h3>סיכום שלוש פעמים בשבוע</h3><p>בימי ראשון, שלישי וחמישי בבוקר: כמה פנוי, כמה יצא החודש, ומתי חיובי האשראי הבאים.</p></li>
               <li><h3>משוב אחרי כל סנכרון</h3><p>ההוצאות החדשות הגדולות, וליד כל אחת כמה נשאר בתקציב שלה החודש.</p></li>
@@ -401,6 +388,7 @@
               <li><h3>התראה כשבנק מפסיק להסתנכרן</h3><p>כשחיבור מתחיל להיכשל, כשהוא נשאר למטה, וכשהוא חוזר.</p></li>
               <li><h3>שקט כשצריך</h3><p>אפשר להסתיר סכומים בצ'אט, והבוט שותק כשהאפליקציה נעולה.</p></li>
             </ul>
+            <a class="feat-more" href="guide-connect-the-telegram-bot.html">איך מחברים את הבוט</a>
           </div>
           <figure class="chat" aria-label="דוגמה לצ'אט עם הבוט בטלגרם">
             <div class="chat-status" aria-hidden="true"><span>9:41</span><span class="chat-status-icons">▂▄▆&nbsp;&nbsp;◔&nbsp;&nbsp;▰</span></div>
@@ -426,11 +414,17 @@
             <div class="chat-compose" aria-hidden="true"><span class="compose-attach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 6"/></svg></span><span class="compose-field">הודעה</span><span class="compose-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></span><span class="compose-send"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M3 11.3L21 3l-8.3 18-2.1-8.6z"/></svg></span></div>
           </figure>
         </div>
+    </div>
+  </section>
+
+  <section id="ai" class="tint">
+    <div class="wrap">
+      <div class="head-center" data-reveal>
+        <h2>עוזר AI וחיבור MCP</h2>
+        <p>שאלו על הוצאות, תקציבים או חיובים קרובים. אפשר לנסות שאלה עם נתוני הדגמה.</p>
       </div>
-      <div role="tabpanel" id="p-ai" aria-labelledby="t-ai" tabindex="0" hidden>
         <div class="ai-panel">
           <div class="copy">
-            <h3>שאלו את הכסף שאלה בשפה רגילה.</h3>
             <p>AI הוא בחירה. אפשר Ollama מקומי, ספק בענן, סוכן CLI, או בלי AI בכלל. עם MCP, סוכן AI קורא את הנתונים בקריאה בלבד.</p>
             <ul class="ai-list">
               <li><b>Ollama מקומי:</b> שום דבר לא יוצא מהמחשב</li>
@@ -442,7 +436,7 @@
           </div>
           <div class="ai-demo" role="group" aria-label="שאלות ותשובות לדוגמה">
             <span class="ai-tag">שאלות ותשובות לדוגמה</span>
-            <div class="ai-prompts"><button type="button" data-ai-example="budget" aria-pressed="true">תקציב אוכל</button><button type="button" data-ai-example="forecast" aria-pressed="false">חיוב האשראי הבא</button><button type="button" data-ai-example="bills" aria-pressed="false">תשלומים קרובים</button><button type="button" data-ai-example="statement" aria-pressed="false">קריאת דף חשבון לדוגמה</button></div>
+            <div class="ai-prompts" hidden><button type="button" data-ai-example="budget" aria-pressed="true">תקציב אוכל</button><button type="button" data-ai-example="forecast" aria-pressed="false">חיוב האשראי הבא</button><button type="button" data-ai-example="bills" aria-pressed="false">תשלומים קרובים</button><button type="button" data-ai-example="statement" aria-pressed="false">קריאת דף חשבון לדוגמה</button></div>
             <div class="ai-conversation" aria-live="polite">
               <p class="ai-q">כמה נשאר בתקציב האוכל?</p>
               <p class="ai-a">נשארו ₪320. הוצאתם ₪2,480 מתוך תקציב של ₪2,800.</p>
@@ -450,7 +444,6 @@
             <div class="ai-statement" hidden><b>דף חשבון לדוגמה · CSV</b><ul><li><span>מכולת</span><bdi dir="ltr">−₪126</bdi></li><li><span>אינטרנט</span><bdi dir="ltr">−₪109</bdi></li><li><span>משכורת</span><bdi dir="ltr">+₪7,200</bdi></li></ul></div>
           </div>
         </div>
-      </div>
     </div>
   </section>
 
@@ -611,9 +604,9 @@
 <script type="module" src="theme.js?v=0.5.0-28"></script>
 <script type="module" src="assets/hub-map.js?v=0.5.0-43"></script>
 <script type="module" src="site.js?v=0.5.0-33"></script>
-<script type="module" src="assets/reveal.js?v=0.5.0-43"></script>
+<script type="module" src="assets/reveal.js?v=0.5.0-47"></script>
 <script type="module" src="assets/life-preview.js?v=4"></script>
-<script type="module" src="assets/showcase.js?v=9"></script>
+<script type="module" src="assets/showcase.js?v=10"></script>
 <script type="module" src="assets/hub-live.js?v=0.5.0-43"></script>
 <script type="module" src="os-lead.js"></script>
 <script type="module" src="gh-stats.js"></script>

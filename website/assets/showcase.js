@@ -139,34 +139,7 @@ if (importFlow) {
   }
 }
 
-const coverage = document.getElementById("coverage");
-if (coverage) {
-  const field = coverage.querySelector("#coverage-filter");
-  const cards = [...coverage.querySelectorAll(".coverage-card")];
-  const empty = coverage.querySelector(".coverage-empty");
-  const status = coverage.querySelector("[data-coverage-count]");
-  const he = document.documentElement.lang === "he";
-  const normalize = (value) => value.toLowerCase().normalize("NFKD")
-    .replace(/\p{M}/gu, "").replace(/[^\p{L}\p{N}]/gu, "");
-  field.closest(".coverage-search").hidden = false;
-  field.addEventListener("input", () => {
-    const query = normalize(field.value);
-    let matches = 0;
-    for (const card of cards) {
-      let count = 0;
-      for (const item of card.querySelectorAll("li")) {
-        item.hidden = !normalize(item.querySelector(".org-name").textContent).includes(query);
-        if (!item.hidden) count++;
-      }
-      card.hidden = count === 0;
-      matches += count;
-    }
-    empty.hidden = matches !== 0;
-    status.textContent = query ? (he ? `${matches} תוצאות` : `${matches} results`) : "";
-  });
-}
-
-const ai = document.querySelector("#p-ai .ai-demo");
+const ai = document.querySelector("#ai .ai-demo");
 if (ai) {
   const he = document.documentElement.lang === "he";
   const examples = he ? {
@@ -199,4 +172,5 @@ if (ai) {
       }
     });
   }
+  ai.querySelector(".ai-prompts").hidden = false;
 }

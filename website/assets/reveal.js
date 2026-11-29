@@ -55,10 +55,9 @@ for (const section of document.querySelectorAll("#privacy, #telegram")) {
   new IntersectionObserver(([entry]) => section.classList.toggle("is-quiet", !entry.isIntersecting)).observe(section);
 }
 
-// A link to #ai opens the AI tab, and #tests opens the test details.
+// Open linked disclosures when navigating directly to them.
 const openHashTarget = () => {
   const id = location.hash.slice(1);
-  if (id === "ai") document.getElementById("t-ai")?.click();
   const target = id ? document.getElementById(id) : null;
   if (target?.tagName === "DETAILS") target.open = true;
 };
