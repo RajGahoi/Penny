@@ -1444,3 +1444,8 @@ a.feat h3 { color: var(--ink-strong); }
 
 .legal { overflow-wrap: anywhere; }
 .legal-prefs .pref-menu:not([open]) .pref-pop { display: none; }
+
+/* Use the same edge and elevation for every island. */
+.home .hero-board .hub :is(.isl-top, .hub-top) { stroke: var(--n-edge); stroke-width: 1.4; }
+.home .hero-board .hub .isl.on .isl-top { stroke: var(--home-accent); stroke-width: 2; filter: none; }
+.home .hero-board .hub .t-bar { transform-box: fill-box; transform-origin: center bottom; }

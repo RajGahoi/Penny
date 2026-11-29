@@ -282,27 +282,12 @@ if (hub) {
   const mat = (x, y, z = 0) => at(...M(x, y), z); // a point given in English-layout plane coordinates
   const mbox = (x, y, z, w, d, h, c) => (rtl ? box(y, x, z, d, w, h, c) : box(x, y, z, w, d, h, c));
 
-  // The strip along a lot's outer edge, in the lot's own colour: what makes a ring of squares read as a board.
-  const strip = (it) => {
-    const w = 13,
-      m = 7;
-    const r =
-      it.gy >= 2
-        ? [-H + m, H - m - w, 2 * (H - m), w]
-        : it.gx >= 2
-          ? [H - m - w, -H + m, w, 2 * (H - m)]
-          : it.gy <= -2
-            ? [-H + m, -H + m, 2 * (H - m), w]
-            : [-H + m, -H + m, w, 2 * (H - m)];
-    return `<rect class="strip" style="fill:var(${it.c})" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="5" transform="${ISO}"/>`;
-  };
   const islandSvg = (it) => {
-    const label = "";
     return (
       `<g class="isl${it.soon ? " soon" : ""}" data-id="${it.id}" transform="translate(${it.sx} ${it.sy})">` +
       `<g class="bob"><ellipse class="shadow" cx="0" cy="${DEPTH + 26}" rx="120" ry="54"/>` +
-      `<g class="lift">${slab(H, it.soon ? 0 : DEPTH, it.soon ? "soon" : "isl")}` +
-      `<g transform="${at(-4, -12)}">${(ICONS[it.icon] || (() => ""))()}</g>${label}` +
+      `<g class="lift">${slab(H, it.soon ? 0 : DEPTH, it.soon ? "soon" : "isl", 22)}` +
+      `<g transform="${at(-4, -12)}">${(ICONS[it.icon] || (() => ""))()}</g>` +
       (it.soon
         ? `<g transform="${mat(H - 6, -H + 6)}"><rect class="badge-bg" x="${he ? -23 : -26}" y="-30" width="${he ? 46 : 52}" height="22" rx="11"/><text class="badge-t" y="-15" text-anchor="middle">${he ? "בקרוב" : "SOON"}</text></g>`
         : "") +
@@ -312,8 +297,8 @@ if (hub) {
 
   // The hub: a large slab with four tiles of a sample month, and the Penny mark.
   const T = he
-    ? { worth: "שווי נקי", left: "נשאר", budget: "נוצל" }
-    : { worth: "Net worth", left: "Left", budget: "Used" };
+    ? { worth: "שווי נקי", left: "יתרה לתקציב", budget: "ניצול תקציב" }
+    : { worth: "Net worth", left: "Budget left", budget: "Budget used" };
   const tile = (cx, cy) => `<g transform="${mat(cx, cy, 6)}">${slab(64, 6, "tile", 14)}</g>`;
   const spark = [10, 14, 12, 20, 24, 22, 30, 36, 34, 42];
   const sparkPts = spark.map((v, i) => [-50 + i * 11, 40 - v]);
@@ -331,11 +316,11 @@ if (hub) {
     // Left this month: label, value and a little bar row.
     planeText(-74 - 50, 74 - 44, 6, "t-lbl", T.left) +
     planeText(-74 - 50, 74 - 20, 6, "t-val t-val-b", money.format(5700)) +
-    `<g transform="${at(0, 0, 6)}">${byDepth([6, 10, 8, 13, 11, 16].map((h, i) => [i, mbox(-74 - 46 + i * 16, 74 + 28, 0, 10, 10, h, i === 5 ? "--k-green" : "--k-purple")]))}</g>` +
+    `<g transform="${at(0, 0, 6)}">${byDepth([6, 10, 8, 13, 11, 16].map((h, i) => [i, `<g class="t-bar">${mbox(-74 - 46 + i * 16, 74 + 28, 0, 10, 10, h, i === 5 ? "--k-green" : "--k-purple")}</g>`]))}</g>` +
     // Budget: label, value and a ring.
     planeText(74 - 50, 74 - 44, 6, "t-lbl", T.budget) +
     planeText(74 - 50, 74 - 20, 6, "t-val t-val-c", "72%") +
-    `<g transform="${mat(74 + 28, 74 + 24, 6)} ${ISO}"><circle class="ring-bg" r="18"/><circle class="ring" r="18" stroke-dasharray="${r1(0.72 * 2 * Math.PI * 18)} 200" transform="rotate(-90)"/></g>` +
+    `<g transform="${mat(74 + 28, 74 + 24, 6)} ${ISO}"><circle class="ring-bg" r="18"/><circle class="ring" r="18" pathLength="100" stroke-dasharray="72 100" transform="rotate(-90)"/></g>` +
     // The Penny mark, floating a little.
     `<g class="mark-float"><g transform="${at(-74, -74, 32)}">${slab(30, 26, "mark", 10)}<g transform="${ISO}"><rect class="eye" x="-11" y="-8" width="7" height="16" rx="3.5"/><rect class="eye" x="4" y="-8" width="7" height="16" rx="3.5"/></g></g></g>` +
     `</g>`;
@@ -392,7 +377,7 @@ if (hub) {
     `</defs>` +
     `<rect x="-760" y="-480" width="1520" height="960" fill="url(#hub-grid)" mask="url(#hub-mask)"/>` +
     `<ellipse class="glow" cx="0" cy="40" rx="460" ry="250" fill="url(#hub-glow)"/>` +
-    plate +
+    (variant === "hero" ? "" : plate) +
     `<g class="links">${links}</g>` +
     order(back)
       .map((it) => islandSvg(it))
