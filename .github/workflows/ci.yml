@@ -15,6 +15,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -27,6 +28,10 @@ jobs:
       - run: npx next typegen # route types (PageProps) are generated, not committed
       - run: npx tsc --noEmit
       - run: npm run lint
+      # The committed OpenAPI document must match the route manifest.
+      - run: npm run check:openapi
+      # Reviewed dependency pins, registry signatures and critical advisories.
+      - run: npm run security:gate
       - run: npm run check:anonymity
         env:
           PENNY_ANON_TERM_HASHES: ${{ secrets.PENNY_ANON_TERM_HASHES }}
@@ -35,6 +40,9 @@ jobs:
       - run: npm run knip
       # Same suites plus the coverage floor; CI fails if logic or server coverage drops.
       - run: npm run test:coverage
+      # Every source file this PR touches must stay at 90% line coverage.
+      - run: npm run check:diff-coverage -- --base origin/main
+        if: github.event_name == 'pull_request'
       # Nightly-style drills on every change: a restorable snapshot and indexed report queries.
       - run: npm run restore:drill
       - run: npm run bench:backend -- --rows 20000 --runs 5

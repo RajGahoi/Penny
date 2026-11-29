@@ -349,7 +349,35 @@ the server will fail loudly with the fix command.
   and that protection works the same whether the server runs on demand
   or always-on.
 
+## Supported versions
+
+Only the latest tagged release and `main` receive security fixes. Older tags are kept for
+reproduction, not for support.
+
 ## Reporting a security issue
 
-This is a personal project. If you find a security issue, open an issue
-on the repo. There is no bug bounty.
+Do not open a public issue. Use GitHub **Private Vulnerability Reporting** on this repository
+(Security -> Report a vulnerability). If that channel is unavailable, contact the maintainer named
+in `GOVERNANCE.md` directly.
+
+Include the version or commit, the operating system, the reproduction steps, the impact and any
+suggestion for a fix. Never attach a real database, key file, bank statement, password or token; a
+synthetic reproduction is enough.
+
+- **Acknowledgement:** within 72 hours.
+- **Triage and severity:** within 7 days.
+- **Fix target:** critical 7 days, high 30 days, medium 90 days. A complex fix may take longer, but
+  the reporter gets an update at each milestone.
+- **Disclosure:** coordinated. The advisory is published with credit after a fix ships, unless the
+  reporter asks to remain anonymous.
+- **Safe harbour:** good-faith research on your own installation, without accessing another
+  person's data, is welcome. Do not run denial-of-service, spam or social-engineering tests.
+- **Scope:** the code in this repository. Hosting, TLS termination and the Cloudflare account used
+  for remote access are out of scope.
+- There is no bug bounty.
+
+## Internal security assurance
+
+The target is OWASP ASVS Level 2 plus a repeatable internal WSTG playbook, not a claim of
+immunity. The requirement-to-test map is `docs/qa/asvs-l2.md`; the current status and known gaps
+are `docs/qa/scorecard.md`. Every security fix ships with a regression test and a re-test entry.

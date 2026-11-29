@@ -1,0 +1,38 @@
+header:
+  schema-version: 1.0.0
+  last-updated: "2026-11-29"
+  last-reviewed: "2026-11-29"
+  url: "https://github.com/Sergey-Bar/Penny/blob/main/SECURITY-INSIGHTS.yml"
+
+project:
+  name: Penny
+  description: Private, local-first personal finance for Israel.
+  homepage: "https://github.com/Sergey-Bar/Penny"
+  documentation: "https://github.com/Sergey-Bar/Penny/blob/main/README.md"
+  repository: "https://github.com/Sergey-Bar/Penny"
+  license: "https://github.com/Sergey-Bar/Penny/blob/main/LICENSE"
+  type: application
+
+security:
+  threat-model:
+    - "docs/security.md"
+  assurance:
+    - "docs/qa/asvs-l2.md"
+    - "docs/qa/scorecard.md"
+  security-testing:
+    - "tests/security"
+    - "tests/fuzz"
+    - "e2e/api-security.spec.ts"
+  dependency-management:
+    - "security/dependency-allowlist.json"
+    - "docs/supply-chain.md"
+  vulnerability-reporting:
+    - "SECURITY.md"
+
+repository:
+  url: "https://github.com/Sergey-Bar/Penny"
+  status: active
+  accepts-automated-pull-requests: true
+  release-cycle: quarterly
+  release-process: "docs/qa/release.md"
+

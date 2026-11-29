@@ -33,6 +33,9 @@ export function isAllowedHost(
   lan = false,
 ): boolean {
   if (!host) return false;
+  // A Host header never carries userinfo, a path, a query or whitespace. Refuse those outright
+  // instead of letting "localhost:3000@evil.com" split down to a trusted name.
+  if (/[@/\\?#\s]/.test(host)) return false;
   // The public demo on Vercel (always demo mode, made-up data) answers on whatever name Vercel gives it.
   if (process.env.VERCEL) return true;
   const name = (
