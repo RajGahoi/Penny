@@ -302,8 +302,12 @@ if (hub) {
   const tile = (cx, cy) => `<g transform="${mat(cx, cy, 6)}">${slab(64, 6, "tile", 14)}</g>`;
   const spark = [10, 14, 12, 20, 24, 22, 30, 36, 34, 42];
   const sparkPts = spark.map((v, i) => [-50 + i * 11, 40 - v]);
+  const barRow = [6, 10, 8, 13, 11, 16].map((height, i) => {
+    const bar = mbox(-120 + i * 16, 102, 0, 10, 10, height, i === 5 ? "--k-green" : "--k-purple");
+    return `<g class="t-bar" data-height="${height}">${bar}</g>`;
+  }).join("");
   const boardSvg =
-    `<g class="hub-core">` +
+    `<g class="hub-core"><ellipse class="shadow" cx="0" cy="40" rx="245" ry="135"/>` +
     slab(150, 24, "hub", 26) +
     tile(-74, -74) +
     tile(74, -74) +
@@ -312,11 +316,11 @@ if (hub) {
     // Net worth: label, value, sparkline lying on the tile.
     planeText(74 - 50, -74 - 44, 6, "t-lbl", T.worth) +
     planeText(74 - 50, -74 - 20, 6, "t-val t-val-a", money.format(486000)) +
-    `<g transform="${mat(74, -74 + 2, 6)} ${FRAME}"><path class="t-area" d="M${sparkPts.map((p) => p.join(" ")).join("L")}L${sparkPts.at(-1)[0]} 44L-50 44Z"/><polyline class="t-line" points="${sparkPts.map((p) => p.join(",")).join(" ")}"/></g>` +
+    `<g transform="${mat(74, -74 + 2, 6)} ${FRAME}"><path class="t-area" d="M${sparkPts.map((p) => p.join(" ")).join("L")}L${sparkPts.at(-1)[0]} 44L-50 44Z"/><polyline class="t-line" points="${sparkPts.map((p) => p.join(",")).join(" ")}"/><circle class="t-point" cx="${sparkPts.at(-1)[0]}" cy="${sparkPts.at(-1)[1]}" r="3.5"/></g>` +
     // Left this month: label, value and a little bar row.
     planeText(-74 - 50, 74 - 44, 6, "t-lbl", T.left) +
     planeText(-74 - 50, 74 - 20, 6, "t-val t-val-b", money.format(5700)) +
-    `<g transform="${at(0, 0, 6)}">${byDepth([6, 10, 8, 13, 11, 16].map((h, i) => [i, `<g class="t-bar">${mbox(-74 - 46 + i * 16, 74 + 28, 0, 10, 10, h, i === 5 ? "--k-green" : "--k-purple")}</g>`]))}</g>` +
+    `<g transform="${at(0, 0, 6)}">${barRow}</g>` +
     // Budget: label, value and a ring.
     planeText(74 - 50, 74 - 44, 6, "t-lbl", T.budget) +
     planeText(74 - 50, 74 - 20, 6, "t-val t-val-c", "72%") +
