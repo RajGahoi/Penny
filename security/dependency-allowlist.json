@@ -21,12 +21,11 @@
       "license": "MIT"
     },
     "puppeteer": {
-      "version": "24.43.1",
-      "resolved": "https://registry.npmjs.org/puppeteer/-/puppeteer-24.43.1.tgz",
-      "integrity": "sha512-/FSOViCrqRdb1HDocpsM9Z1giA71gTQPUt3SpHGVRALKAy/rJr1fLFYZW9F23qPxqVxTHQnbh/5B5opJST3kAw==",
+      "version": "25.17.0",
+      "resolved": "https://registry.npmjs.org/puppeteer/-/puppeteer-25.17.0.tgz",
+      "integrity": "sha512-J+OQNlI7I6ZjHhF6Q8M+LgiUGldF7meer5EqMJBZMHgnFN3zcehOhpz/x0bYDEEvbEiXzKzmqSRP3QT+5accjQ==",
       "license": "Apache-2.0",
-      "allowInstallScript": true,
-      "why": "Its postinstall downloads a browser; Penny uses the system Chromium, so the script is skipped by ignore-scripts."
+      "allowInstallScript": true
     },
     "puppeteer-extra": {
       "version": "3.3.6",
