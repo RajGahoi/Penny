@@ -11,6 +11,19 @@ if (vault) {
   });
 }
 
+const policy = document.getElementById("policy-dialog");
+if (policy && vault) {
+  vault.querySelector("[data-policy-open]")?.addEventListener("click", () => {
+    for (const field of policy.querySelectorAll("[data-policy-value]")) {
+      field.textContent = vault.querySelector(`[data-scene-value="${field.dataset.policyValue}"]`).textContent;
+    }
+    policy.showModal();
+  });
+  policy.addEventListener("click", (event) => {
+    if (event.target === policy) policy.close();
+  });
+}
+
 if (privacyMap) {
   const svg = privacyMap.querySelector(".bm-lines");
   const core = privacyMap.querySelector(".bm-core");
@@ -72,9 +85,30 @@ const importFlow = document.querySelector("[data-import-flow]");
 if (importFlow) {
   const sources = [...importFlow.querySelectorAll("[data-flow-source]")];
   const origin = importFlow.querySelector("[data-flow-origin]");
+  const he = document.documentElement.lang === "he";
+  const money = new Intl.NumberFormat(he ? "he-IL" : "en-IL");
+  const samples = {
+    bank: ["GROCERY 043", -126, ["מכולת שכונתית", "Local grocery"], ["מזון", "Groceries"]],
+    web: ["CAFE 019", -38, ["בית קפה", "Local café"], ["אוכל בחוץ", "Dining out"]],
+    file: ["PAYROLL NOV", 7200, ["משכורת נובמבר", "November salary"], ["משכורת", "Salary"]],
+  };
+  const labels = Object.fromEntries(["raw", "name", "category", "step", "balance"]
+    .map((key) => [key, importFlow.querySelector(`[data-flow-${key}]`)]));
+  const amountLabels = importFlow.querySelectorAll("[data-flow-amount]");
+
   function showSource(source) {
     for (const button of sources) button.setAttribute("aria-pressed", String(button === source));
     origin.textContent = source.textContent;
+    const [raw, amount, names, categories] = samples[source.dataset.flowSource];
+    const category = categories[he ? 0 : 1];
+    labels.raw.textContent = raw;
+    labels.name.textContent = names[he ? 0 : 1];
+    labels.category.textContent = category;
+    labels.step.textContent = (he ? "סיווג לקטגוריה " : "Categorized as ") + category;
+    labels.balance.textContent = "₪" + money.format(24680 + amount);
+    for (const label of amountLabels) {
+      label.textContent = (amount < 0 ? "−" : "+") + "₪" + money.format(Math.abs(amount));
+    }
     importFlow.classList.remove("is-flowing");
     importFlow.getBoundingClientRect();
     importFlow.classList.add("is-flowing");

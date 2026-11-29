@@ -82,7 +82,7 @@ if (vault) {
 
   setInterval(() => {
     if (!visible || reduced.matches || document.hidden ||
-        vault.querySelector(".vault-panel:not([hidden]) .vault-document[open]") ||
+        document.querySelector("#policy-dialog[open]") ||
         document.documentElement.classList.contains("motion-off")) return;
     index = (index + 1) % scenes.length;
     animateScene();
