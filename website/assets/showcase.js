@@ -123,3 +123,61 @@ if (importFlow) {
     importFlow.classList.add("is-flowing");
   }
 }
+
+const coverage = document.getElementById("coverage");
+if (coverage) {
+  const field = coverage.querySelector("#coverage-filter");
+  const cards = [...coverage.querySelectorAll(".coverage-card")];
+  const empty = coverage.querySelector(".coverage-empty");
+  const status = coverage.querySelector("[data-coverage-count]");
+  const he = document.documentElement.lang === "he";
+  const normalize = (value) => value.toLowerCase().normalize("NFKD")
+    .replace(/\p{M}/gu, "").replace(/[^\p{L}\p{N}]/gu, "");
+  field.closest(".coverage-search").hidden = false;
+  field.addEventListener("input", () => {
+    const query = normalize(field.value);
+    let matches = 0;
+    for (const card of cards) {
+      let count = 0;
+      for (const item of card.querySelectorAll("li")) {
+        item.hidden = !normalize(item.querySelector(".org-name").textContent).includes(query);
+        if (!item.hidden) count++;
+      }
+      card.hidden = count === 0;
+      matches += count;
+    }
+    empty.hidden = matches !== 0;
+    status.textContent = query ? (he ? `${matches} תוצאות` : `${matches} results`) : "";
+  });
+}
+
+const ai = document.querySelector("#p-ai .ai-demo");
+if (ai) {
+  const he = document.documentElement.lang === "he";
+  const examples = he ? {
+    budget: ["כמה נשאר בתקציב האוכל?", "נשארו ₪320. הוצאתם ₪2,480 מתוך תקציב של ₪2,800."],
+    forecast: ["כמה יישאר אחרי חיוב האשראי הקרוב?", "צפויים להישאר ₪18,833, מתוך יתרה של ₪24,680 אחרי חיוב של ₪5,847."],
+    bills: ["אילו חיובים צפויים השבוע?", "בדוגמה מופיעים שני חיובים: אינטרנט ב־₪109 וטלפון ב־₪59. יחד ₪168."],
+  } : {
+    budget: ["How much is left in our food budget?", "₪320 left. You spent ₪2,480 out of a ₪2,800 budget."],
+    forecast: ["What will be left after the next card bill?", "The expected balance is ₪18,833, from ₪24,680 after a ₪5,847 bill."],
+    bills: ["What payments are due this week?", "The sample shows two bills: ₪109 for internet and ₪59 for phone service. That’s ₪168 in total."],
+  };
+  const buttons = [...ai.querySelectorAll("[data-ai-example]")];
+  const answer = ai.querySelector(".ai-a");
+  const question = ai.querySelector(".ai-q");
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      for (const option of buttons) option.setAttribute("aria-pressed", String(option === button));
+      [question.textContent, answer.textContent] = examples[button.dataset.aiExample];
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches &&
+          !document.documentElement.classList.contains("motion-off")) {
+        answer.getAnimations().forEach((motion) => motion.cancel());
+        answer.animate([{ opacity: 0.35, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], {
+          duration: 220,
+          easing: "ease-out",
+        });
+      }
+    });
+  }
+}
