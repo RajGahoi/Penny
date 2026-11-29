@@ -41,7 +41,8 @@ jobs:
       # Same suites plus the coverage floor; CI fails if logic or server coverage drops.
       - run: npm run test:coverage
       # Every source file this PR touches must stay at 90% line coverage.
-      - run: npm run check:diff-coverage -- --base origin/main
+      # Compare against the PR base, so a stacked PR is measured against its parent branch.
+      - run: npm run check:diff-coverage -- --base origin/${{ github.base_ref }}
         if: github.event_name == 'pull_request'
       # Nightly-style drills on every change: a restorable snapshot and indexed report queries.
       - run: npm run restore:drill
