@@ -725,13 +725,6 @@ a.feat h3 { color: var(--ink-strong); }
 .home .os-download .os-copy small { color: light-dark(#c9c6d4, #4c4957); font-size: 0.76rem; letter-spacing: 0.01em; }
 .home .hero .cta .os-download { margin-top: 0; min-height: 56px; padding: 12px 22px; }
 .home .nav .cta-btn, .home .mobile-menu .btn-primary { display: none; }
-.home .motion-toggle { display: none; align-items: center; gap: 8px; min-height: 44px; margin-top: 18px; padding: 0 15px; border: 1px solid var(--line-strong); border-radius: 999px; background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink); font: inherit; font-size: 0.85rem; cursor: pointer; }
-.js .home .motion-toggle:not([hidden]) { display: inline-flex; }
-.home .motion-toggle { width: 44px; padding: 0; justify-content: center; }
-.home .motion-toggle::before { content: ""; width: 6px; height: 14px; border-inline: 4px solid currentColor; box-sizing: content-box; }
-.home .motion-toggle[aria-pressed="true"]::before { width: 0; height: 0; border: solid transparent; border-width: 8px 0 8px 13px; border-left-color: currentColor; }
-.home .motion-toggle:active { background: var(--accent-soft); }
-.home .hero-board .board-motion { position: absolute; z-index: 6; inset-block-start: 12px; inset-inline-start: 12px; margin: 0; color: light-dark(#1b1a21, #eceaf0); border-color: light-dark(rgb(21 20 26 / 14%), rgb(255 255 255 / 18%)); background: light-dark(rgb(255 255 255 / 82%), rgb(12 11 14 / 72%)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 
 /* The wall of small product cards behind the opening line. */
 .home .hero-wall { --wall-rot: -5deg; position: absolute; z-index: 0; inset-block-start: clamp(64px, 9vw, 128px); inset-inline: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 1240px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 42px); pointer-events: none; opacity: 0.38; transform: rotate(var(--wall-rot)) scale(0.72); transform-origin: center; -webkit-mask-image: radial-gradient(ellipse 58% 66% at 50% 48%, transparent 0 30%, #000 72%); mask-image: radial-gradient(ellipse 58% 66% at 50% 48%, transparent 0 30%, #000 72%); }
@@ -1097,7 +1090,7 @@ a.feat h3 { color: var(--ink-strong); }
 .home .closing > .wrap { position: relative; z-index: 1; }
 
 /* Focus and system modes */
-.home :is(.chip, .motion-toggle, .tabs [role="tab"], .plan-card a, .plate a, .os-download, .proof-tests a, .tests summary):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.home :is(.chip, .tabs [role="tab"], .plan-card a, .plate a, .os-download, .proof-tests a, .tests summary):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .nav-prefs :is(a, button):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (forced-colors: active) {
   .home .hero-wall { display: none; }
@@ -1290,7 +1283,6 @@ a.feat h3 { color: var(--ink-strong); }
 }
 
 .home .forecast-intro .os-icons { border-inline-start: 1px solid currentColor; padding-inline-start: 12px; }
-@media (max-width: 700px) { .home .hero-board .board-motion { position: static; margin-block-end: 8px; } }
 
 /* Crop desktop captures around the workspace. Each link opens the full capture. */
 .shot:has(img:not([src*="/m-"])) { overflow: hidden; }
@@ -1661,20 +1653,6 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
 .vault-scene-copy { display: grid; gap: 3px; }
 .vault-scene-copy strong { font-size: 1rem; line-height: 1.25; }
 .vault-scene-copy span { color: var(--ink-2); font-size: .83rem; line-height: 1.4; }
-.scene-toggle {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  min-height: 44px;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink);
-  cursor: pointer;
-}
-.scene-toggle::before { content: ""; width: 5px; height: 12px; border-inline: 3px solid currentColor; }
-.scene-toggle[aria-pressed="true"]::before { width: 0; height: 0; border: 7px solid transparent; border-inline-start: 11px solid currentColor; border-inline-end: 0; }
-
 .incoming-flow { display: grid; grid-template-columns: minmax(0, 1.3fr) 42px minmax(0, 1fr) 42px minmax(0, 1fr); align-items: stretch; }
 .ingest-card { padding: clamp(14px, 2vw, 24px); border: 1px solid var(--line); background: var(--surface); border-radius: 14px; }
 .ingest-card h3 { margin: 0 0 8px; font-size: 1.14rem; line-height: 1.35; }
@@ -1720,16 +1698,12 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
 .home .mini-logo { flex: none; width: 24px; height: 24px; object-fit: contain; border-radius: 5px; background: #fff; }
 .home .mini-file { display: grid; justify-items: center; gap: 4px; }
 .home .mini-file svg { width: 19px; height: 19px; color: var(--home-accent); }
-.home .privacy-vault { display: block; width: min(230px, 100%); background: none; }
 .home .bm-core { min-width: 0; }
 .feature-board .hero-board .hub-scene-wrap { min-width: 0; }
 @media (min-width: 900px) {
   .feature-board .hero-board .hub { grid-template-columns: minmax(0, 1fr); grid-template-areas: "scene" "chips" "card"; }
 }
 
-.home .privacy-board.hero-board { width: min(235px, 100%); margin: 0; }
-.home .privacy-board.hero-board .hub { display: block; }
-.home .privacy-vault { width: 100%; }
 .incoming-flow { align-items: center; }
 .ingest-example {
   display: flex;
@@ -1775,7 +1749,7 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.motion-off) .hero:not(.is-paused) .vault-chart-signal { animation: vault-chart-travel 4.6s ease-in-out infinite; }
+  html:not(.motion-off) .hero:not(.is-paused) .vault-panel:not([hidden]) .vault-chart-signal { animation: vault-chart-travel 4.6s ease-in-out infinite; }
 }
 @keyframes vault-chart-travel {
   0% { stroke-dashoffset: 6; }
@@ -1788,4 +1762,54 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
 
 @media (max-width: 360px) {
   .vault-scene-window { min-block-size: 92px; }
+}
+
+.vault-scenes { grid-template-columns: minmax(0, 1fr); }
+.vault-panels { display: grid; }
+.vault-panels > .vault-panel { grid-area: 1 / 1; min-inline-size: 0; }
+.vault-panels > .vault-panel[hidden] {
+  display: block !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+.vault-chart-track { fill: color-mix(in srgb, var(--home-accent) 24%, var(--surface)); }
+.vault-bar-primary, .vault-renewal-point { fill: var(--home-accent); }
+.vault-renewal .vault-chart-guide { stroke-width: 3; stroke-linecap: round; }
+
+.home .boundary-map > h3 { position: relative; z-index: 1; margin: 0 0 18px; font-size: 1.2rem; }
+.home .bm-grid { gap: 22px 12px; }
+.home .bm-core { background: var(--surface); padding: 13px; }
+.home .bm-core .privacy-computer { width: min(160px, 100%); }
+.pc-case { fill: var(--raised); stroke: var(--home-accent); stroke-width: 2; }
+.pc-screen { fill: var(--paper); stroke: var(--line-strong); }
+.pc-keyboard { fill: var(--paper); stroke: var(--line-strong); stroke-width: 1.5; }
+.pc-trace { fill: none; stroke: var(--home-accent); stroke-width: 2; stroke-linejoin: round; }
+.pc-point { fill: var(--home-accent); }
+.home .bm-node { align-items: start; padding: 12px; min-inline-size: 0; }
+.home .bm-node svg { grid-row: 1; }
+.bm-transfers { grid-column: 1 / -1; list-style: none; padding: 0; margin: 3px 0 0; display: grid; gap: 5px; }
+.bm-transfers li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 7px; margin: 0; }
+.home .bm-node .bm-direction { font-size: .75rem; font-weight: 650; color: var(--home-accent); }
+.home .bm-node .bm-direction.out { color: var(--home-accent-2); }
+.home .bm-line.in { stroke: var(--home-accent); }
+.home .bm-line.out { stroke: var(--home-accent-2); }
+.bm-arrow.in { fill: var(--home-accent); }
+.bm-arrow.out { fill: var(--home-accent-2); }
+
+#vault-pension .vault-details div:nth-child(-n + 2) dt::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: var(--home-accent);
+}
+#vault-pension .vault-details div:nth-child(2) dt::before {
+  background: color-mix(in srgb, var(--home-accent) 24%, var(--surface));
+}
+.home .bm-line { opacity: .95; }
+@media (max-width: 700px) {
+  .home .bm-lines { display: none; }
+  .home .bm-grid { gap: 8px; }
 }

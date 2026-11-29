@@ -1,10 +1,7 @@
-// Scroll reveals, the motion pause switch, and pausing the hero's ambient motion while it is off screen.
+// Scroll reveals and pausing ambient motion while it is off screen.
 // Everything here is progressive: without this file the page is complete, and reduced motion wins over the switch.
 const root = document.documentElement;
-const he = root.lang.startsWith("he");
-const storedKey = "penny.site.motion";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const toggle = document.querySelector("[data-motion-toggle]");
 const hero = document.querySelector(".hero");
 const groups = [...document.querySelectorAll("[data-reveal]")];
 
@@ -14,45 +11,16 @@ for (const group of groups) {
   );
 }
 
-let stored = "on";
-try {
-  if (localStorage.getItem(storedKey) === "off") stored = "off";
-} catch {}
-
 const showAll = () => {
   for (const group of groups) group.classList.add("is-in");
 };
 
 const paint = () => {
-  const off = reduced.matches || stored === "off";
-  root.classList.toggle("motion-off", off);
-  if (off) showAll();
-  if (!toggle) return;
-  toggle.hidden = reduced.matches;
-  toggle.setAttribute("aria-pressed", String(off));
-  const label = off
-    ? he
-      ? "הפעלת תנועה"
-      : "Resume motion"
-    : he
-      ? "עצירת תנועה"
-      : "Pause motion";
-  toggle.setAttribute("aria-label", label);
-  toggle.title = label;
+  root.classList.toggle("motion-off", reduced.matches);
+  if (reduced.matches) showAll();
 };
 
 paint();
-
-if (toggle) {
-  toggle.addEventListener("click", () => {
-    stored = stored === "off" ? "on" : "off";
-    try {
-      localStorage.setItem(storedKey, stored);
-    } catch {}
-    paint();
-  });
-}
-
 reduced.addEventListener("change", paint);
 
 if (groups.length) {

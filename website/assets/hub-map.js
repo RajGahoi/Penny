@@ -466,15 +466,6 @@ if (hub) {
     false,
     false,
   );
-  const privacyVault = document.querySelector(".privacy-vault");
-  if (privacyVault) {
-    const copy = scene.querySelector("#penny-vault-island").cloneNode(true);
-    copy.removeAttribute("id");
-    copy.querySelector(".hub-source-label").remove();
-    copy.querySelector(".hub-source-detail").remove();
-    privacyVault.append(copy);
-  }
-
   hub.classList.add("ready");
   hub.closest(".hero-board")?.classList.add("is-enhanced");
 }

@@ -1,5 +1,5 @@
 // One sample household. Move every metric through the same transition.
-for (const scene of document.querySelectorAll('.hero-board .hub-scene, .privacy-vault')) {
+for (const scene of document.querySelectorAll('.hero-board .hub-scene')) {
   const core = scene.querySelector('.hub-core');
   if (!core) continue;
   const root = document.documentElement;

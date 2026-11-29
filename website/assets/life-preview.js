@@ -1,29 +1,28 @@
 const scenes = [
-  ["משפחה", "A family", "הוצאות הבית, חיסכון וביטוחים", "Household expenses, savings and insurance", 24680, 5847, 214800, 71600],
-  ["דירה ראשונה ושותפים", "Moving in with roommates", "חלוקת שכירות וחשבונות משותפים", "Split rent and shared bills", 9400, 2600, 10300, 3400],
-  ["זוגיות וחתונה", "Couples and weddings", "הוצאות משותפות לצד חשבונות אישיים", "Shared expenses alongside personal accounts", 18300, 5100, 63000, 21000],
-  ["פרידה וגירושין", "Separation and divorce", "מיפוי חשבונות, הלוואות וחסכונות משותפים", "List shared accounts, loans and savings", 15800, 3150, 52500, 12500],
-  ["אחרי אובדן", "After a loss", "ריכוז פוליסות, חשבונות ומסמכים לעיון בקצב שלכם", "Gather policies, accounts and documents at your own pace", 16200, 2900, 78000, 18000],
-  ["לידה ותינוק", "Birth and a new baby", "תכנון הוצאות וחופשת לידה", "Plan expenses and parental leave", 21300, 4600, 39000, 9400],
-  ["ילדים ובני נוער", "Children and teens", "מעקב אחר חיסכון והוצאות הילדים", "Track children's savings and expenses", 12400, 3500, 68000, 14800],
-  ["צבא, שחרור ולימודים", "Military service and studies", "הוצאות לימודים והתארגנות אחרי השחרור", "Plan study costs and the transition after service", 6100, 1700, 2400, 0],
-  ["עבודה ראשונה", "A first job", "תקציב ממשכורת ראשונה ומעקב אחרי הפקדות", "Budget a first salary and track contributions", 8400, 2050, 7100, 1500],
-  ["בית ומשכנתא", "Buying a home", "הוצאות הבית לצד החזר המשכנתא", "Track home costs and mortgage payments", 22400, 5400, 89000, 23500],
-  ["המשפחה גדלה", "A growing family", "מעקב אחר הוצאות חדשות ותקציב משפחתי", "Track new expenses and the family budget", 19400, 4700, 72000, 19300],
-  ["שינוי בעבודה", "A change at work", "בדיקת תזרים בזמן שינוי בהכנסה", "Review cash flow as income changes", 14100, 3300, 58000, 14600],
-  ["עצמאות ועסק", "Freelance and business", "הפרדה בין הוצאות הבית להוצאות העסק", "Separate household and business expenses", 27100, 6400, 46000, 24000],
-  ["מחלה או נכות", "Illness or disability", "ריכוז הוצאות ומסמכי ביטוח", "Gather expenses and insurance documents", 13600, 3100, 46800, 10200],
-  ["דאגה להורים", "Caring for parents", "סידור תשלומים ומסמכים במקום אחד", "Organize payments and documents in one place", 20100, 4500, 84500, 28000],
-  ["לקראת פרישה", "Preparing to retire", "בדיקת יתרות הפנסיה וחסכונות נוספים", "Review pension balances and other savings", 25700, 4400, 121000, 30800],
-  ["פרישה", "Retirement", "תכנון הוצאות לפי ההכנסה בתקופת הפרישה", "Plan expenses around retirement income", 19300, 3100, 103000, 32000],
-  ["סדר לבני המשפחה", "Preparing a family record", "מיפוי חשבונות, פוליסות ומסמכים למשפחה", "List accounts, policies and documents for the family", 21800, 4800, 94000, 29200],
+["משפחה", "A family", "הוצאות הבית, חיסכון וביטוחים", "Household expenses, savings and insurance", 24680, 5847, 214800, 71600, 42, 1860],
+["דירה ראשונה ושותפים", "Moving in with roommates", "חלוקת שכירות וחשבונות משותפים", "Split rent and shared bills", 9400, 2600, 10300, 3400, 56, 980],
+["זוגיות וחתונה", "Couples and weddings", "הוצאות משותפות לצד חשבונות אישיים", "Shared expenses alongside personal accounts", 18300, 5100, 63000, 21000, 31, 1520],
+["פרידה וגירושין", "Separation and divorce", "מיפוי חשבונות, הלוואות וחסכונות משותפים", "List shared accounts, loans and savings", 15800, 3150, 52500, 12500, 24, 1640],
+["אחרי אובדן", "After a loss", "ריכוז פוליסות, חשבונות ומסמכים לעיון בקצב שלכם", "Gather policies, accounts and documents at your own pace", 16200, 2900, 78000, 18000, 61, 1710],
+["לידה ותינוק", "Birth and a new baby", "תכנון הוצאות וחופשת לידה", "Plan expenses and parental leave", 21300, 4600, 39000, 9400, 35, 1940],
+["ילדים ובני נוער", "Children and teens", "מעקב אחר חיסכון והוצאות הילדים", "Track children's savings and expenses", 12400, 3500, 68000, 14800, 18, 2050],
+["צבא, שחרור ולימודים", "Military service and studies", "הוצאות לימודים והתארגנות אחרי השחרור", "Plan study costs and the transition after service", 6100, 1700, 2400, 0, 72, 820],
+["עבודה ראשונה", "A first job", "תקציב ממשכורת ראשונה ומעקב אחרי הפקדות", "Budget a first salary and track contributions", 8400, 2050, 7100, 1500, 65, 1040],
+["בית ומשכנתא", "Buying a home", "הוצאות הבית לצד החזר המשכנתא", "Track home costs and mortgage payments", 22400, 5400, 89000, 23500, 48, 2280],
+["המשפחה גדלה", "A growing family", "מעקב אחר הוצאות חדשות ותקציב משפחתי", "Track new expenses and the family budget", 19400, 4700, 72000, 19300, 29, 2020],
+["שינוי בעבודה", "A change at work", "בדיקת תזרים בזמן שינוי בהכנסה", "Review cash flow as income changes", 14100, 3300, 58000, 14600, 38, 1610],
+["עצמאות ועסק", "Freelance and business", "הפרדה בין הוצאות הבית להוצאות העסק", "Separate household and business expenses", 27100, 6400, 46000, 24000, 52, 1810],
+["מחלה או נכות", "Illness or disability", "ריכוז הוצאות ומסמכי ביטוח", "Gather expenses and insurance documents", 13600, 3100, 46800, 10200, 77, 1970],
+["דאגה להורים", "Caring for parents", "סידור תשלומים ומסמכים במקום אחד", "Organize payments and documents in one place", 20100, 4500, 84500, 28000, 63, 1880],
+["לקראת פרישה", "Preparing to retire", "בדיקת יתרות הפנסיה וחסכונות נוספים", "Review pension balances and other savings", 25700, 4400, 121000, 30800, 33, 1730],
+["פרישה", "Retirement", "תכנון הוצאות לפי ההכנסה בתקופת הפרישה", "Plan expenses around retirement income", 19300, 3100, 103000, 32000, 47, 1580],
+["סדר לבני המשפחה", "Preparing a family record", "מיפוי חשבונות, פוליסות ומסמכים למשפחה", "List accounts, policies and documents for the family", 21800, 4800, 94000, 29200, 84, 1820],
 ];
 
 const vault = document.querySelector(".sample-vault");
 if (vault) {
   const he = document.documentElement.lang === "he";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const toggle = vault.querySelector("[data-scene-toggle]");
   const face = vault.querySelector(".vault-scene-copy");
   const sceneTitle = vault.querySelector("[data-scene-title]");
   const note = vault.querySelector("[data-scene-note]");
@@ -31,18 +30,35 @@ if (vault) {
   const metrics = Object.fromEntries([...vault.querySelectorAll("[data-scene-value]")]
     .map((element) => [element.dataset.sceneValue, element]));
   let index = 0;
-  let manuallyPaused = false;
   let visible = !("IntersectionObserver" in window);
 
-  function render() {
-    const [heTitle, enTitle, heNote, enNote, cash, bill, pension, fund] = scenes[index];
+  const cashChart = vault.querySelector("[data-cash-chart]");
+  const pensionBar = vault.querySelector("[data-pension-bar]");
+  const renewalLine = vault.querySelector("[data-renewal-line]");
+  const renewalPoint = vault.querySelector("[data-renewal-point]");
+
+  function paint() {
+    const [heTitle, enTitle, heNote, enNote, cash, bill, pension, fund, days, premium] = scenes[index];
+    sceneTitle.textContent = he ? heTitle : enTitle;
+    note.textContent = he ? heNote : enNote;
+    const values = { cash, bill, forecast: cash - bill, pension, fund, savings: pension + fund, premium };
+    for (const [key, value] of Object.entries(values)) metrics[key].textContent = "₪" + numbers.format(value);
+    metrics.renewal.textContent = he ? `בעוד ${days} ימים` : `In ${days} days`;
+    const end = Math.min(52, 16 + 105 * bill / cash);
+    const forecast = `M0 16H100C119 16 130 ${end} 149 ${end}H270`;
+    for (const path of cashChart.querySelectorAll(".vault-chart-line, .vault-chart-signal")) path.setAttribute("d", forecast);
+    cashChart.querySelector(".vault-chart-area").setAttribute("d", forecast + "V58H0Z");
+    pensionBar.setAttribute("width", String(268 * pension / (pension + fund)));
+    const renewalX = 6 + 258 * days / 90;
+    renewalLine.setAttribute("d", `M6 29H${renewalX}`);
+    renewalPoint.setAttribute("cx", String(renewalX));
+  }
+
+  function animateScene() {
     const outgoing = face.cloneNode(true);
     outgoing.setAttribute("aria-hidden", "true");
     outgoing.classList.add("scene-outgoing");
-    sceneTitle.textContent = he ? heTitle : enTitle;
-    note.textContent = he ? heNote : enNote;
-    const values = { cash, bill, forecast: cash - bill, pension, fund, savings: pension + fund };
-    for (const [key, value] of Object.entries(values)) metrics[key].textContent = "₪" + numbers.format(value);
+    paint();
     face.before(outgoing);
     const timing = { duration: 630, easing: "cubic-bezier(.22,.68,.24,1)" };
     outgoing.animate([
@@ -59,30 +75,16 @@ if (vault) {
     ], { duration: 460, easing: "ease-out" });
   }
 
-  function paintToggle() {
-    const label = manuallyPaused
-      ? (he ? "הפעלת החלפת שלבי החיים" : "Resume life-stage rotation")
-      : (he ? "השהיית החלפת שלבי החיים" : "Pause life-stage rotation");
-    toggle.hidden = reduced.matches;
-    toggle.setAttribute("aria-pressed", String(manuallyPaused));
-    toggle.setAttribute("aria-label", label);
-    toggle.title = label;
-  }
-
-  toggle.addEventListener("click", () => {
-    manuallyPaused = !manuallyPaused;
-    paintToggle();
-  });
-  reduced.addEventListener("change", paintToggle);
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }, { threshold: 0.35 }).observe(vault);
   }
-  paintToggle();
+  paint();
 
   setInterval(() => {
-    if (!visible || manuallyPaused || reduced.matches || document.hidden ||
+    if (!visible || reduced.matches || document.hidden ||
+        vault.querySelector(".vault-panel:not([hidden]) .vault-document[open]") ||
         document.documentElement.classList.contains("motion-off")) return;
     index = (index + 1) % scenes.length;
-    render();
+    animateScene();
   }, 5200);
 }
