@@ -42,8 +42,10 @@ jobs:
       - run: npm run test:coverage
       # Every source file this PR touches must stay at 90% line coverage.
       # Compare against the PR base, so a stacked PR is measured against its parent branch.
-      - run: npm run check:diff-coverage -- --base origin/${{ github.base_ref }}
+      - run: npm run check:diff-coverage -- --base "origin/$BASE_REF"
         if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
       # Nightly-style drills on every change: a restorable snapshot and indexed report queries.
       - run: npm run restore:drill
       - run: npm run bench:backend -- --rows 20000 --runs 5
@@ -183,3 +185,5 @@ jobs:
         env:
           CI: "1"
           PENNY_UPDATE_CHECK: "0"
+
+
