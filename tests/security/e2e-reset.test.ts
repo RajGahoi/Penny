@@ -36,6 +36,13 @@ describe("E2E reset endpoint", () => {
     expect(res.status).toBe(404);
   });
 
+  it("answers 404 on a hosted deployment even when the env is on", async () => {
+    vi.stubEnv("PENNY_E2E", "1");
+    vi.stubEnv("VERCEL", "1");
+    const res = await POST(request());
+    expect(res.status).toBe(404);
+  });
+
   it("answers 403 for a non-loopback host even when the env is on", async () => {
     vi.stubEnv("PENNY_E2E", "1");
     for (const host of ["evil.example", "localhost.evil.example", "127.0.0.1@evil.example"]) {

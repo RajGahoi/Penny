@@ -23,7 +23,7 @@ const KEEP = new Set([
 ]);
 
 export const POST = handle("e2e/reset", async (request: Request) => {
-  if (process.env.PENNY_E2E !== "1") {
+  if (process.env.PENNY_E2E !== "1" || process.env.VERCEL) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
   if (!isAllowedHost(request.headers.get("host"))) {
