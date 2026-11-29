@@ -1307,3 +1307,36 @@ a.feat h3 { color: var(--ink-strong); }
 
 .home .forecast-intro .os-icons { border-inline-start: 1px solid currentColor; padding-inline-start: 12px; }
 @media (max-width: 700px) { .home .hero-board .board-motion { position: static; margin-block-end: 8px; } }
+
+/* Crop desktop captures around the workspace. Each link opens the full capture. */
+.shot:has(img:not([src*="/m-"])) { overflow: hidden; }
+.shot img:not([src*="/m-"]) {
+  transform: scale(1.55);
+  transform-origin: 55% 14%;
+}
+:dir(rtl) .shot img:not([src*="/m-"]) { transform-origin: 45% 14%; }
+@media (max-width: 620px) {
+  .shot img:not([src*="/m-"]) { transform: scale(1.95); }
+}
+:root[data-theme="dark"] img:is([src*="demo/"], [src*="assets/shots/"]) {
+  filter: invert(.94) hue-rotate(180deg);
+}
+.home .proof-tests button { display: grid; justify-items: inherit; text-decoration: none; }
+.home .proof-tests button:hover { text-decoration: underline; }
+.home .proof b { direction: ltr; unicode-bidi: isolate; }
+.home .coverage-card .org-name { text-align: start; }
+.home .privacy-tile { width: 94px; color: var(--home-accent); }
+.home .bm-core { animation: none; background: var(--surface); border: 0; box-shadow: none; }
+.home .bm-core::after { content: none; }
+.home .bm-node { border-style: solid; }
+.home .bm-line { animation: none; }
+.route-pulse { fill: none; stroke: var(--home-accent); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 4 110; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .route-pulse { animation: route-arrival 6s linear var(--delay) infinite; }
+  .motion-off .route-pulse, .is-paused .route-pulse { animation: none; }
+}
+@keyframes route-arrival {
+  0% { stroke-dashoffset: 4; opacity: 0; }
+  3% { opacity: 1; }
+  24%, 100% { stroke-dashoffset: -100; opacity: 0; }
+}

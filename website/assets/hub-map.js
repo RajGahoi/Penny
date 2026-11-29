@@ -344,11 +344,14 @@ if (hub) {
   const front = islands.filter((it) => it.gx + it.gy >= 0);
   const order = (a) => a.sort((p, q) => p.gx + p.gy - (q.gx + q.gy));
 
+  const sources = ["import", "banks", "forecasts", "budgets"];
   const links = islands
     .map((it) => {
       const d = `M${it.sx} ${it.sy}L0 0`;
       const [mx, my] = [r1(it.sx * 0.55), r1(it.sy * 0.55)];
-      return `<path class="link${it.soon ? " soon" : ""}" d="${d}"/><circle class="node" cx="${mx}" cy="${my}" r="3.5"/>`;
+      const index = sources.indexOf(it.id);
+      const pulse = index < 0 ? "" : `<path class="route-pulse" pathLength="100" style="--delay:${index * 1.5}s" d="${d}"/>`;
+      return `<path class="link${it.soon ? " soon" : ""}" d="${d}"/>${pulse}<circle class="node" cx="${mx}" cy="${my}" r="3.5"/>`;
     })
     .join("");
 
