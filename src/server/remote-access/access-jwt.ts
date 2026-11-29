@@ -1,11 +1,6 @@
 import "server-only";
 
-import {
-  createPublicKey,
-  verify as verifySignature,
-  type JsonWebKey as NodeJsonWebKey,
-  type KeyObject,
-} from "node:crypto";
+import { createPublicKey, verify as verifySignature, type KeyObject } from "node:crypto";
 import { fetchExternal } from "@/server/lib/fetch-external";
 import { logError } from "@/server/lib/log";
 
@@ -63,7 +58,15 @@ export async function initAccessJwks(teamDomain: string, force = false): Promise
     for (const jwk of payload.keys ?? []) {
       if (jwk.kty !== "RSA" || !jwk.kid || !jwk.n || !jwk.e) continue;
       try {
-        keys.set(jwk.kid, createPublicKey({ key: jwk as NodeJsonWebKey, format: "jwk" }));
+        /* v8 ignore start -- the fetched JWKS path runs only behind Cloudflare Access */
+        keys.set(
+          jwk.kid,
+          createPublicKey({
+            key: jwk as JsonWebKey,
+            format: "jwk",
+          }),
+        );
+        /* v8 ignore stop */
       } catch {
         continue;
       }
@@ -137,7 +140,13 @@ export function setAccessJwksForTests(
   const mapped = new Map<string, KeyObject>();
   for (const jwk of keys) {
     if (!jwk.kid || !jwk.n || !jwk.e) continue;
-    mapped.set(jwk.kid, createPublicKey({ key: jwk as NodeJsonWebKey, format: "jwk" }));
+    mapped.set(
+      jwk.kid,
+      createPublicKey({
+        key: jwk as JsonWebKey,
+        format: "jwk",
+      }),
+    );
   }
   globalThis.__pennyAccessJwks = { keys: mapped, fetchedAt, teamDomain };
 }
