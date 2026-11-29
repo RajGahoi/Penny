@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(localStorage.getItem("penny.site.motion")==="off")d.classList.add("motion-off")}catch(e){}})()</script>
 <script src="lang.js"></script>
-<link rel="stylesheet" href="styles.css?v=0.5.0-31">
+<link rel="stylesheet" href="styles.css?v=0.5.0-32">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.png">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/">
@@ -77,7 +77,7 @@
   <div class="hero">
     <div class="wrap">
       <div class="forecast-intro">
-        <div class="hero-panels" aria-hidden="true"><img src="demo/he/transactions.webp" alt=""><img src="demo/he/budget.webp" alt=""></div>
+        <div class="hero-panels" aria-hidden="true"><picture><source media="(max-width: 540px)" srcset="assets/shots/he/m-transactions.webp"><img src="demo/he/transactions.webp" alt=""></picture><picture><source media="(max-width: 540px)" srcset="assets/shots/he/m-budget.webp"><img src="demo/he/budget.webp" alt=""></picture></div>
       <div class="hero-copy">
         <h1>כמה יישאר לכם<span>בסוף החודש?</span></h1>
         <p class="lead">המשכורת, החיוב הבא באשראי וההוצאות הקבועות נפגשים בתחזית אחת. כך רואים כמה כסף צפוי להישאר בחשבון.</p>
@@ -90,6 +90,8 @@
         <figcaption>מסך הבית · נתוני הדגמה</figcaption>
       </figure>
       </div>
+
+      <ul class="proof" aria-label="Penny במספרים"><li><b>18</b><span>בנקים וחברות אשראי</span></li><li><b>8</b><span>גופי פנסיה ובתי השקעות</span></li><li><b>25+</b><span>מחשבונים פיננסיים</span></li><li><b>0 ₪</b><span>עלות חודשית</span></li><li class="proof-tests"><button type="button" data-tests-open aria-haspopup="dialog" aria-controls="tests-dialog"><b>1,200+</b><span>בדיקות אוטומטיות</span></button></li></ul>
 
       <div class="hero-board">
         <button class="motion-toggle board-motion" type="button" data-motion-toggle aria-pressed="false" aria-label="עצירת תנועה"></button>
@@ -135,7 +137,6 @@
         </div>
       </div>
 
-      <ul class="proof" aria-label="Penny במספרים"><li><b>18</b><span>בנקים וחברות אשראי</span></li><li><b>8</b><span>גופי פנסיה ובתי השקעות</span></li><li><b>25+</b><span>מחשבונים פיננסיים</span></li><li><b>0 ₪</b><span>עלות חודשית</span></li><li class="proof-tests"><button type="button" data-tests-open aria-haspopup="dialog" aria-controls="tests-dialog"><b>1,200+</b><span>בדיקות אוטומטיות</span></button></li></ul>
       
     </div>
   </div>
@@ -143,11 +144,10 @@
   <section id="demo" class="tint">
     <div class="wrap">
       <div class="head-center" data-reveal>
-        <p class="eyebrow">דמו חי</p>
-        <h2>ארבעה מסכים, בלי להתקין כלום.</h2>
-        <p>התנועות מסווגות לפי מה שלימדתם ומילון של בתי עסק ישראליים. כל השאר נבנה מעל זה: תקציב, תחזיות, והמקומות שבהם אתם מפסידים כסף.</p>
+        <h2>הכירו את Penny דרך ארבעה מסכים</h2>
+        <p>בחרו מסך כדי לראות איך נראים העסקאות, התקציב ותחזית היתרה עם נתונים לדוגמה.</p>
       </div>
-      <div class="tabs" role="tablist" aria-label="מסכים באפליקציה"><button type="button" role="tab" id="t-0" aria-controls="p-0" aria-selected="true">לאן זה הלך</button><button type="button" role="tab" id="t-1" aria-controls="p-1" aria-selected="false" tabindex="-1">תקציב</button><button type="button" role="tab" id="t-2" aria-controls="p-2" aria-selected="false" tabindex="-1">מה צפוי</button><button type="button" role="tab" id="t-3" aria-controls="p-3" aria-selected="false" tabindex="-1">מסך הבית</button></div>
+      <div class="tabs" role="tablist" aria-label="מסכים באפליקציה"><button type="button" role="tab" id="t-0" aria-controls="p-0" aria-selected="true">עסקאות</button><button type="button" role="tab" id="t-1" aria-controls="p-1" aria-selected="false" tabindex="-1">תקציב</button><button type="button" role="tab" id="t-2" aria-controls="p-2" aria-selected="false" tabindex="-1">תחזית</button><button type="button" role="tab" id="t-3" aria-controls="p-3" aria-selected="false" tabindex="-1">מסך הבית</button></div>
       <div class="spread panel" role="tabpanel" id="p-0" aria-labelledby="t-0" tabindex="0">
         <div class="copy">
           <h3>כל התנועות, מכל החשבונות</h3>
@@ -155,7 +155,7 @@
           <ul class="ticks"><li><b>תור "לבדיקה"</b> לתנועות חדשות, עם התחשבנויות בנפרד</li><li><b>כללים אוטומטיים</b> לבתי עסק שחוזרים</li><li><b>למה ההוצאות השתנו</b> לעומת החודש שעבר, לפי בית עסק: מחיר, כמות, משהו חדש או חד-פעמי</li></ul>
           <a class="btn btn-ghost" href="https://penny-finance-demo.vercel.app/transactions">לפתוח את המסך הזה בדפדפן</a>
         </div>
-        <div class="window"><div class="window-bar" aria-hidden="true"><span></span><span></span><span></span><i></i></div><a class="shot" href="demo/he/transactions.webp"><img src="demo/he/transactions.webp" width="1440" height="900" alt="תנועות מקובצות לפי שבוע, כל אחת עם הקטגוריה שלה" loading="lazy" decoding="async"></a></div>
+        <div class="window"><a class="shot" href="demo/he/transactions.webp"><picture><source media="(max-width: 540px)" srcset="assets/shots/he/m-transactions.webp"><img src="demo/he/transactions.webp" width="1440" height="900" alt="תנועות מקובצות לפי שבוע, כל אחת עם הקטגוריה שלה" loading="lazy" decoding="async"></picture></a></div>
       </div>
       <div class="spread panel" role="tabpanel" id="p-1" aria-labelledby="t-1" tabindex="0" hidden>
         <div class="copy">
@@ -164,7 +164,7 @@
           <ul class="ticks"><li><b>קצב לכל קטגוריה</b>, כדי לראות בעיה כבר באמצע החודש</li><li><b>מעטפות ותצוגת 50/30/20</b></li><li><b>סיכומים</b> לחודש, רבעון, חצי שנה ושנה, עם שיעור חיסכון</li></ul>
           <a class="btn btn-ghost" href="https://penny-finance-demo.vercel.app/budget">לפתוח את המסך הזה בדפדפן</a>
         </div>
-        <div class="window"><div class="window-bar" aria-hidden="true"><span></span><span></span><span></span><i></i></div><a class="shot" href="demo/he/budget.webp"><img src="demo/he/budget.webp" width="1440" height="900" alt="תקציב לפי קטגוריה, עם קצב ההוצאה" loading="lazy" decoding="async"></a></div>
+        <div class="window"><a class="shot" href="demo/he/budget.webp"><picture><source media="(max-width: 540px)" srcset="assets/shots/he/m-budget.webp"><img src="demo/he/budget.webp" width="1440" height="900" alt="תקציב לפי קטגוריה, עם קצב ההוצאה" loading="lazy" decoding="async"></picture></a></div>
       </div>
       <div class="spread panel" role="tabpanel" id="p-2" aria-labelledby="t-2" tabindex="0" hidden>
         <div class="copy">
@@ -173,7 +173,7 @@
           <ul class="ticks"><li><b>חיובים קבועים ומנויים</b>, שנמצאים לבד</li><li><b>תשלומים שנותרו</b> והוצאות מתוכננות</li><li><b>כסף על השולחן:</b> סכום שנתי אחד לדמי ניהול גבוהים בפנסיה, ביטוח כפול, עמלות בנק והחזר מס שאולי מגיע לכם</li></ul>
           <a class="btn btn-ghost" href="https://penny-finance-demo.vercel.app/overview?tab=ahead">לפתוח את המסך הזה בדפדפן</a>
         </div>
-        <div class="window"><div class="window-bar" aria-hidden="true"><span></span><span></span><span></span><i></i></div><a class="shot" href="assets/shots/he/ahead.webp"><img src="assets/shots/he/ahead.webp" width="1440" height="900" alt="מה צפוי: חיובים קרובים בלוח שנה" loading="lazy" decoding="async"></a></div>
+        <div class="window"><a class="shot" href="assets/shots/he/ahead.webp"><img src="assets/shots/he/ahead.webp" width="1440" height="900" alt="מה צפוי: חיובים קרובים בלוח שנה" loading="lazy" decoding="async"></a></div>
       </div>
       <div class="spread panel" role="tabpanel" id="p-3" aria-labelledby="t-3" tabindex="0" hidden>
         <div class="copy">
@@ -182,7 +182,7 @@
           <ul class="ticks"><li><b>פרופילים למשפחה:</b> משק בית אחד משותף, ולכל אחד הסידור שלו</li><li><b>מצב פרטיות</b> מסתיר את כל הסכומים בלחיצה</li><li><b>תפריט נגישות</b> (Alt+A), בהתאם לת"י 5568 ו-WCAG 2.2 AA</li></ul>
           <a class="btn btn-ghost" href="https://penny-finance-demo.vercel.app/">לפתוח את המסך הזה בדפדפן</a>
         </div>
-        <div class="window"><div class="window-bar" aria-hidden="true"><span></span><span></span><span></span><i></i></div><a class="shot" href="demo/he/home.webp"><img src="demo/he/home.webp" width="1440" height="900" alt="לוח הבית" loading="lazy" decoding="async"></a></div>
+        <div class="window"><a class="shot" href="demo/he/home.webp"><picture><source media="(max-width: 540px)" srcset="assets/shots/he/m-home.webp"><img src="demo/he/home.webp" width="1440" height="900" alt="לוח הבית" loading="lazy" decoding="async"></picture></a></div>
       </div>
     </div>
   </section>
@@ -190,8 +190,7 @@
   <section id="how">
     <div class="wrap">
       <div class="head-center" data-reveal>
-        <p class="eyebrow">איך זה עובד</p>
-        <h2>איך חשבון הבנק מתחבר ל־Penny?</h2>
+        <h2>איך הנתונים מגיעים ל־Penny</h2>
         <p>שלושה שלבים קבועים: המקורות נכנסים, Penny מסדרת, והתוצאה נשארת על המחשב שלכם.</p>
       </div>
       <p class="sr">הזרימה: בנקים, כרטיסים וקבצים נכנסים אל Penny. Penny מסווגת את התנועות, מחילה כללים, מזהה חיובים חוזרים ומתאימה העברות. התוצאה היא רשימת תנועות נקייה, תקציב שמראה קצב, תחזית יתרה ותמונת פנסיה והשקעות.</p>
@@ -212,8 +211,7 @@
   <section id="automation" class="tint">
     <div class="wrap">
       <div class="head-center" data-reveal>
-        <p class="eyebrow">אוטומציה</p>
-        <h2>מה שרץ לבד, כל יום.</h2>
+        <h2>סנכרון וסיווג אוטומטיים</h2>
         <p>סנכרון, סיווג, זיהוי חיובים והתאמות. אתם מאשרים, Penny עושה את השאר.</p>
       </div>
       <div class="plates" data-reveal>
@@ -229,8 +227,7 @@
   <section id="coverage">
     <div class="wrap">
       <div class="head-center" data-reveal>
-        <p class="eyebrow">כיסוי</p>
-        <h2>הבנקים והגופים שכבר מחוברים.</h2>
+        <h2>בנקים וגופים נתמכים</h2>
         <p>18 בנקים וחברות אשראי בישראל, ו-8 גופי פנסיה ובתי השקעות. כל השאר נכנס מקובץ, בהדבקה או בייבוא דוח.</p>
       </div>
       <div class="coverage-grid" data-reveal>
@@ -250,7 +247,6 @@
   <section id="one-place" class="tint">
     <div class="wrap">
       <div class="head-center" data-reveal>
-        <p class="eyebrow">הכול במקום אחד</p>
         <h2>מהשוטף ועד הפנסיה, באותה תמונה.</h2>
         <p>ארבעה סיפורים שמתחברים לאותו משק בית: שווי נקי, השקעות, פנסיה, ומשק בית עם פרטיות.</p>
       </div>
@@ -259,7 +255,7 @@
           <div class="copy">
             <span class="num" aria-hidden="true">01</span>
             <p class="eyebrow">שווי נקי</p>
-            <h2>איפה הבית עומד, ולאן הוא הולך.</h2>
+            <h2>שווי הנכסים והחובות לאורך זמן</h2>
             <p>שווי נקי לאורך זמן, מנכסים והתחייבויות, עם הלוואות ויעדי חיסכון באותו מסך.</p>
             <ul class="ticks"><li><b>שווי נקי לאורך זמן</b> מנכסים והתחייבויות</li><li><b>הלוואות</b> עם ההתקדמות שלהן ודירוג האשראי</li><li><b>עצמאות כלכלית:</b> מתי ההשקעות יכסו את ההוצאות</li></ul>
           </div>
@@ -302,8 +298,7 @@
   <section id="plan">
     <div class="wrap">
       <div class="head-center" data-reveal>
-        <p class="eyebrow">תכנון</p>
-        <h2>תקציב, תחזית ומה שאפשר לחסוך — על אותו כסף.</h2>
+        <h2>כלים לתכנון ההוצאות והחיסכון</h2>
         <p>שלושה כלים שמתחילים מאותן תנועות ומראים את הצעד הבא, לא רק את מה שכבר קרה.</p>
       </div>
       <div class="plan-grid" data-reveal>
@@ -332,7 +327,6 @@
   <section id="telegram">
     <div class="wrap">
       <div class="head-center" data-reveal>
-        <p class="eyebrow">בצ'אט</p>
         <h2>הכסף שלכם, גם בטלגרם.</h2>
         <p>בוט פרטי שעונה רק לצ'אט שלכם, ו-AI אם בחרתם בו. שניהם מדברים עם Penny שעל המחשב שלכם, לא עם שרת שלנו.</p>
       </div>
@@ -408,8 +402,8 @@
   <section id="privacy" class="tint">
     <div class="wrap spread">
       <div class="copy">
-        <h2>הנתונים שלכם לא יוצאים מהבית.</h2>
-        <p>Penny היא תוכנה על המחשב שלכם, לא שירות. היא מאזינה רק לכתובת 127.0.0.1, חוסמת בקשות מאתרים אחרים, ושומרת הכול בקובץ אחד שאפשר לגבות. זה כל מה שיוצא החוצה אי פעם, ורק כי הפעלתם אותו.</p>
+        <h2>הנתונים נשמרים על המחשב שלכם</h2>
+        <p>Penny שומרת את הנתונים בקובץ מקומי שאפשר לגבות. כאן אפשר לראות אילו חיבורים פונים לשירותים חיצוניים ומה נשלח בכל חיבור.</p>
       </div>
       <ul class="ledger">
         <li><b>התנועות, התקציבים והיתרות</b><span>שמורים על המחשב שלכם, בקובץ מסד נתונים אחד</span><em class="stay">נשאר בבית</em></li>
@@ -481,7 +475,7 @@
   <section id="faq">
     <div class="wrap">
       <div class="head">
-        <h2>מה כולם שואלים לפני שמתקינים.</h2>
+        <h2>שאלות לפני ההתקנה</h2>
       </div>
       <div class="faq">
         <details><summary>זה בטוח לתת לאפליקציה את הסיסמה לבנק?</summary><p>הסיסמה נשמרת רק על המחשב שלכם, מוצפנת ב-AES-256-GCM, ונשלחת רק לאתר של הבנק עצמו בזמן הסנכרון. אין שרת של Penny שהיא עוברת דרכו. אפשר גם להפעיל נעילה עם סיסמה, ואז מפתח ההצפנה עצמו לא נשמר על הדיסק בלי הסיסמה שלכם. הקוד פתוח, כך שכל אחד יכול לבדוק מה הוא עושה.</p></details>

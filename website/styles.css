@@ -1364,3 +1364,43 @@ a.feat h3 { color: var(--ink-strong); }
   .is-quiet .route-pulse { animation-play-state: paused; }
 }
 @keyframes island-lift { to { transform: translateY(-7px); } }
+
+/* Keep the first scroll focused on the product and its practical benefits. */
+.home .hero .proof {
+  margin-block: 0;
+  padding-block: 20px;
+  border-block: 1px solid var(--line);
+  gap: 12px;
+}
+.home .proof li { align-content: center; }
+.home .proof-tests button { border-radius: 8px; }
+.home .proof-tests button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.home .hero-board { margin-block: clamp(18px, 4vw, 48px); }
+.home main > section[id] { scroll-margin-block-start: 72px; }
+.home .head-center { max-width: 46rem; }
+.home .head-center > p { max-width: 58ch; }
+.home .story .copy > p, .home .panel .copy > p { max-width: 58ch; }
+.home .shot { cursor: zoom-in; }
+.home .shot:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.home .shot picture { display: block; }
+
+@media (max-width: 760px) {
+  .home { --home-sec: clamp(48px, 9vw, 72px); }
+  .home .proof-tests { grid-column: 1 / -1; }
+  .home .proof-tests button { width: auto; }
+  .home .head-center { text-align: start; }
+  .home .head-center p { margin-inline: 0; }
+  .home #demo .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 16px; }
+  .home #demo .tabs [role="tab"] { border-radius: 12px; }
+}
+@media (max-width: 540px) {
+  .home .window:has(picture) {
+    width: min(100%, 360px);
+    margin-inline: auto;
+  }
+  .home .window picture img {
+    aspect-ratio: 2 / 3;
+    object-position: center 48%;
+    transform: none;
+  }
+}
