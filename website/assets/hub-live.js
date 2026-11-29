@@ -1,8 +1,7 @@
 // One sample household. Move every metric through the same transition.
-const scene = document.querySelector('.hero-board .hub-scene');
-const core = scene?.querySelector('.hub-core');
-
-if (core) {
+for (const scene of document.querySelectorAll('.hero-board .hub-scene, .privacy-vault')) {
+  const core = scene.querySelector('.hub-core');
+  if (!core) continue;
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const formatter = new Intl.NumberFormat(root.lang, { maximumFractionDigits: 0 });

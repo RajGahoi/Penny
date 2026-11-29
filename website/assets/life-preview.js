@@ -23,8 +23,8 @@ const vault = document.querySelector(".sample-vault");
 if (vault) {
   const he = document.documentElement.lang === "he";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const select = vault.querySelector("[data-scene-select]");
   const toggle = vault.querySelector("[data-scene-toggle]");
+  const face = vault.querySelector(".vault-scene-copy");
   const sceneTitle = vault.querySelector("[data-scene-title]");
   const note = vault.querySelector("[data-scene-note]");
   const numbers = new Intl.NumberFormat(he ? "he-IL" : "en-IL");
@@ -36,17 +36,27 @@ if (vault) {
 
   function render() {
     const [heTitle, enTitle, heNote, enNote, cash, bill, pension, fund] = scenes[index];
-    select.value = String(index);
+    const outgoing = face.cloneNode(true);
+    outgoing.setAttribute("aria-hidden", "true");
+    outgoing.classList.add("scene-outgoing");
     sceneTitle.textContent = he ? heTitle : enTitle;
     note.textContent = he ? heNote : enNote;
     const values = { cash, bill, forecast: cash - bill, pension, fund, savings: pension + fund };
     for (const [key, value] of Object.entries(values)) metrics[key].textContent = "₪" + numbers.format(value);
-    if (!reduced.matches && !document.documentElement.classList.contains("motion-off")) {
-      vault.querySelectorAll("[data-scene-title], [data-scene-note]").forEach((element) => {
-        element.getAnimations().forEach((animation) => animation.cancel());
-        element.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "ease-out" });
-      });
-    }
+    face.before(outgoing);
+    const timing = { duration: 630, easing: "cubic-bezier(.22,.68,.24,1)" };
+    outgoing.animate([
+      { transform: "translateY(0) rotateX(0deg)", opacity: 1 },
+      { transform: "translateY(-95%) rotateX(83deg)", opacity: 0 },
+    ], timing).finished.then(() => outgoing.remove(), () => outgoing.remove());
+    face.animate([
+      { transform: "translateY(90%) rotateX(-83deg)", opacity: 0 },
+      { transform: "translateY(0) rotateX(0deg)", opacity: 1 },
+    ], timing);
+    const panel = vault.querySelector(".vault-panel:not([hidden])");
+    panel?.querySelector(".vault-metric strong")?.animate([
+      { opacity: .45 }, { opacity: 1 },
+    ], { duration: 460, easing: "ease-out" });
   }
 
   function paintToggle() {
@@ -59,15 +69,6 @@ if (vault) {
     toggle.title = label;
   }
 
-  scenes.forEach(([heTitle, enTitle], i) => select.add(new Option(he ? heTitle : enTitle, String(i))));
-  select.value = "0";
-  select.disabled = false;
-  select.addEventListener("change", () => {
-    manuallyPaused = true;
-    index = Number(select.value);
-    render();
-    paintToggle();
-  });
   toggle.addEventListener("click", () => {
     manuallyPaused = !manuallyPaused;
     paintToggle();
@@ -80,7 +81,7 @@ if (vault) {
 
   setInterval(() => {
     if (!visible || manuallyPaused || reduced.matches || document.hidden ||
-        vault.matches(":focus-within, :hover") || document.documentElement.classList.contains("motion-off")) return;
+        document.documentElement.classList.contains("motion-off")) return;
     index = (index + 1) % scenes.length;
     render();
   }, 5200);

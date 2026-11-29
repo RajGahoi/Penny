@@ -1626,19 +1626,15 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
   .vault-panel { min-block-size: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.motion-off) .vault-panel:not([hidden]) .vault-chart-line { animation: vault-draw .65s var(--ease) both; }
-  html:not(.motion-off) .hero:not(.is-paused) .selection-pulse.is-traveling { animation: island-to-vault .85s ease-in-out both; }
+  html:not(.motion-off) :is(.hero:not(.is-paused), .feature-board) .selection-pulse.is-traveling { animation: island-to-vault 5s ease-in-out infinite; }
 }
-@keyframes vault-draw { from { stroke-dasharray: 100; stroke-dashoffset: 100; } to { stroke-dasharray: 100; stroke-dashoffset: 0; } }
 @keyframes island-to-vault {
   0% { stroke-dashoffset: 5; opacity: 0; }
-  14% { opacity: 1; }
-  85% { opacity: 1; }
-  100% { stroke-dashoffset: -100; opacity: 0; }
+  3%, 13% { opacity: 1; }
+  18%, 100% { stroke-dashoffset: -100; opacity: 0; }
 }
 .hub-source-label { fill: var(--ink-strong); font: 650 14.5px var(--font); }
 .home .hero-board .hub .link.on { stroke: var(--home-accent); }
-.hub.has-selection .route-pulse { display: none; }
 .selection-pulse { fill: none; stroke: var(--home-accent); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 4 110; opacity: 0; }
 
 .home { overflow-wrap: anywhere; }
@@ -1665,20 +1661,17 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
 .vault-scene-copy { display: grid; gap: 3px; }
 .vault-scene-copy strong { font-size: 1rem; line-height: 1.25; }
 .vault-scene-copy span { color: var(--ink-2); font-size: .83rem; line-height: 1.4; }
-.vault-scene-controls { display: flex; gap: 4px; align-items: center; min-width: 0; }
-.vault-scene-controls select,
-.vault-scene-controls button {
+.scene-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
   min-height: 44px;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
   background: var(--surface);
   color: var(--ink);
-  font: inherit;
-  font-size: .84rem;
+  cursor: pointer;
 }
-.vault-scene-controls select { width: min(10rem, 100%); padding-inline: 6px; }
-.vault-scene-controls select:disabled { display: none; }
-.scene-toggle { display: grid; place-items: center; width: 44px; flex: none; cursor: pointer; }
 .scene-toggle::before { content: ""; width: 5px; height: 12px; border-inline: 3px solid currentColor; }
 .scene-toggle[aria-pressed="true"]::before { width: 0; height: 0; border: 7px solid transparent; border-inline-start: 11px solid currentColor; border-inline-end: 0; }
 
@@ -1710,12 +1703,12 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
 .ingest-rail:nth-of-type(2) i { animation-delay: .6s; }
 :dir(rtl) .ingest-rail { --rail-distance: -35px; }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.motion-off) .incoming-flow.is-flowing .ingest-rail i { animation-name: ingest-signal; animation-duration: .6s; animation-timing-function: ease-in-out; }
-  html:not(.motion-off) .incoming-flow.is-flowing .ingest-result { animation: ingest-result .45s 1.15s ease-out; }
+  html:not(.motion-off) .incoming-flow.is-flowing .ingest-rail i { animation-name: ingest-signal; animation-duration: 4.6s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+  html:not(.motion-off) .incoming-flow.is-flowing .ingest-result { animation: ingest-result 4.6s 1.15s ease-out infinite; }
 }
-@keyframes ingest-signal { 15%, 80% { opacity: 1; } to { translate: var(--rail-distance) 0; opacity: 0; } }
-@keyframes ingest-down { 15%, 80% { opacity: 1; } to { translate: 0 22px; opacity: 0; } }
-@keyframes ingest-result { 40% { border-color: var(--home-accent); } }
+@keyframes ingest-signal { 3%, 10% { opacity: 1; } 13%, 100% { translate: var(--rail-distance) 0; opacity: 0; } }
+@keyframes ingest-down { 3%, 10% { opacity: 1; } 13%, 100% { translate: 0 22px; opacity: 0; } }
+@keyframes ingest-result { 5% { border-color: var(--home-accent); } 13% { border-color: var(--line); } }
 @media (max-width: 820px) {
   .incoming-flow { grid-template-columns: minmax(0, 1fr); }
   .ingest-rail { height: 30px; justify-self: center; border-block-start: 0; border-inline-start: 2px dashed var(--line-strong); }
@@ -1723,10 +1716,6 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
   @media (prefers-reduced-motion: no-preference) {
     html:not(.motion-off) .incoming-flow.is-flowing .ingest-rail i { animation-name: ingest-down; }
   }
-}
-@media (max-width: 650px) {
-  .vault-scenes { grid-template-columns: minmax(0, 1fr); gap: 5px; padding-block: 8px; }
-  .vault-scene-controls select { width: 100%; min-width: 0; }
 }
 .home .mini-logo { flex: none; width: 24px; height: 24px; object-fit: contain; border-radius: 5px; background: #fff; }
 .home .mini-file { display: grid; justify-items: center; gap: 4px; }
@@ -1757,5 +1746,46 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
 .ingest-example bdi { font-weight: 600; font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.motion-off) .incoming-flow.is-flowing .ingest-process { animation: ingest-result .45s .5s ease-out; }
+  html:not(.motion-off) .incoming-flow.is-flowing .ingest-process { animation: ingest-result 4.6s .5s ease-out infinite; }
+}
+
+/* Give the outgoing and incoming faces the same space and viewing angle. */
+.vault-scene-window {
+  display: grid;
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: 58px;
+  overflow: clip;
+  perspective: 560px;
+}
+.vault-scene-window .vault-scene-copy {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+.scene-outgoing { pointer-events: none; }
+@media (max-width: 540px) {
+  .vault-scene-window { min-block-size: 76px; }
+}
+.vault-chart-signal {
+  fill: none;
+  stroke: var(--home-accent);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 6 106;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .hero:not(.is-paused) .vault-chart-signal { animation: vault-chart-travel 4.6s ease-in-out infinite; }
+}
+@keyframes vault-chart-travel {
+  0% { stroke-dashoffset: 6; }
+  8%, 28% { opacity: .9; }
+  35%, 100% { stroke-dashoffset: -100; opacity: 0; }
+}
+.home .incoming-flow.is-flowing.is-quiet :is(.ingest-rail i, .ingest-process, .ingest-result) { animation-play-state: paused; }
+
+.hub-route:has(.selection-pulse.is-traveling) .route-pulse { display: none; }
+
+@media (max-width: 360px) {
+  .vault-scene-window { min-block-size: 92px; }
 }

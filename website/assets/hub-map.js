@@ -339,7 +339,7 @@ if (hub) {
       const selectionPulse = variant === "hero"
         ? `<path class="selection-pulse" data-pulse-for="${it.id}" pathLength="100" d="${d}"/>`
         : "";
-      return `<path class="link" data-route-for="${it.id}" d="${d}"/>${pulse}${selectionPulse}`;
+      return `<g class="hub-route"><path class="link" data-route-for="${it.id}" d="${d}"/>${pulse}${selectionPulse}</g>`;
     })
     .join("");
 
@@ -433,7 +433,6 @@ if (hub) {
     sourceDetail.textContent = source.dataset.sample ?? "";
     for (const route of routes) route.classList.toggle("on", route.dataset.routeFor === id);
     if (!animate) return;
-    hub.classList.add("has-selection");
     for (const pulse of pulses) pulse.classList.remove("is-traveling");
     const pulse = pulses.find((path) => path.dataset.pulseFor === id);
     if (pulse) {

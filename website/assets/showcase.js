@@ -64,11 +64,11 @@ if (importFlow) {
   }
   for (const source of sources) source.addEventListener("click", () => showSource(source));
   if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      showSource(sources.find((button) => button.getAttribute("aria-pressed") === "true"));
-      observer.disconnect();
-    }, { threshold: 0.25 });
-    observer.observe(importFlow);
+    new IntersectionObserver(([entry]) => {
+      importFlow.classList.toggle("is-quiet", !entry.isIntersecting);
+      if (entry.isIntersecting) importFlow.classList.add("is-flowing");
+    }).observe(importFlow);
+  } else {
+    importFlow.classList.add("is-flowing");
   }
 }
