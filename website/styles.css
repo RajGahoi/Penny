@@ -1340,3 +1340,27 @@ a.feat h3 { color: var(--ink-strong); }
   3% { opacity: 1; }
   24%, 100% { stroke-dashoffset: -100; opacity: 0; }
 }
+
+.home .proof li, .home .proof-tests button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+}
+.home .proof-tests button { width: 100%; }
+.home .proof b { text-align: center; }
+.hero-panels { display: none; }
+@media (min-width: 960px) {
+  .forecast-intro { position: relative; display: grid; grid-template-columns: 1fr; padding-block: clamp(65px, 7vw, 110px); }
+  .home .forecast-intro .hero-copy { text-align: center; max-width: 42rem; margin-inline: auto; }
+  .home .forecast-intro .cta, .home .forecast-intro .hero-trust { justify-content: center; }
+  .forecast-intro .forecast-preview { display: none; }
+  .hero-panels { display: flex; position: absolute; inset: 0; justify-content: space-between; align-items: center; pointer-events: none; overflow: hidden; mask-image: linear-gradient(90deg,#000,transparent 31%,transparent 69%,#000); }
+  .hero-panels img { width: 43%; border: 1px solid var(--line); border-radius: 14px; transform: rotate(-5deg); opacity: .74; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .home .hero:not(.is-paused) .hero-board .isl.on .bob { animation: island-lift 3s ease-in-out infinite alternate !important; }
+  .bm-lines .outbound { animation-direction: reverse; stroke: var(--home-accent-2); }
+  .is-quiet .route-pulse { animation-play-state: paused; }
+}
+@keyframes island-lift { to { transform: translateY(-7px); } }
