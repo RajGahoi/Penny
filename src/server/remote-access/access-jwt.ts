@@ -151,4 +151,3 @@ export function setAccessJwksForTests(
 export function clearAccessJwksCache(): void {
   globalThis.__pennyAccessJwks = undefined;
 }
-
