@@ -33,6 +33,7 @@ document.addEventListener("click", (e) => {
     // storage blocked: applies for this page only
   }
   apply();
+  b.closest("details.pref-menu")?.removeAttribute("open");
 });
 dark.addEventListener("change", apply); // System follows the OS live
 addEventListener("storage", (e) => {

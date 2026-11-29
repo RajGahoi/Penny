@@ -7,6 +7,7 @@ const hub = document.querySelector("[data-hub]");
 if (hub) {
   const rtl = document.documentElement.dir === "rtl";
   const he = document.documentElement.lang.startsWith("he");
+  const variant = hub.dataset.variant || "board";
   const chips = [...hub.querySelectorAll("[data-island]")];
   const scene = hub.querySelector(".hub-scene");
 
@@ -296,27 +297,27 @@ if (hub) {
     return `<rect class="strip" style="fill:var(${it.c})" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="5" transform="${ISO}"/>`;
   };
   const islandSvg = (it) => {
-    const label = planeText(-H + 14, H - 16, 0, "lbl", it.short);
+    const label = "";
     return (
       `<g class="isl${it.soon ? " soon" : ""}" data-id="${it.id}" transform="translate(${it.sx} ${it.sy})">` +
-      `<ellipse class="shadow" cx="0" cy="${DEPTH + 26}" rx="120" ry="54"/>` +
-      `<g class="lift">${slab(H, it.soon ? 0 : DEPTH, it.soon ? "soon" : "isl")}${it.soon ? "" : strip(it)}` +
+      `<g class="bob"><ellipse class="shadow" cx="0" cy="${DEPTH + 26}" rx="120" ry="54"/>` +
+      `<g class="lift">${slab(H, it.soon ? 0 : DEPTH, it.soon ? "soon" : "isl")}` +
       `<g transform="${at(-4, -12)}">${(ICONS[it.icon] || (() => ""))()}</g>${label}` +
       (it.soon
         ? `<g transform="${mat(H - 6, -H + 6)}"><rect class="badge-bg" x="${he ? -23 : -26}" y="-30" width="${he ? 46 : 52}" height="22" rx="11"/><text class="badge-t" y="-15" text-anchor="middle">${he ? "בקרוב" : "SOON"}</text></g>`
         : "") +
-      `</g></g>`
+      `</g></g></g>`
     );
   };
 
   // The hub: a large slab with four tiles of a sample month, and the Penny mark.
   const T = he
-    ? { worth: "שווי נקי", left: "נשאר החודש", budget: "מהתקציב נוצל" }
-    : { worth: "Net worth", left: "Left this month", budget: "Of budget used" };
+    ? { worth: "שווי נקי", left: "נשאר", budget: "נוצל" }
+    : { worth: "Net worth", left: "Left", budget: "Used" };
   const tile = (cx, cy) => `<g transform="${mat(cx, cy, 6)}">${slab(64, 6, "tile", 14)}</g>`;
   const spark = [10, 14, 12, 20, 24, 22, 30, 36, 34, 42];
   const sparkPts = spark.map((v, i) => [-50 + i * 11, 40 - v]);
-  const hubSvg =
+  const boardSvg =
     `<g class="hub-core">` +
     slab(150, 24, "hub", 26) +
     tile(-74, -74) +
@@ -325,15 +326,15 @@ if (hub) {
     tile(74, 74) +
     // Net worth: label, value, sparkline lying on the tile.
     planeText(74 - 50, -74 - 44, 6, "t-lbl", T.worth) +
-    planeText(74 - 50, -74 - 20, 6, "t-val", money.format(486000)) +
+    planeText(74 - 50, -74 - 20, 6, "t-val t-val-a", money.format(486000)) +
     `<g transform="${mat(74, -74 + 2, 6)} ${FRAME}"><path class="t-area" d="M${sparkPts.map((p) => p.join(" ")).join("L")}L${sparkPts.at(-1)[0]} 44L-50 44Z"/><polyline class="t-line" points="${sparkPts.map((p) => p.join(",")).join(" ")}"/></g>` +
     // Left this month: label, value and a little bar row.
     planeText(-74 - 50, 74 - 44, 6, "t-lbl", T.left) +
-    planeText(-74 - 50, 74 - 20, 6, "t-val", money.format(5700)) +
+    planeText(-74 - 50, 74 - 20, 6, "t-val t-val-b", money.format(5700)) +
     `<g transform="${at(0, 0, 6)}">${byDepth([6, 10, 8, 13, 11, 16].map((h, i) => [i, mbox(-74 - 46 + i * 16, 74 + 28, 0, 10, 10, h, i === 5 ? "--k-green" : "--k-purple")]))}</g>` +
     // Budget: label, value and a ring.
     planeText(74 - 50, 74 - 44, 6, "t-lbl", T.budget) +
-    planeText(74 - 50, 74 - 20, 6, "t-val", "72%") +
+    planeText(74 - 50, 74 - 20, 6, "t-val t-val-c", "72%") +
     `<g transform="${mat(74 + 28, 74 + 24, 6)} ${ISO}"><circle class="ring-bg" r="18"/><circle class="ring" r="18" stroke-dasharray="${r1(0.72 * 2 * Math.PI * 18)} 200" transform="rotate(-90)"/></g>` +
     // The Penny mark, floating a little.
     `<g class="mark-float"><g transform="${at(-74, -74, 32)}">${slab(30, 26, "mark", 10)}<g transform="${ISO}"><rect class="eye" x="-11" y="-8" width="7" height="16" rx="3.5"/><rect class="eye" x="4" y="-8" width="7" height="16" rx="3.5"/></g></g></g>` +
@@ -393,11 +394,31 @@ if (hub) {
     order(back)
       .map((it) => islandSvg(it))
       .join("") +
-    hubSvg +
+    `<g${variant === "hero" ? ' transform="scale(1.32)"' : ""}>` + boardSvg + `</g>` +
     order(front)
       .map((it) => islandSvg(it))
       .join("") +
     `</svg>`;
+
+  {
+    const wrap = hub.querySelector(".hub-scene-wrap");
+    let tags = wrap?.querySelector(".hub-tags");
+    if (wrap && !tags) {
+      tags = document.createElement("div");
+      tags.className = "hub-tags";
+      wrap.append(tags);
+    }
+    if (tags) {
+      tags.setAttribute("aria-hidden", "true");
+      tags.innerHTML = islands
+        .map((it) => {
+          const left = r1(((it.sx + 760) / 1520) * 100);
+          const top = r1(((it.sy + 480 + 54) / 960) * 100);
+          return `<span class="hub-tag${variant === "hero" ? "" : " hub-tag-small"}" style="--x:${left}%;--y:${top}%">${esc(it.short)}</span>`;
+        })
+        .join("");
+    }
+  }
 
   // Selection: chips are the keyboard path (roving focus, arrow keys); islands answer to the pointer.
   const groups = new Map([...scene.querySelectorAll(".isl")].map((g) => [g.dataset.id, g]));
@@ -435,4 +456,6 @@ if (hub) {
       chips[0].dataset.island,
   );
   hub.classList.add("ready");
+  hub.closest(".hero-board")?.classList.add("is-enhanced");
 }
+

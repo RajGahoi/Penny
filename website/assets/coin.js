@@ -1,4 +1,4 @@
-// The hero coin: a copper penny struck with Penny's two-bar mark, drawn in plain WebGL (no 3D library, no
+// The hero coin: a steel penny struck with Penny's two-bar mark, drawn in plain WebGL (no 3D library, no
 // textures, no models: the relief, the reeded edge and the studio lighting are all computed in the shader).
 // One move: a close pass along the edge, a turn that shows the mark, then a pull-back that stands the coin
 // in front of a real screen. The page works without any of this: see the static poster in the markup.
@@ -84,10 +84,10 @@ void main() {
   n = normalize(uRot * n);
   vec3 v = normalize(uEye - vWorld);
   float nv = max(dot(n, v), 0.0);
-  vec3 copper = mix(vec3(0.95, 0.5, 0.31), vec3(0.98, 0.62, 0.42), raised);
-  vec3 fres = copper + (1.0 - copper) * pow(1.0 - nv, 5.0);
+  vec3 metal = mix(vec3(0.64, 0.69, 0.79), vec3(0.84, 0.89, 0.97), raised);
+  vec3 fres = metal + (1.0 - metal) * pow(1.0 - nv, 5.0);
   vec3 col = room(reflect(-v, n), rough) * fres;
-  col += room(n, 1.0) * copper * 0.1;                            // a little body, so recesses never go dead black
+  col += room(n, 1.0) * metal * 0.1;                            // a little body, so recesses never go dead black
   col = 1.0 - exp(-col * uExposure);                              // filmic shoulder
   gl_FragColor = vec4(pow(col, vec3(1.0 / 2.2)), 1.0);
 }`;
