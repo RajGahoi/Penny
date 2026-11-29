@@ -4,19 +4,6 @@ import { createPublicKey, verify as verifySignature, type KeyObject } from "node
 import { fetchExternal } from "@/server/lib/fetch-external";
 import { logError } from "@/server/lib/log";
 
-// Node 26 moved JsonWebKey out of node:crypto; describe the RSA public JWK we accept.
-/* v8 ignore start -- type-only declaration */
-type JwkKeyInput = {
-  kty: string;
-  n?: string;
-  e?: string;
-  kid?: string;
-  alg?: string;
-  use?: string;
-  [key: string]: unknown;
-};
-/* v8 ignore stop */
-
 export interface Jwk {
   kid?: string;
   kty?: string;
@@ -71,7 +58,21 @@ export async function initAccessJwks(teamDomain: string, force = false): Promise
     for (const jwk of payload.keys ?? []) {
       if (jwk.kty !== "RSA" || !jwk.kid || !jwk.n || !jwk.e) continue;
       try {
-        keys.set(jwk.kid, createPublicKey({ key: jwk as JwkKeyInput, format: "jwk" }));
+        keys.set(
+          jwk.kid,
+          createPublicKey({
+            key: jwk as {
+              kty: string;
+              n?: string;
+              e?: string;
+              kid?: string;
+              alg?: string;
+              use?: string;
+              [key: string]: unknown;
+            },
+            format: "jwk",
+          }),
+        );
       } catch {
         continue;
       }
@@ -145,7 +146,21 @@ export function setAccessJwksForTests(
   const mapped = new Map<string, KeyObject>();
   for (const jwk of keys) {
     if (!jwk.kid || !jwk.n || !jwk.e) continue;
-    mapped.set(jwk.kid, createPublicKey({ key: jwk as JwkKeyInput, format: "jwk" }));
+    mapped.set(
+      jwk.kid,
+      createPublicKey({
+        key: jwk as {
+          kty: string;
+          n?: string;
+          e?: string;
+          kid?: string;
+          alg?: string;
+          use?: string;
+          [key: string]: unknown;
+        },
+        format: "jwk",
+      }),
+    );
   }
   globalThis.__pennyAccessJwks = { keys: mapped, fetchedAt, teamDomain };
 }
