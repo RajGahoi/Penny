@@ -88,27 +88,42 @@ if (importFlow) {
   const he = document.documentElement.lang === "he";
   const money = new Intl.NumberFormat(he ? "he-IL" : "en-IL");
   const samples = {
-    bank: ["GROCERY 043", -126, ["מכולת שכונתית", "Local grocery"], ["מזון", "Groceries"]],
-    web: ["CAFE 019", -38, ["בית קפה", "Local café"], ["אוכל בחוץ", "Dining out"]],
-    file: ["PAYROLL NOV", 7200, ["משכורת נובמבר", "November salary"], ["משכורת", "Salary"]],
+    bank: [
+      ["GROCERY 043", -126, ["מכולת שכונתית", "Local grocery"], ["מזון", "Groceries"]],
+      ["FUEL 021", -182, ["תחנת דלק", "Fuel"], ["תחבורה", "Transport"]],
+    ],
+    web: [
+      ["CAFE 019", -38, ["בית קפה", "Local café"], ["אוכל בחוץ", "Dining out"]],
+      ["NETFLIX.COM", -55, ["נטפליקס", "Netflix"], ["מנויים", "Subscriptions"]],
+    ],
+    file: [
+      ["PAYROLL NOV", 7200, ["משכורת נובמבר", "November salary"], ["משכורת", "Salary"]],
+      ["HOME POLICY", -155, ["ביטוח דירה", "Home insurance"], ["ביטוח", "Insurance"]],
+    ],
   };
-  const labels = Object.fromEntries(["raw", "name", "category", "step", "balance"]
-    .map((key) => [key, importFlow.querySelector(`[data-flow-${key}]`)]));
-  const amountLabels = importFlow.querySelectorAll("[data-flow-amount]");
+  const fields = ["", "-extra"].map((suffix) => ({
+    labels: Object.fromEntries(["raw", "name", "category", "step"]
+      .map((key) => [key, importFlow.querySelector(`[data-flow-${key}${suffix}]`)])),
+    amounts: importFlow.querySelectorAll(`[data-flow-amount${suffix}]`),
+  }));
+  const balance = importFlow.querySelector("[data-flow-balance]");
 
   function showSource(source) {
     for (const button of sources) button.setAttribute("aria-pressed", String(button === source));
     origin.textContent = source.textContent;
-    const [raw, amount, names, categories] = samples[source.dataset.flowSource];
-    const category = categories[he ? 0 : 1];
-    labels.raw.textContent = raw;
-    labels.name.textContent = names[he ? 0 : 1];
-    labels.category.textContent = category;
-    labels.step.textContent = (he ? "סיווג לקטגוריה " : "Categorized as ") + category;
-    labels.balance.textContent = "₪" + money.format(24680 + amount);
-    for (const label of amountLabels) {
-      label.textContent = (amount < 0 ? "−" : "+") + "₪" + money.format(Math.abs(amount));
-    }
+    const rows = samples[source.dataset.flowSource];
+    rows.forEach(([raw, amount, names, categories], index) => {
+      const { labels, amounts } = fields[index];
+      const category = categories[he ? 0 : 1];
+      labels.raw.textContent = raw;
+      labels.name.textContent = names[he ? 0 : 1];
+      labels.category.textContent = category;
+      labels.step.textContent = (he ? "סיווג לקטגוריה " : "Categorized as ") + category;
+      for (const label of amounts) {
+        label.textContent = (amount < 0 ? "−" : "+") + "₪" + money.format(Math.abs(amount));
+      }
+    });
+    balance.textContent = "₪" + money.format(rows.reduce((sum, row) => sum + row[1], 24680));
     importFlow.classList.remove("is-flowing");
     importFlow.getBoundingClientRect();
     importFlow.classList.add("is-flowing");
@@ -158,11 +173,14 @@ if (ai) {
     budget: ["כמה נשאר בתקציב האוכל?", "נשארו ₪320. הוצאתם ₪2,480 מתוך תקציב של ₪2,800."],
     forecast: ["כמה יישאר אחרי חיוב האשראי הקרוב?", "צפויים להישאר ₪18,833, מתוך יתרה של ₪24,680 אחרי חיוב של ₪5,847."],
     bills: ["אילו חיובים צפויים השבוע?", "בדוגמה מופיעים שני חיובים: אינטרנט ב־₪109 וטלפון ב־₪59. יחד ₪168."],
+    statement: ["מה מופיע בדף החשבון לדוגמה?", "שלוש תנועות לסקירה: משכורת של ₪7,200 ושתי הוצאות בסך ₪235. אחרי אישור, אפשר לייבא אותן לחשבון שבחרתם."],
   } : {
     budget: ["How much is left in our food budget?", "₪320 left. You spent ₪2,480 out of a ₪2,800 budget."],
     forecast: ["What will be left after the next card bill?", "The expected balance is ₪18,833, from ₪24,680 after a ₪5,847 bill."],
     bills: ["What payments are due this week?", "The sample shows two bills: ₪109 for internet and ₪59 for phone service. That’s ₪168 in total."],
+    statement: ["What’s in this sample statement?", "Three transactions to review: ₪7,200 in salary and two expenses totaling ₪235. Once reviewed, they can be imported to the account you choose."],
   };
+  const statement = ai.querySelector(".ai-statement");
   const buttons = [...ai.querySelectorAll("[data-ai-example]")];
   const answer = ai.querySelector(".ai-a");
   const question = ai.querySelector(".ai-q");
@@ -170,6 +188,7 @@ if (ai) {
     button.addEventListener("click", () => {
       for (const option of buttons) option.setAttribute("aria-pressed", String(option === button));
       [question.textContent, answer.textContent] = examples[button.dataset.aiExample];
+      statement.hidden = button.dataset.aiExample !== "statement";
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches &&
           !document.documentElement.classList.contains("motion-off")) {
         answer.getAnimations().forEach((motion) => motion.cancel());
