@@ -1273,3 +1273,33 @@ a.feat h3 { color: var(--ink-strong); }
 .download-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; padding: 14px 22px 20px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 0.8rem; }
 .download-foot span { margin-inline-start: auto; }
 @media (max-width: 760px) { .download-head { padding: 18px 16px 14px; } .download-options { grid-template-columns: 1fr; padding: 14px 16px; } .download-foot { padding-inline: 16px; } .download-foot span { margin-inline-start: 0; width: 100%; } }
+
+.forecast-intro {
+  display: grid;
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  padding-block: clamp(32px, 5vw, 80px);
+}
+.forecast-preview {
+  margin: 0;
+  min-width: 0;
+}
+.forecast-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+}
+.forecast-preview figcaption {
+  margin-block-start: 10px;
+  color: var(--ink-2);
+  font-size: .85rem;
+}
+.home .forecast-intro .hero-copy { padding: 0; }
+@media (min-width: 960px) {
+  .forecast-intro { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+  .home .forecast-intro .hero-copy { text-align: start; margin: 0; }
+  .home .forecast-intro h1 { font-size: clamp(3.5rem, 5.6vw, 5rem); }
+  .home .forecast-intro .cta, .home .forecast-intro .hero-trust { justify-content: flex-start; }
+}
