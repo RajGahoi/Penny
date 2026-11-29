@@ -600,4 +600,3 @@ export async function scrapeCustom(fund: CustomFund, args: ScrapeArgs): Promise<
     await browser.close().catch(() => {});
   }
 }
-
