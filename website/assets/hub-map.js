@@ -265,7 +265,6 @@ if (hub) {
       gy,
       sx,
       sy,
-      soon: chip.classList.contains("soon"),
       icon: chip.dataset.icon,
       short: chip.dataset.short,
       c: chip.dataset.c,
@@ -278,14 +277,11 @@ if (hub) {
 
   const islandSvg = (it) => {
     return (
-      `<g class="isl${it.soon ? " soon" : ""}" data-id="${it.id}" transform="translate(${it.sx} ${it.sy})">` +
+      `<g class="isl" data-id="${it.id}" transform="translate(${it.sx} ${it.sy})">` +
       `<g class="bob"><ellipse class="shadow" cx="0" cy="${DEPTH + 26}" rx="120" ry="54"/>` +
-      `<g class="lift">${slab(H, it.soon ? 0 : DEPTH, it.soon ? "soon" : "isl", 22)}` +
+      `<g class="lift">${slab(H, DEPTH, "isl", 22)}` +
       `<g transform="${at(-7, -16)}">${ICONS[it.icon]?.() ?? ""}</g>` +
       (variant === "hero" ? planeText(-47, 47, 0, "island-label", it.short) : "") +
-      (it.soon
-        ? `<g transform="${mat(H - 6, -H + 6)}"><rect class="badge-bg" x="${he ? -23 : -26}" y="-30" width="${he ? 46 : 52}" height="22" rx="11"/><text class="badge-t" y="-15" text-anchor="middle">${he ? "בקרוב" : "SOON"}</text></g>`
-        : "") +
       `</g></g></g>`
     );
   };
@@ -302,7 +298,7 @@ if (hub) {
     return `<g class="t-bar" data-height="${height}">${bar}</g>`;
   }).join("");
   const boardSvg =
-    `<g class="hub-core"><ellipse class="shadow" cx="0" cy="40" rx="245" ry="135"/>` +
+    `<g class="hub-core" id="penny-vault-island"><ellipse class="shadow" cx="0" cy="40" rx="245" ry="135"/>` +
     slab(150, 24, "hub", 26) +
     tile(-74, -74) +
     tile(74, -74) +
@@ -310,7 +306,7 @@ if (hub) {
     tile(74, 74) +
     // Net worth: label, value, sparkline lying on the tile.
     planeText(74 - 50, -74 - 44, 6, "t-lbl", T.worth) +
-    planeText(74 - 50, -74 - 20, 6, "t-val t-val-a", money.format(486000)) +
+    planeText(74 - 50, -74 - 20, 6, "t-val t-val-a", money.format(80000)) +
     `<g transform="${mat(74, -74 + 2, 6)} ${FRAME}"><path class="t-area" d="M${sparkPts.map((p) => p.join(" ")).join("L")}L${sparkPts.at(-1)[0]} 44L-50 44Z"/><polyline class="t-line" points="${sparkPts.map((p) => p.join(",")).join(" ")}"/><circle class="t-point" cx="${sparkPts.at(-1)[0]}" cy="${sparkPts.at(-1)[1]}" r="3.5"/></g>` +
     // Left this month: label, value and a little bar row.
     planeText(-74 - 50, 74 - 44, 6, "t-lbl", T.left) +
@@ -343,7 +339,7 @@ if (hub) {
       const selectionPulse = variant === "hero"
         ? `<path class="selection-pulse" data-pulse-for="${it.id}" pathLength="100" d="${d}"/>`
         : "";
-      return `<path class="link${it.soon ? " soon" : ""}" data-route-for="${it.id}" d="${d}"/>${pulse}${selectionPulse}`;
+      return `<path class="link" data-route-for="${it.id}" d="${d}"/>${pulse}${selectionPulse}`;
     })
     .join("");
 
@@ -434,7 +430,7 @@ if (hub) {
     if (!sourceLabel) return;
     const source = chips.find((chip) => chip.dataset.island === id);
     sourceLabel.textContent = source.dataset.short;
-    sourceDetail.textContent = source.dataset.sample;
+    sourceDetail.textContent = source.dataset.sample ?? "";
     for (const route of routes) route.classList.toggle("on", route.dataset.routeFor === id);
     if (!animate) return;
     hub.classList.add("has-selection");
@@ -471,6 +467,15 @@ if (hub) {
     false,
     false,
   );
+  const privacyVault = document.querySelector(".privacy-vault");
+  if (privacyVault) {
+    const copy = scene.querySelector("#penny-vault-island").cloneNode(true);
+    copy.removeAttribute("id");
+    copy.querySelector(".hub-source-label").remove();
+    copy.querySelector(".hub-source-detail").remove();
+    privacyVault.append(copy);
+  }
+
   hub.classList.add("ready");
   hub.closest(".hero-board")?.classList.add("is-enhanced");
 }

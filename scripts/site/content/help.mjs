@@ -86,7 +86,7 @@ const help = {
         links: [
           [`${GH}/releases`, "גרסאות ומה השתנה", "קובצי ההתקנה ורשימת השינויים של כל גרסה."],
           [`${DOCS}/features.md#roadmap`, "תוכנית העבודה", "מה כבר נעשה ומה עדיין פתוח."],
-          ["features.html", "כל הפיצ'רים", 'מה עובד היום, ומה מסומן "בקרוב".'],
+          ["features.html", "כל הפיצ'רים", 'כל היכולות הזמינות ב־Penny.'],
         ],
       },
       {
@@ -202,7 +202,7 @@ const help = {
             "The installers and the list of changes for each version.",
           ],
           [`${DOCS}/features.md#roadmap`, "Roadmap", "What is done and what is still open."],
-          ["features.html", "All features", 'What works today, and what is marked "Soon".'],
+          ["features.html", "All features", 'Explore the features available in Penny.'],
         ],
       },
       {

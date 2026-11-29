@@ -50,3 +50,25 @@ if (privacyMap) {
   if ("ResizeObserver" in window) new ResizeObserver(layoutRoutes).observe(privacyMap);
   else window.addEventListener("resize", layoutRoutes);
 }
+
+const importFlow = document.querySelector("[data-import-flow]");
+if (importFlow) {
+  const sources = [...importFlow.querySelectorAll("[data-flow-source]")];
+  const origin = importFlow.querySelector("[data-flow-origin]");
+  function showSource(source) {
+    for (const button of sources) button.setAttribute("aria-pressed", String(button === source));
+    origin.textContent = source.textContent;
+    importFlow.classList.remove("is-flowing");
+    importFlow.getBoundingClientRect();
+    importFlow.classList.add("is-flowing");
+  }
+  for (const source of sources) source.addEventListener("click", () => showSource(source));
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      showSource(sources.find((button) => button.getAttribute("aria-pressed") === "true"));
+      observer.disconnect();
+    }, { threshold: 0.25 });
+    observer.observe(importFlow);
+  }
+}
