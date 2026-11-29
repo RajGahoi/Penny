@@ -53,9 +53,9 @@
       "license": "MIT"
     },
     "unpdf": {
-      "version": "2.2.1",
-      "resolved": "https://registry.npmjs.org/unpdf/-/unpdf-2.2.1.tgz",
-      "integrity": "sha512-tstQpe/fhxkDGY1ZtpejwnU14QZ9w0SYLo9lIZooB1zQ7QXVE4t+SBQUN/2a9+EBg9UrrO2bWlqdzV+UtoebHw==",
+      "version": "2.2.3",
+      "resolved": "https://registry.npmjs.org/unpdf/-/unpdf-2.2.3.tgz",
+      "integrity": "sha512-fDdQW4Wh+fYow4W0/Cid+Hh4ql1hw3RxhpwXCVHrDzwOpcptqww5QejjssClz7l/srO1S8ObdYswXQbtg+bjbg==",
       "license": "MIT"
     }
   }
