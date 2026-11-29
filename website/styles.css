@@ -726,9 +726,10 @@ a.feat h3 { color: var(--ink-strong); }
 .home .hero .cta .os-download { margin-top: 0; min-height: 56px; padding: 12px 22px; }
 .home .nav .cta-btn, .home .mobile-menu .btn-primary { display: none; }
 .home .motion-toggle { display: none; align-items: center; gap: 8px; min-height: 44px; margin-top: 18px; padding: 0 15px; border: 1px solid var(--line-strong); border-radius: 999px; background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink); font: inherit; font-size: 0.85rem; cursor: pointer; }
-.js .home .motion-toggle { display: inline-flex; }
-.home .motion-toggle::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
-.home .motion-toggle[aria-pressed="true"]::before { background: var(--warn); }
+.js .home .motion-toggle:not([hidden]) { display: inline-flex; }
+.home .motion-toggle { width: 44px; padding: 0; justify-content: center; }
+.home .motion-toggle::before { content: ""; width: 6px; height: 14px; border-inline: 4px solid currentColor; box-sizing: content-box; }
+.home .motion-toggle[aria-pressed="true"]::before { width: 0; height: 0; border: solid transparent; border-width: 8px 0 8px 13px; border-left-color: currentColor; }
 .home .motion-toggle:active { background: var(--accent-soft); }
 .home .hero-board .board-motion { position: absolute; z-index: 6; inset-block-start: 12px; inset-inline-start: 12px; margin: 0; color: light-dark(#1b1a21, #eceaf0); border-color: light-dark(rgb(21 20 26 / 14%), rgb(255 255 255 / 18%)); background: light-dark(rgb(255 255 255 / 82%), rgb(12 11 14 / 72%)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 
@@ -755,7 +756,7 @@ a.feat h3 { color: var(--ink-strong); }
 
 /* The board under the opening line: eight islands, one detail card, the coin in the middle. */
 .home .hero-board { position: relative; z-index: 1; margin-top: clamp(20px, 3.4vw, 38px); }
-.home .hero-board .map-stage { color-scheme: light; padding: clamp(12px, 2vw, 22px); border: 0; border-radius: clamp(20px, 3vw, 30px); background: radial-gradient(ellipse 64% 58% at 50% 16%, color-mix(in srgb, var(--home-accent) 8%, transparent), transparent 62%), light-dark(#f8f7fc, #0c0b0e); }
+.home .hero-board .map-stage { color-scheme: light; padding: clamp(12px, 2vw, 22px); border: 0; border-radius: clamp(20px, 3vw, 30px); background: light-dark(#fff, #090909); }
 :root[data-theme="dark"] .home .hero-board .map-stage { color-scheme: dark; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .home .hero-board .map-stage { color-scheme: dark; } }
 .home .hero-board .hub {
@@ -1303,3 +1304,6 @@ a.feat h3 { color: var(--ink-strong); }
   .home .forecast-intro h1 { font-size: clamp(3.5rem, 5.6vw, 5rem); }
   .home .forecast-intro .cta, .home .forecast-intro .hero-trust { justify-content: flex-start; }
 }
+
+.home .forecast-intro .os-icons { border-inline-start: 1px solid currentColor; padding-inline-start: 12px; }
+@media (max-width: 700px) { .home .hero-board .board-motion { position: static; margin-block-end: 8px; } }

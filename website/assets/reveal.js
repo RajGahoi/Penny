@@ -10,7 +10,7 @@ const groups = [...document.querySelectorAll("[data-reveal]")];
 
 for (const group of groups) {
   [...group.querySelectorAll("[data-reveal-item]")].forEach((item, i) =>
-    item.style.setProperty("--i", i),
+    item.style.setProperty("--i", Math.min(i, 4)),
   );
 }
 
@@ -30,13 +30,15 @@ const paint = () => {
   if (!toggle) return;
   toggle.hidden = reduced.matches;
   toggle.setAttribute("aria-pressed", String(off));
-  toggle.textContent = off
+  const label = off
     ? he
       ? "הפעלת תנועה"
       : "Resume motion"
     : he
       ? "עצירת תנועה"
       : "Pause motion";
+  toggle.setAttribute("aria-label", label);
+  toggle.title = label;
 };
 
 paint();
