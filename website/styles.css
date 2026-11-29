@@ -276,7 +276,7 @@ html:not(.js) .prefs-pop span:has(+ .theme) { display: none; }
   gap: 0 24px;
 }
 .hub-stage { display: contents; }
-.hub-scene { grid-area: scene; aspect-ratio: 1520 / 960; position: relative; }
+.hub-scene { grid-area: scene; aspect-ratio: 1380 / 820; position: relative; }
 .hub .board-t { fill: #15141a; stroke: rgb(255 255 255 / 10%); stroke-width: 1.5; stroke-linejoin: round; }
 .hub .board-l { fill: #0f0e13; }
 .hub .board-r { fill: #0a090d; }
@@ -780,7 +780,7 @@ a.feat h3 { color: var(--ink-strong); }
   --k-stone: light-dark(#8b8798, #5f5d68);
   --k-screen: light-dark(#e6e4ef, #2a2931);
 }
-.home .hero-board .hub-scene-wrap { position: relative; grid-area: scene; aspect-ratio: 1520 / 960; }
+.home .hero-board .hub-scene-wrap { position: relative; grid-area: scene; aspect-ratio: 1380 / 820; }
 .home .hero-board .hub-scene { position: absolute; inset: 0; aspect-ratio: auto; margin: 0; }
 .home .hero-board .hub-cards { position: absolute; z-index: 4; grid-area: auto; inset-block-start: clamp(8px, 1.5vw, 18px); inset-inline-end: clamp(8px, 1.5vw, 18px); width: min(310px, 34%); }
 .home .hero-board .hub-card { background: light-dark(rgb(255 255 255 / 94%), rgb(22 21 26 / 94%)); border-color: light-dark(rgb(21 20 26 / 10%), rgb(255 255 255 / 10%)); box-shadow: 0 24px 60px -38px rgb(21 20 26 / 45%); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
@@ -1449,3 +1449,58 @@ a.feat h3 { color: var(--ink-strong); }
 .home .hero-board .hub :is(.isl-top, .hub-top) { stroke: var(--n-edge); stroke-width: 1.4; }
 .home .hero-board .hub .isl.on .isl-top { stroke: var(--home-accent); stroke-width: 2; filter: none; }
 .home .hero-board .hub .t-point { fill: var(--home-accent); stroke: var(--n-top); stroke-width: 1.5; }
+
+/* Neutral materials with one accent shared by the map and its controls. */
+.hub {
+  --island-paper: light-dark(#fafaff, #39394b);
+  --island-edge: light-dark(#d4d5e4, #55566b);
+  --island-accent: light-dark(#5551b8, #a6a4ff);
+}
+.home .hero-board {
+  --home-accent: light-dark(#4e48ae, #adabff);
+  --home-accent-3: var(--home-accent);
+}
+.home .hero-board .hub {
+  --n-edge: light-dark(#d3d4e2, #424354);
+  --n-side-l: light-dark(#e9e9f2, #2a2b3a);
+  --n-side-r: light-dark(#dedfec, #232432);
+  --k-purple: var(--island-edge);
+  --k-green: var(--island-accent);
+  --k-blue: var(--island-accent);
+}
+.hub .island-label { fill: var(--ink-strong); font: 600 16px var(--font); }
+.hub .vault-door { fill: var(--island-edge); }
+.hub .vault-dial { fill: none; stroke: var(--island-accent); stroke-width: 1.5; }
+.home .hero-board .hub .link { stroke: var(--island-edge); }
+.home .hero-board .hub .m-l { stop-color: var(--home-accent); }
+.home .hero-board .hub .m-r { stop-color: color-mix(in srgb, var(--home-accent) 65%, #14132a); }
+.home .hero-board .hub .t-point { fill: var(--home-accent); }
+.home .hero-board .hub-cards {
+  position: static;
+  grid-area: card;
+  width: 100%;
+  margin: 0;
+  max-width: none;
+  justify-self: stretch;
+}
+.home .hero-board .hub-card {
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.home .hero-board .hub { grid-template-areas: "scene" "chips" "card" "hint"; row-gap: 12px; }
+@media (min-width: 900px) {
+  .home .hero-board .hub { grid-template-columns: minmax(0, 1fr) 315px; grid-template-areas: "scene card" "chips card" "hint card"; column-gap: 22px; }
+}
+
+@media (max-width: 640px) {
+  .home .hero-board .hub-chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .home .hero-board .hub-chips .chip { min-height: 44px; white-space: normal; }
+}

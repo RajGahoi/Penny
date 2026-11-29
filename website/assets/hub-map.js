@@ -91,24 +91,32 @@ if (hub) {
       ? `<g transform="${at(row, along, z)} ${RISO}"><text class="${cls}" direction="rtl" text-anchor="start">${esc(text)}</text></g>`
       : `<g transform="${at(along, row, z)} ${ISO}"><text class="${cls}" text-anchor="start">${esc(text)}</text></g>`;
 
+  const paper = "--island-paper";
+  const edge = "--island-edge";
+  const accent = "--island-accent";
+  const ledgerLines = (x, y, z, lengths) =>
+    lengths.map((width, i) => box(x, y + i * 10, z, width, 2, 0.6, i === 0 ? accent : edge)).join("");
+
   const ICONS = {
     bank: () =>
-      box(-34, -26, 0, 68, 52, 6, "--k-stone") +
-      box(-28, -22, 6, 56, 10, 26, "--k-stone") +
-      [-28, -13, 4, 19].map((x) => box(x, 10, 6, 7, 7, 26, "--k-paper")).join("") +
-      box(-38, -30, 32, 76, 60, 6, "--k-blue") +
-      box(-30, -22, 38, 60, 44, 6, "--k-blue") +
-      box(-20, -12, 44, 40, 24, 6, "--k-blue"),
+      box(-36, -27, 0, 72, 57, 5, edge) +
+      [-25, -9, 7, 23].map((x) => box(x, 12, 5, 7, 7, 27, paper)).join("") +
+      box(-35, -23, 32, 70, 49, 6, paper) +
+      box(-31, 23, 32, 62, 3, 4, accent),
     folder: () =>
-      box(-34, -24, 0, 68, 48, 24, "--k-orange") +
-      box(-24, -4, 24, 46, 3, 26, "--k-paper") +
-      box(-18, 4, 24, 46, 3, 20, "--k-paper") +
-      box(-34, -24, 24, 26, 10, 5, "--k-orange"),
+      box(-34, -26, 0, 68, 57, 4, edge) +
+      box(-30, -21, 4, 61, 48, 4, paper) +
+      box(-24, -17, 8, 59, 48, 3, paper) +
+      ledgerLines(-17, -10, 11, [42, 34, 42, 28]) +
+      box(18, 12, 11, 18, 17, 5, accent),
     list: () =>
-      box(-36, -30, 0, 72, 60, 6, "--k-paper") +
-      box(-30, -24, 6, 60, 12, 4, "--k-purple") +
-      box(-30, -6, 6, 44, 12, 4, "--k-green") +
-      box(-30, 12, 6, 52, 12, 4, "--k-blue"),
+      box(-36, -25, 0, 72, 55, 5, edge) +
+      box(-33, -23, 5, 66, 50, 3, paper) +
+      [-14, -3, 8, 19].map((y, i) =>
+        box(-26, y, 8, 5, 4, 1, i === 0 ? accent : edge) +
+        box(-16, y + 1, 8, 24, 2, 0.6, edge) +
+        box(15, y + 1, 8, 11, 2, 0.6, i === 0 ? accent : edge)
+      ).join(""),
     chip: () =>
       box(-28, -28, 0, 56, 56, 10, "--k-purple") +
       [-20, -6, 8]
@@ -119,28 +127,22 @@ if (hub) {
       box(-16, -16, 10, 32, 32, 6, "--k-paper") +
       box(-6, -6, 16, 12, 12, 10, "--k-green"),
     chat: () =>
-      box(-14, -34, 10, 46, 30, 22, "--k-paper") +
-      box(-34, -14, 0, 60, 40, 30, "--k-blue") +
-      box(-30, 26, 0, 10, 10, 10, "--k-blue") +
-      [-20, -4, 12].map((x) => cyl(x, 6, 30, 4, 2, "--k-paper")).join(""),
+      box(-30, -25, 0, 63, 41, 5, edge) +
+      box(-36, -7, 5, 64, 34, 7, paper) +
+      box(-27, 27, 5, 9, 6, 4, paper) +
+      [-20, -7, 6].map((x) => cyl(x, 9, 12, 3.5, 1.5, accent)).join(""),
     jars: () =>
-      byDepth([
-        [-22, cyl(-24, 2, 0, 13, 22, "--k-green")],
-        [-2, cyl(2, -4, 0, 13, 38, "--k-purple")],
-        [14, cyl(-2, 26, 0, 13, 14, "--k-orange")],
-        [32, cyl(22, 18, 0, 13, 30, "--k-blue")],
-      ]),
-    calendar: () => {
-      const tiles = [];
-      const hts = [6, 12, 4, 18, 8, 26],
-        col = ["--k-purple", "--k-green", "--k-blue", "--k-orange", "--k-purple", "--k-pink"];
-      for (let i = 0; i < 6; i++) {
-        const x = -28 + (i % 3) * 20,
-          y = -22 + Math.floor(i / 3) * 24;
-        tiles.push([x + y, box(x, y, 8, 16, 18, hts[i], col[i])]);
-      }
-      return box(-34, -28, 0, 68, 56, 8, "--k-paper") + byDepth(tiles);
-    },
+      box(-36, -26, 0, 72, 55, 4, edge) +
+      [-21, 0, 21].map((x, i) => {
+        const height = [13, 22, 30][i];
+        return box(x - 7, -8, 4, 14, 20, height, i === 2 ? accent : paper);
+      }).join(""),
+    calendar: () =>
+      box(-36, -26, 0, 72, 56, 5, paper) +
+      box(-36, -26, 5, 72, 11, 1, edge) +
+      Array.from({ length: 12 }, (_, i) =>
+        box(-26 + (i % 4) * 14, -9 + Math.floor(i / 4) * 12, 5, 8, 6, 1, i === 6 ? accent : edge)
+      ).join(""),
     table: () =>
       [
         [-28, -20],
@@ -163,11 +165,11 @@ if (hub) {
         [38, coins(18, 20, 3, "--k-gold")],
       ]),
     bars: () =>
-      box(-36, -10, 0, 16, 16, 18, "--k-purple") +
-      box(-12, -10, 0, 16, 16, 32, "--k-purple") +
-      box(12, -10, 0, 16, 16, 50, "--k-purple") +
-      cyl(-8, 22, 0, 9, 8, "--k-gold") +
-      cyl(-8, 22, 8, 9, 8, "--k-gold"),
+      box(-36, -24, 0, 72, 53, 5, edge) +
+      byDepth([[-25, -4, 10], [-9, -4, 19], [7, -4, 29], [23, -4, 41]].map(([x, y, height], i) =>
+        [x + y, box(x - 5, y, 5, 10, 13, height, i === 3 ? accent : paper)]
+      )) +
+      cyl(-20, 18, 5, 8, 4, paper) + cyl(-20, 18, 9, 8, 4, accent),
     peak: () =>
       box(-34, -30, 0, 68, 60, 10, "--k-green") +
       box(-24, -20, 10, 48, 40, 10, "--k-green") +
@@ -217,18 +219,10 @@ if (hub) {
         ])}</g>`
       );
     },
-    lock: () => {
-      const a = P(-11, 11, 36),
-        b = P(11, -11, 36);
-      return (
-        `<path class="shackle" d="M${a[0]} ${a[1]}v-16a${r1((b[0] - a[0]) / 2)} ${r1((b[0] - a[0]) / 2)} 0 0 1 ${r1(b[0] - a[0])} 0v16"/>` +
-        box(-24, -16, 0, 48, 32, 36, "--k-green") +
-        (() => {
-          const [cx, cy] = P(0, 16, 20);
-          return `<circle class="keyhole" cx="${cx}" cy="${cy}" r="4"/><path class="keyhole" d="M${cx - 1.6} ${cy}h3.2l1 9h-5.2z"/>`;
-        })()
-      );
-    },
+    lock: () =>
+      box(-28, -22, 0, 56, 48, 33, paper) +
+      inset(-25, 27, 3, 50, 27, "vault-door", 2) +
+      `<g transform="${at(4, 28, 16)} matrix(${C} ${S} 0 -1 0 0)"><circle class="vault-dial" r="6"/><path class="vault-dial" d="M-8 0h16M0-8v16"/></g>`,
     desk: () =>
       box(-14, -12, 0, 28, 24, 4, "--k-stone") +
       box(-3, -3, 4, 6, 6, 14, "--k-stone") +
@@ -254,7 +248,7 @@ if (hub) {
   };
 
   const H = 62,
-    DEPTH = 14; // island half-size and thickness
+    DEPTH = 10; // island half-size and thickness
   const money = new Intl.NumberFormat(he ? "he-IL" : "en-IL", {
     style: "currency",
     currency: "ILS",
@@ -287,7 +281,8 @@ if (hub) {
       `<g class="isl${it.soon ? " soon" : ""}" data-id="${it.id}" transform="translate(${it.sx} ${it.sy})">` +
       `<g class="bob"><ellipse class="shadow" cx="0" cy="${DEPTH + 26}" rx="120" ry="54"/>` +
       `<g class="lift">${slab(H, it.soon ? 0 : DEPTH, it.soon ? "soon" : "isl", 22)}` +
-      `<g transform="${at(-4, -12)}">${(ICONS[it.icon] || (() => ""))()}</g>` +
+      `<g transform="${at(-7, -16)}">${ICONS[it.icon]?.() ?? ""}</g>` +
+      (variant === "hero" ? planeText(-47, 47, 0, "island-label", it.short) : "") +
       (it.soon
         ? `<g transform="${mat(H - 6, -H + 6)}"><rect class="badge-bg" x="${he ? -23 : -26}" y="-30" width="${he ? 46 : 52}" height="22" rx="11"/><text class="badge-t" y="-15" text-anchor="middle">${he ? "בקרוב" : "SOON"}</text></g>`
         : "") +
@@ -336,11 +331,11 @@ if (hub) {
   const sources = ["import", "banks", "forecasts", "budgets"];
   const links = islands
     .map((it) => {
-      const d = `M${it.sx} ${it.sy}L0 0`;
-      const [mx, my] = [r1(it.sx * 0.55), r1(it.sy * 0.55)];
+      const elbow = P(it.gx * G * 0.65, it.gy * G * 0.82);
+      const d = `M${it.sx} ${it.sy}L${elbow.join(" ")}L0 0`;
       const index = sources.indexOf(it.id);
       const pulse = index < 0 ? "" : `<path class="route-pulse" pathLength="100" style="--delay:${index * 1.5}s" d="${d}"/>`;
-      return `<path class="link${it.soon ? " soon" : ""}" d="${d}"/>${pulse}<circle class="node" cx="${mx}" cy="${my}" r="3.5"/>`;
+      return `<path class="link${it.soon ? " soon" : ""}" d="${d}"/>${pulse}`;
     })
     .join("");
 
@@ -367,8 +362,9 @@ if (hub) {
       [-E, E, -DEPTH - 8],
     ]);
 
+  const viewBox = variant === "hero" ? "-690 -410 1380 820" : "-760 -480 1520 960";
   scene.innerHTML =
-    `<svg viewBox="-760 -480 1520 960" role="presentation" focusable="false">` +
+    `<svg viewBox="${viewBox}" role="presentation" focusable="false">` +
     `<defs>` +
     `<pattern id="hub-grid" width="50" height="50" patternUnits="userSpaceOnUse" patternTransform="${ISO}"><path d="M50 0H0V50" class="grid"/></pattern>` +
     `<radialGradient id="hub-fade"><stop offset="0.35" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>` +
@@ -395,12 +391,12 @@ if (hub) {
   {
     const wrap = hub.querySelector(".hub-scene-wrap");
     let tags = wrap?.querySelector(".hub-tags");
-    if (wrap && !tags) {
+    if (wrap && !tags && variant !== "hero") {
       tags = document.createElement("div");
       tags.className = "hub-tags";
       wrap.append(tags);
     }
-    if (tags) {
+    if (tags && variant !== "hero") {
       tags.setAttribute("aria-hidden", "true");
       tags.innerHTML = islands
         .map((it) => {
