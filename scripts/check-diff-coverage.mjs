@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Diff coverage: every source file touched by the branch must keep at least 90% line coverage in
- * the latest lcov report. This is a per-file gate, stricter than counting only changed lines, and
- * it cannot be gamed by adding untested code to a well-covered file.
+ * Diff coverage: only the lines this branch adds or changes must be covered, at 90% by default.
+ * Measuring the whole file would fail a one-line fix in a large, partly covered module, which is
+ * not what a diff gate is for.
  *
  *   npm run test:coverage
  *   node scripts/check-diff-coverage.mjs --base origin/main
@@ -17,19 +17,41 @@ const args = process.argv.slice(2);
 const index = args.indexOf("--base");
 const base = index >= 0 ? args[index + 1] : "origin/main";
 
-function changedFiles() {
+function diffText() {
   try {
-    return execFileSync("git", ["diff", "--name-only", base, "--", "src"], {
+    return execFileSync("git", ["diff", "--unified=0", "--no-color", base, "--", "src"], {
       cwd: ROOT,
       encoding: "utf8",
-    })
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean);
+      maxBuffer: 32 * 1024 * 1024,
+    });
   } catch {
     console.error(`Could not diff against ${base}. Pass --base <ref>.`);
     process.exit(2);
   }
+}
+
+/** Added line numbers per file, parsed from zero-context hunks. */
+function changedLines(diff) {
+  const byFile = new Map();
+  let current = null;
+
+  for (const line of diff.split("\n")) {
+    if (line.startsWith("+++ b/")) {
+      current = line.slice("+++ b/".length);
+      if (!byFile.has(current)) byFile.set(current, new Set());
+      continue;
+    }
+    if (line.startsWith("+++ ") || line.startsWith("--- ")) continue;
+    if (!current) continue;
+
+    const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(line);
+    if (!hunk) continue;
+    const start = Number(hunk[1]);
+    const count = hunk[2] === undefined ? 1 : Number(hunk[2]);
+    for (let n = start; n < start + count; n++) byFile.get(current).add(n);
+  }
+
+  return byFile;
 }
 
 function readLcov(file) {
@@ -41,14 +63,11 @@ function readLcov(file) {
   let current = null;
   for (const line of fs.readFileSync(file, "utf8").split("\n")) {
     if (line.startsWith("SF:")) {
-      const absolute = path.resolve(ROOT, line.slice(3));
-      current = path.relative(ROOT, absolute).replace(/\\/g, "/");
-      coverage.set(current, { hit: 0, total: 0 });
+      current = path.relative(ROOT, path.resolve(ROOT, line.slice(3))).replace(/\\/g, "/");
+      coverage.set(current, new Map());
     } else if (line.startsWith("DA:") && current) {
-      const [, count] = line.slice(3).split(",");
-      const entry = coverage.get(current);
-      entry.total += 1;
-      if (Number(count) > 0) entry.hit += 1;
+      const [lineNo, count] = line.slice(3).split(",");
+      coverage.get(current).set(Number(lineNo), Number(count));
     } else if (line === "end_of_record") {
       current = null;
     }
@@ -57,32 +76,43 @@ function readLcov(file) {
 }
 
 const coverage = readLcov(path.join(ROOT, "coverage", "lcov.info"));
-const changed = changedFiles().filter((file) => /\.(ts|tsx)$/.test(file));
+const changed = changedLines(diffText());
 const measured = [];
 const skipped = [];
 
-for (const file of changed) {
-  const key = file.replace(/\\/g, "/");
-  const entry = coverage.get(key);
-  if (!entry || entry.total === 0) {
-    skipped.push(key);
+for (const [file, lines] of changed) {
+  if (!/\.(ts|tsx)$/.test(file)) continue;
+  const fileLines = coverage.get(file);
+  if (!fileLines || fileLines.size === 0) {
+    skipped.push(file);
     continue;
   }
-  const percent = (entry.hit / entry.total) * 100;
-  measured.push({ file: key, percent, ...entry });
+
+  let hit = 0;
+  let total = 0;
+  for (const line of lines) {
+    const count = fileLines.get(line);
+    if (count === undefined) continue; // a comment, a blank line or a type-only line
+    total += 1;
+    if (count > 0) hit += 1;
+  }
+  if (total === 0) {
+    skipped.push(file);
+    continue;
+  }
+  measured.push({ file, hit, total, percent: (hit / total) * 100 });
 }
 
 for (const row of measured) {
-  console.log(`${row.percent.toFixed(1)}%  ${row.file}  (${row.hit}/${row.total} lines)`);
+  console.log(`${row.percent.toFixed(1)}%  ${row.file}  (${row.hit}/${row.total} changed lines)`);
 }
+if (skipped.length)
+  console.log(`not measured (not executable or outside coverage): ${skipped.join(", ")}`);
 
 const failures = measured.filter((row) => row.percent < THRESHOLD);
-if (skipped.length)
-  console.log(`not measured (outside the coverage include): ${skipped.join(", ")}`);
-
 if (failures.length) {
   console.error(
-    `Diff coverage below ${THRESHOLD}% in ${failures.length} file(s). Add tests, do not lower the floor.`,
+    `Diff coverage below ${THRESHOLD}% in ${failures.length} file(s). Add tests for the changed lines.`,
   );
   process.exit(1);
 }
