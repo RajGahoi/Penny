@@ -131,13 +131,10 @@ if (downloadDialog) {
   const mac = /mac/i.test(ua);
   const os = /android|iphone|ipad/i.test(navigator.userAgent) || (mac && navigator.maxTouchPoints > 1) ? null
     : mac ? "mac" : /linux|x11|cros|chrome os/i.test(ua) ? "linux" : /win/i.test(ua) ? "win" : null;
-  if (os) {
-    for (const option of downloadDialog.querySelectorAll("[data-os]")) {
-      if (option.dataset.os !== os) continue;
-      option.classList.add("is-recommended");
-      const badge = option.querySelector(".download-badge");
-      if (badge) badge.hidden = false;
-    }
+  const options = downloadDialog.querySelector(".download-options");
+  if (os && options) {
+    const matching = [...options.querySelectorAll(`[data-os="${os}"]`)];
+    options.prepend(...matching);
   }
   for (const trigger of document.querySelectorAll("[data-download-open]"))
     trigger.addEventListener("click", (event) => {
