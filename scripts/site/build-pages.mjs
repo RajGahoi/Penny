@@ -51,6 +51,9 @@ const LANGS = {
     feature: "יכולת",
     fullTable: "לטבלת ההשוואה המלאה, מול כל המוצרים",
     otherCompare: "השוואות נוספות",
+    scrollTable: "גללו הצידה כדי לראות את שאר העמודות.",
+    comparisonTable: "טבלת השוואה",
+    jumpToComparison: "לטבלת ההשוואה",
     vs: "מול",
     guidesIndex: {
       title: "מדריכים",
@@ -78,6 +81,9 @@ const LANGS = {
     feature: "Capability",
     fullTable: "The full comparison table, against every product",
     otherCompare: "More comparisons",
+    scrollTable: "Scroll sideways to see the other columns.",
+    comparisonTable: "Comparison table",
+    jumpToComparison: "View the comparison table",
     vs: "vs",
     guidesIndex: {
       title: "Guides",
@@ -205,7 +211,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       pageHead +
         (ld ? `<script type="application/ld+json">${jsonLd(ld)}</script>\n` : "") +
         `</head>\n<body>\n${bar}\n${NOTE}<main id="main">\n${body}</main>\n\n${footer}\n` +
-        `<script type="module" src="${t.up}theme.js"></script>\n<script type="module" src="${t.up}site.js"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
+        `<script type="module" src="${t.up}theme.js?v=0.5.0-28"></script>\n<script type="module" src="${t.up}site.js?v=0.5.0-28"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
     );
   };
   const crumbs = (parentHref, parent, here) =>
@@ -222,8 +228,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       throw new Error(`build-pages: no screenshot ${s.shot} for ${lang}`);
     return `<a class="shot" href="${src}"><img src="${src}" width="1440" height="900" alt="${s.alt ?? ""}" loading="lazy" decoding="async"></a>`;
   };
-  // Numbered sections: text, an optional list, and a screenshot or a block borrowed from the site beside it.
-  const steps = (sections) => {
+  const steps = (sections, numbered = false) => {
     let flip = false;
     return (
       sections
@@ -232,7 +237,11 @@ for (const [lang, t] of Object.entries(LANGS)) {
           const visual =
             s.embed && !INLINE.has(s.embed) ? EMBED[s.embed]() : s.shot ? shotTag(s) : "";
           const copy =
-            `<div class="copy">\n        <span class="num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>\n        <h2>${s.h}</h2>\n        <p>${s.p}</p>` +
+            `<div class="copy">\n        ` +
+            (numbered
+              ? `<span class="num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>\n        `
+              : "") +
+            `<h2>${s.h}</h2>\n        <p>${s.p}</p>` +
             (s.list
               ? `\n        <ul class="ticks">${s.list.map((x) => `<li>${x}</li>`).join("")}</ul>`
               : "") +
@@ -279,12 +288,12 @@ for (const [lang, t] of Object.entries(LANGS)) {
       })
       .join("") +
     `      </div>\n    </div>\n  </section>\n\n`;
-  const linkCards = (items) =>
+  const linkCards = (items, heading = "h2") =>
     `      <div class="feat-grid">\n` +
     items
       .map(
         ([href, title, text]) =>
-          `        <a class="feat" href="${href}"><h3>${title}</h3><p>${text}</p></a>\n`,
+          `        <a class="feat" href="${href}"><${heading}>${title}</${heading}><p>${text}</p></a>\n`,
       )
       .join("") +
     `      </div>\n`;
@@ -324,7 +333,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       ld: faqLd(file, c.faq),
       body:
         pageHead(crumbs("guides.html", t.guides, c.title), c.h1, c.intro) +
-        steps(c.sections) +
+        steps(c.sections, true) +
         know(c.know) +
         faq(c.faq) +
         featureCards(t.used, p.related, p.slug) +
@@ -378,14 +387,14 @@ for (const [lang, t] of Object.entries(LANGS)) {
       current: null,
       body:
         pageHead(crumbs("compare.html", t.compare, p.column[lang]), c.h1, c.intro) +
-        `  <section class="tint">\n    <div class="wrap">\n      <div class="compare vs" tabindex="0" role="region" aria-label="${plain(c.h1)}"><table><thead><tr><th scope="col">${t.feature}</th><th scope="col">Penny</th><th scope="col">${p.column[lang]}</th></tr></thead><tbody>` +
+        `  <section class="tint">\n    <div class="wrap">\n      <p class="table-scroll-hint table-scroll-hint-short" aria-hidden="true">${t.scrollTable}</p>\n      <div class="compare vs" tabindex="0" role="region" aria-label="${t.comparisonTable}"><table><thead><tr><th scope="col">${t.feature}</th><th scope="col">Penny</th><th scope="col">${p.column[lang]}</th></tr></thead><tbody>` +
         rows
           .map(
             ([label, cells]) =>
               `<tr><th scope="row">${label}</th><td>${cells[0]}</td><td>${cells[col]}</td></tr>`,
           )
           .join("") +
-        `</tbody></table></div>\n      ${sources}\n      <div class="choose"><div><h3>${c.usTitle}</h3><p>${c.us}</p></div><div><h3>${c.themTitle}</h3><p>${c.them}</p></div></div>\n` +
+        `</tbody></table></div>\n      ${sources}\n      <div class="choose"><div><h2>${c.usTitle}</h2><p>${c.us}</p></div><div><h2>${c.themTitle}</h2><p>${c.them}</p></div></div>\n` +
         `      <p class="map-more"><a class="btn btn-ghost" href="compare.html#compare">${t.fullTable}</a></p>\n      <p class="more-links">${t.otherCompare}: ${others.join("")}</p>\n    </div>\n  </section>\n\n` +
         closing.replace(' tint"', '"'),
     });
@@ -397,7 +406,12 @@ for (const [lang, t] of Object.entries(LANGS)) {
     desc: ci.desc,
     current: null,
     body:
-      pageHead("", ci.h1, ci.lead) +
+      pageHead(
+        "",
+        ci.h1,
+        ci.lead,
+        `      <div class="cta"><a class="btn btn-ghost" href="#compare">${t.jumpToComparison}</a></div>\n`,
+      ) +
       `  <section class="tint">\n    <div class="wrap">\n` +
       linkCards(
         compare.pages.map((p) => [
@@ -407,7 +421,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
         ]),
       ) +
       `    </div>\n  </section>\n\n` +
-      partial.replace(/      <div class="head">[\s\S]*?      <\/div>\n/, "") +
+      partial.replace(/<h2>.*?<\/h2>/, `<h2>${t.comparisonTable}</h2>`) +
       "\n" +
       closing.replace(' tint"', '"'),
   });
@@ -425,7 +439,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
         .map(
           (g, i) =>
             `  <section${i % 2 ? "" : ' class="tint"'}>\n    <div class="wrap">\n      <div class="head">\n        <h2>${g.h}</h2>\n        <p>${g.p}</p>\n      </div>\n` +
-            linkCards(g.links) +
+            linkCards(g.links, "h3") +
             `    </div>\n  </section>\n\n`,
         )
         .join("") +
