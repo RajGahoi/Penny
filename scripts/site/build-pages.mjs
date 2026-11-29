@@ -238,7 +238,9 @@ for (const [lang, t] of Object.entries(LANGS)) {
             s.embed && !INLINE.has(s.embed) ? EMBED[s.embed]() : s.shot ? shotTag(s) : "";
           const copy =
             `<div class="copy">\n        ` +
-            (numbered ? `<span class="num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>\n        ` : "") +
+            (numbered
+              ? `<span class="num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>\n        `
+              : "") +
             `<h2>${s.h}</h2>\n        <p>${s.p}</p>` +
             (s.list
               ? `\n        <ul class="ticks">${s.list.map((x) => `<li>${x}</li>`).join("")}</ul>`
@@ -404,7 +406,12 @@ for (const [lang, t] of Object.entries(LANGS)) {
     desc: ci.desc,
     current: null,
     body:
-      pageHead("", ci.h1, ci.lead, `      <div class="cta"><a class="btn btn-ghost" href="#compare">${t.jumpToComparison}</a></div>\n`) +
+      pageHead(
+        "",
+        ci.h1,
+        ci.lead,
+        `      <div class="cta"><a class="btn btn-ghost" href="#compare">${t.jumpToComparison}</a></div>\n`,
+      ) +
       `  <section class="tint">\n    <div class="wrap">\n` +
       linkCards(
         compare.pages.map((p) => [
