@@ -99,7 +99,12 @@ export function runCliAgent(id: CliAgentId, prompt: string, timeoutMs = 120_000)
       // Our locked agent wasn't loaded, so the CLI ran with its own defaults: don't trust that run.
       if (usesOpenCodeConfig(id) && /falling back to default agent/i.test(err))
         return reject(new Error(`${bin} ignored Penny's read-only config`));
-      resolve(id === "gemini" ? parseGemini(out) : out.trim());
+      // A malformed gemini payload must reject the promise, not throw out of the event callback.
+      try {
+        resolve(id === "gemini" ? parseGemini(out) : out.trim());
+      } catch (error) {
+        reject(error);
+      }
     });
     child.stdin.end(prompt);
   }).finally(() => rmSync(cwd, { recursive: true, force: true }));

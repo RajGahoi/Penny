@@ -4,6 +4,11 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+// HSTS only makes sense behind a TLS-terminating remote tunnel. On loopback it would pin
+// http://127.0.0.1 for a year in browsers that never serve Penny over TLS.
+const REMOTE_TLS =
+  process.env.PENNY_REMOTE_ACCESS === "named" || process.env.PENNY_REMOTE_ACCESS === "quick";
+
 const SECURITY_HEADERS = [
   // Block embedding in iframes from other origins.
   { key: "X-Frame-Options", value: "DENY" },
@@ -21,6 +26,10 @@ const SECURITY_HEADERS = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
   { key: "X-DNS-Prefetch-Control", value: "off" },
+  { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
+  ...(REMOTE_TLS
+    ? [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }]
+    : []),
   // CSP for a local-only app: only same-origin scripts/styles. Fonts are self-hosted by next/font.
   // Inline styles allowed for shadcn/Tailwind. Inline scripts are needed for Next's hydration
   // payload (nonces would force every page dynamic); eval only in dev for HMR.
@@ -30,6 +39,8 @@ const SECURITY_HEADERS = [
     value: [
       "default-src 'self'",
       `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+      // No inline event handlers (onclick=...): React delegates, so nothing needs them.
+      "script-src-attr 'none'",
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self' data:",
       "img-src 'self' data: blob:",
@@ -58,6 +69,11 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: SECURITY_HEADERS,
+      },
+      {
+        // API answers carry household data and must never land in a shared or disk cache.
+        source: "/api/:path*",
+        headers: [{ key: "Cache-Control", value: "no-store" }],
       },
       {
         // Browsers must always re-check the worker so updates ship immediately.

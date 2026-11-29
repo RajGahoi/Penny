@@ -14,11 +14,15 @@ npm run dev        # http://127.0.0.1:3000
 Node.js 22 or newer. Before you open a PR:
 
 ```bash
-npx tsc --noEmit
-npm run lint
-npm test               # unit tests (Vitest)
-npx playwright test    # end-to-end, optional for small changes
+npm run qa:all         # typegen, typecheck, lint, format, knip, OpenAPI drift, security gate, coverage
+npm run test:components  # React Testing Library + happy-dom + axe
+npm run test:fuzz        # property and fuzz tests
+npx playwright test      # end-to-end, optional for small changes but required for a P0 flow
 ```
+
+The full pyramid, owners, test-data rules and flaky policy are in [docs/testing.md](docs/testing.md).
+A new route must be declared in `tests/fixtures/route-policy.ts`; the manifest test and the
+authorization matrix both fail until it is.
 
 ## Good first places
 

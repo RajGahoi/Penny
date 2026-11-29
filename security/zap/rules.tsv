@@ -1,0 +1,7 @@
+# ZAP baseline rule policy. Columns are tab-separated: rule id, action, URL regex.
+# IGNORE is used only for findings that do not apply to a local-first app with no cookies on
+# public pages. A new IGNORE needs a reason in the PR and an expiry in docs/qa/scorecard.md.
+
+10096	IGNORE	.*	Timestamp disclosure in static assets.
+10109	IGNORE	.*	Modern web application fingerprint.
+10063	IGNORE	.*	Permissions-Policy is set, but ZAP cannot parse every feature token.

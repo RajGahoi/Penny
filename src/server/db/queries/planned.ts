@@ -293,7 +293,7 @@ export function linkPlanned(workspaceId: number, itemId: number, txnId: number):
         ).run(item.owner, workspaceId, id);
       if (item.notes)
         db.prepare(
-          `UPDATE transactions SET notes = COALESCE(notes, ?) WHERE workspace_id = ? AND id = ?`,
+          `UPDATE transactions SET memo = COALESCE(memo, ?) WHERE workspace_id = ? AND id = ?`,
         ).run(item.notes, workspaceId, id);
     }
   })();
