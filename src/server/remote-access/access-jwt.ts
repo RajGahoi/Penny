@@ -1,13 +1,19 @@
 import "server-only";
 
-import {
-  createPublicKey,
-  verify as verifySignature,
-  type JsonWebKey as NodeJsonWebKey,
-  type KeyObject,
-} from "node:crypto";
+import { createPublicKey, verify as verifySignature, type KeyObject } from "node:crypto";
 import { fetchExternal } from "@/server/lib/fetch-external";
 import { logError } from "@/server/lib/log";
+
+// Node 26 moved JsonWebKey out of node:crypto; describe the RSA public JWK we accept.
+type JwkKeyInput = {
+  kty: string;
+  n?: string;
+  e?: string;
+  kid?: string;
+  alg?: string;
+  use?: string;
+  [key: string]: unknown;
+};
 
 export interface Jwk {
   kid?: string;
@@ -63,7 +69,7 @@ export async function initAccessJwks(teamDomain: string, force = false): Promise
     for (const jwk of payload.keys ?? []) {
       if (jwk.kty !== "RSA" || !jwk.kid || !jwk.n || !jwk.e) continue;
       try {
-        keys.set(jwk.kid, createPublicKey({ key: jwk as NodeJsonWebKey, format: "jwk" }));
+        keys.set(jwk.kid, createPublicKey({ key: jwk as JwkKeyInput, format: "jwk" }));
       } catch {
         continue;
       }
@@ -137,7 +143,7 @@ export function setAccessJwksForTests(
   const mapped = new Map<string, KeyObject>();
   for (const jwk of keys) {
     if (!jwk.kid || !jwk.n || !jwk.e) continue;
-    mapped.set(jwk.kid, createPublicKey({ key: jwk as NodeJsonWebKey, format: "jwk" }));
+    mapped.set(jwk.kid, createPublicKey({ key: jwk as JwkKeyInput, format: "jwk" }));
   }
   globalThis.__pennyAccessJwks = { keys: mapped, fetchedAt, teamDomain };
 }
@@ -145,3 +151,4 @@ export function setAccessJwksForTests(
 export function clearAccessJwksCache(): void {
   globalThis.__pennyAccessJwks = undefined;
 }
+
