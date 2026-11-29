@@ -74,6 +74,18 @@ export function parsePolicyInput(body: unknown): InsurancePolicyInput | string {
   };
 }
 
+export type ClaimStatus = "open" | "submitted" | "approved" | "paid" | "rejected";
+
+export function parseClaimStatus(value: unknown): ClaimStatus | null {
+  return value === "open" ||
+    value === "submitted" ||
+    value === "approved" ||
+    value === "paid" ||
+    value === "rejected"
+    ? value
+    : null;
+}
+
 /** Body of a document: { kind } only; the file carries the rest. */
 export function parseDocumentKind(
   value: unknown,

@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { Briefcase, Download } from "lucide-react";
 import { getBusinessReport } from "@/lib/api";
+import { taxReserve } from "@/lib/business";
 import { shekels } from "@/lib/money";
 import { translateCategoryName } from "@/lib/i18n-data";
 
@@ -22,6 +23,7 @@ export function BusinessReportView() {
   const locale = useLocale();
   const [from, setFrom] = useState(yearAgoStart);
   const [to, setTo] = useState(today);
+  const [reservePct, setReservePct] = useState(30);
 
   const report = useQuery({
     queryKey: ["business", from, to],
@@ -103,6 +105,46 @@ export function BusinessReportView() {
               </div>
             ))}
           </div>
+
+          <section className="rounded-2xl border border-border bg-card p-4">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="text-footnote font-semibold">{t("reserveTitle")}</h2>
+                <p className="mt-0.5 text-caption text-muted-foreground">{t("reserveHint")}</p>
+              </div>
+              <label className="flex items-center gap-2 text-caption">
+                <span>{t("reservePct")}</span>
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value={reservePct}
+                  onChange={(e) => setReservePct(Number(e.target.value))}
+                  className="w-20 rounded-lg border border-input bg-background px-2 py-1.5 text-footnote tabular-nums"
+                  dir="ltr"
+                />
+                <span aria-hidden>%</span>
+              </label>
+            </div>
+            {(() => {
+              const reserve = taxReserve(data.net, reservePct);
+              return (
+                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl bg-muted/40 p-3">
+                    <div className="text-caption text-muted-foreground">
+                      {t("reserveAmount", { amount: money(reserve.reserve) })}
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-muted/40 p-3">
+                    <div className="text-caption text-muted-foreground">
+                      {t("freeAfterReserve", { amount: money(reserve.free) })}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+          </section>
 
           <section className="space-y-2">
             <h2 className="text-footnote font-semibold text-muted-foreground">
