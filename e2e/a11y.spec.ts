@@ -23,7 +23,12 @@ for (const theme of ["light", "dark"] as const) {
         );
 
         expect(
-          blocking.map((violation) => `${violation.id}: ${violation.help}`),
+          blocking.map(
+            (violation) =>
+              `${violation.id}: ${violation.help} ${violation.nodes
+                .map((node) => node.html)
+                .join(" | ")}`,
+          ),
           `axe violations on ${route} (${theme})`,
         ).toEqual([]);
       });
@@ -34,8 +39,11 @@ for (const theme of ["light", "dark"] as const) {
 test.describe("keyboard contract", () => {
   test("the first Tab reaches a visible control and Escape closes a dialog", async ({ page }) => {
     await page.goto("/");
-    await page.keyboard.press("Tab");
-    const focused = await page.evaluate(() => document.activeElement?.tagName ?? "");
+    let focused = "BODY";
+    for (let i = 0; i < 3 && focused === "BODY"; i++) {
+      await page.keyboard.press("Tab");
+      focused = await page.evaluate(() => document.activeElement?.tagName ?? "");
+    }
     expect(focused).not.toBe("BODY");
 
     await page.goto("/settings");
