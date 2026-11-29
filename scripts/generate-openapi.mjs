@@ -20,7 +20,9 @@ const text = `${JSON.stringify(buildOpenApi(ROUTE_POLICIES), null, 2)}\n`;
 
 if (check) {
   const current = fs.existsSync(TARGET) ? fs.readFileSync(TARGET, "utf8") : "";
-  if (current !== text) {
+  // A Windows checkout may materialise the file with CRLF; the generated document is always LF.
+  const normalize = (value) => value.replace(/\r\n/g, "\n");
+  if (normalize(current) !== normalize(text)) {
     console.error("docs/api/openapi.json is stale. Run `npm run docs:openapi` and commit it.");
     process.exit(1);
   }
