@@ -5,6 +5,7 @@ import { fetchExternal } from "@/server/lib/fetch-external";
 import { logError } from "@/server/lib/log";
 
 // Node 26 moved JsonWebKey out of node:crypto; describe the RSA public JWK we accept.
+/* v8 ignore start -- type-only declaration */
 type JwkKeyInput = {
   kty: string;
   n?: string;
@@ -14,6 +15,7 @@ type JwkKeyInput = {
   use?: string;
   [key: string]: unknown;
 };
+/* v8 ignore stop */
 
 export interface Jwk {
   kid?: string;
