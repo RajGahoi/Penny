@@ -64,6 +64,9 @@ const TABLES = [
   "pip_memory",
   "pip_briefings",
   "pip_feedback",
+  "document_inbox",
+  "calendar_reminders",
+  "decision_log",
 ] as const;
 
 export interface WorkspaceExport {

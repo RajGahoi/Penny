@@ -5,6 +5,7 @@ import {
   Layers,
   Flag,
   CalendarDays,
+  Inbox,
   ShieldCheck,
   Calculator,
   GraduationCap,
@@ -31,6 +32,7 @@ import {
   SquareFunction,
   Table2,
   LineChart,
+  Sparkles,
 } from "lucide-react";
 
 const item = (href: string, key: string, Icon: typeof Wallet) => ({
@@ -47,6 +49,15 @@ const item = (href: string, key: string, Icon: typeof Wallet) => ({
  * Focus (the calm one-page home), Dashboard, then Accounts, Transactions, Planning, Analytics, in their order. A group with one page shows as a plain link.
  */
 export const NAVIGATION_GROUPS = [
+  {
+    key: "today",
+    Icon: Sparkles,
+    items: [
+      item("/today", "today", Sparkles),
+      item("/inbox", "inbox", Inbox),
+      item("/calendar", "calendar", CalendarDays),
+    ],
+  },
   { key: "focus", Icon: Focus, items: [item("/focus", "focus", Focus)] },
   { key: "dashboard", Icon: LayoutDashboard, items: [item("/", "home", LayoutDashboard)] },
   // The core pages first; Penny's own pages follow at the end of each group.

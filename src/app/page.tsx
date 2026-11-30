@@ -1,22 +1,17 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { AppShell } from "@/components/layout/app-shell";
-import { HomePage } from "@/components/home/home-page";
-import { ProfileGate } from "@/components/profiles/profile-gate";
 import { onboardingStep } from "@/server/lib/onboarding";
 import { HOME_VIEW_COOKIE, homeViewFrom } from "@/lib/home-view";
+import { isAutopilotEnabled } from "@/server/lib/feature-flags";
 
 export const dynamic = "force-dynamic";
 
+/** Autopilot's landing surface; the calm Focus view and the detailed dashboard stay available. */
 export default async function Home() {
   // A new install (or one that stopped half way) goes to first-run onboarding; it can be skipped from there.
   if (onboardingStep()) redirect("/setup");
-  // Home opens on Focus: one calm page. The detailed dashboard lives here for people who switched to it.
+  if (!isAutopilotEnabled()) redirect("/focus");
+  // Someone who explicitly chose Focus keeps it; everyone else lands on Today.
   if (homeViewFrom((await cookies()).get(HOME_VIEW_COOKIE)?.value) === "focus") redirect("/focus");
-  return (
-    <AppShell>
-      <ProfileGate />
-      <HomePage />
-    </AppShell>
-  );
+  redirect("/today");
 }

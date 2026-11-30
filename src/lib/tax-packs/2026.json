@@ -1,0 +1,47 @@
+{
+  "year": 2026,
+  "checkedAt": "2026-11-30",
+  "vatRate": 0.18,
+  "vatDueDay": 15,
+  "creditPointValue": 242,
+  "capitalGainsTax": 0.25,
+  "sources": [
+    {
+      "label": "Israel Tax Authority",
+      "url": "https://www.gov.il/he/departments/israel_tax_authority",
+      "checkedAt": "2026-11-30"
+    },
+    {
+      "label": "National Insurance Institute",
+      "url": "https://www.btl.gov.il/",
+      "checkedAt": "2026-11-30"
+    }
+  ],
+  "incomeTaxBrackets": [
+    { "upTo": 7010, "rate": 0.1 },
+    { "upTo": 10060, "rate": 0.14 },
+    { "upTo": 19000, "rate": 0.2 },
+    { "upTo": 25100, "rate": 0.31 },
+    { "upTo": 46690, "rate": 0.35 },
+    { "upTo": 60130, "rate": 0.47 },
+    { "upTo": null, "rate": 0.5 }
+  ],
+  "nationalInsurance": {
+    "reducedUpTo": 7703,
+    "ceiling": 51910,
+    "selfEmployed": [0.061, 0.18]
+  },
+  "vatDeadlines": [],
+  "taxDeadlines": [
+    {
+      "date": "2026-05-31",
+      "label": "Annual income-tax return for 2025 (individual extension)",
+      "kind": "tax"
+    }
+  ],
+  "notes": [
+    "VAT is 18% since 1 January 2025.",
+    "A monthly VAT report is due by the 15th of the following month; a bi-monthly report by the 15th after the two-month period.",
+    "Figures are for planning and review. They are not a filing or advice."
+  ]
+}
