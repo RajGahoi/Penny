@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(localStorage.getItem("penny.site.motion")==="off")d.classList.add("motion-off")}catch(e){}})()</script>
 <script src="lang.js"></script>
-<link rel="stylesheet" href="styles.css?v=0.5.0-50">
+<link rel="stylesheet" href="styles.css?v=0.5.0-51">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.png">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/">
@@ -82,16 +82,18 @@
   <div class="hero">
     <div class="wrap">
       <div class="forecast-intro">
-              <div class="hero-copy">
-        <h1>הכספת הפיננסית של הבית</h1>
+        <div class="hero-copy">
+        <h1>הכספת הפיננסית <span>של הבית</span></h1>
         <p class="lead">חשבונות, פנסיה, ביטוחים ומסמכים חשובים נשמרים יחד על המחשב שלכם, בכל שלב בחיים.</p>
         <div class="cta"><a class="btn btn-primary btn-lg vault-cta" href="#sample-vault"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V6a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 14h6"/></svg>פתחו תיק לדוגמה</a><a class="os-download cta-os" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog"><b>הורדה</b><span class="os-icons" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4.6l7.6-1v7.3H3zM12.4 3.4L21 2v8.9h-8.6zM3 12.9h7.6v7.3L3 19.2zM12.4 12.9H21V22l-8.6-1.2z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l4 4-4 4M13 15h4"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h4v4H4zM9.5 8h4v4h-4zM15 8h4v4h-4zM9.5 3h4v4h-4zM4 13.5h15v2.2A4.3 4.3 0 0 1 14.7 20H8.3A4.3 4.3 0 0 1 4 15.7z"/></svg></span></a></div>
         <p class="hero-trust"><span>נשמר במחשב שלכם</span><span>בלי חשבון</span><span>קוד פתוח</span></p>
       </div>
+      <div class="vault-stage">
       <section class="sample-vault" id="sample-vault" aria-labelledby="sample-vault-title">
         <div class="vault-heading"><h2 id="sample-vault-title">התיק הפיננסי</h2><span>נתוני הדגמה</span></div>
         <div class="vault-scenes">
           <div class="vault-scene-window"><div class="vault-scene-copy"><strong data-scene-title>משפחה</strong><span data-scene-note>הוצאות הבית, חיסכון וביטוחים</span></div></div>
+          <span class="vault-progress" aria-hidden="true"></span>
         </div>
         <div class="vault-tabs" role="tablist" aria-label="התיק הפיננסי של המשפחה">
           <button type="button" id="vault-tab-cash" role="tab" aria-selected="true" aria-controls="vault-cash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3zM3 11h18M6 16h4"/></svg><span>עו״ש ואשראי</span></button>
@@ -101,7 +103,8 @@
         <div class="vault-panels">
         <div class="vault-panel" id="vault-cash" role="tabpanel" aria-labelledby="vault-tab-cash" tabindex="0">
           <p class="vault-metric">יתרה צפויה אחרי חיוב האשראי<strong dir="ltr" data-scene-value="forecast">₪18,833</strong></p>
-          <svg class="vault-chart" data-cash-chart viewBox="0 0 270 58" role="img" aria-label="יתרה לפני ואחרי חיוב האשראי">
+          <svg class="vault-chart" data-cash-chart viewBox="0 0 270 58" preserveAspectRatio="none" role="img" aria-label="יתרה לפני ואחרי חיוב האשראי">
+            <defs><linearGradient id="vault-cash-fill" x1="0" y1="0" x2="0" y2="1"><stop class="vault-fill-start"/><stop class="vault-fill-end" offset="1"/></linearGradient></defs>
             <path class="vault-chart-guide" d="M0 20H270M0 48H270"/>
             <path class="vault-chart-area" d="M0 16H100C119 16 130 40.88 149 40.88H270V58H0Z"/>
             <path class="vault-chart-line" pathLength="100" d="M0 16H100C119 16 130 40.88 149 40.88H270"/>
@@ -143,10 +146,11 @@
         </div>
       </section>
       </div>
+      </div>
 
       <ul class="proof" aria-label="Penny במספרים"><li><b>18</b><span>בנקים וחברות אשראי</span></li><li><b>8</b><span>גופי פנסיה ובתי השקעות</span></li><li><b>25+</b><span>מחשבונים פיננסיים</span></li><li><b>0 ₪</b><span>עלות חודשית</span></li><li class="proof-tests"><button type="button" data-tests-open aria-haspopup="dialog" aria-controls="tests-dialog"><b>1,200+</b><span>בדיקות אוטומטיות</span></button></li></ul>
 
-      <div class="hero-board">
+      <div class="hero-board" data-reveal>
         <h2 class="sr">מה אפשר לנהל ב־Penny</h2>
         <div class="board-fallback">
           <div class="fallback-card"><b>יתרה צפויה</b><span>מסך הבית עם התנועות האחרונות</span><div class="fallback-bars"><i style="--h:40%"></i><i style="--h:62%"></i><i style="--h:48%"></i><i style="--h:80%"></i></div></div>
@@ -246,7 +250,7 @@
         <h2>איך הנתונים מגיעים ל־Penny</h2>
         <p>בחרו מקור ועקבו אחר שתי תנועות, מהתיאור בדף החשבון ועד ליתרה המעודכנת.</p>
       </div>
-      <div class="incoming-flow" data-import-flow>
+      <div class="incoming-flow" data-import-flow data-reveal>
         <article class="ingest-card">
           <h3>מכניסים תנועות</h3>
           <ul class="ingest-sources">
@@ -427,7 +431,7 @@
         <h2>עוזר AI וחיבור MCP</h2>
         <p>שאלו על הוצאות, תקציבים או חיובים קרובים. אפשר לנסות שאלה עם נתוני הדגמה.</p>
       </div>
-        <div class="ai-panel">
+        <div class="ai-panel" data-reveal>
           <div class="copy">
             <p>AI הוא בחירה. אפשר Ollama מקומי, ספק בענן, סוכן CLI, או בלי AI בכלל. עם MCP, סוכן AI קורא את הנתונים בקריאה בלבד.</p>
             <ul class="ai-list">
@@ -457,7 +461,7 @@
         <h2>הנתונים נשמרים על המחשב שלכם</h2>
         <p>התנועות, התקציבים והיתרות נשמרים בקובץ מקומי. כשמפעילים חיבור לשירות חיצוני, סוג המידע שעובר תלוי בחיבור שבחרתם.</p>
       </div>
-      <div class="boundary-map" role="group" aria-labelledby="boundary-title">
+      <div class="boundary-map" data-reveal role="group" aria-labelledby="boundary-title">
         <h3 id="boundary-title">מה נכנס למחשב ומה יוצא ממנו</h3>
         <div class="privacy-map-layout">
           <div class="privacy-device">
@@ -670,8 +674,8 @@
 <script type="module" src="theme.js?v=0.5.0-28"></script>
 <script type="module" src="assets/hub-map.js?v=0.5.0-43"></script>
 <script type="module" src="site.js?v=0.5.0-33"></script>
-<script type="module" src="assets/reveal.js?v=0.5.0-47"></script>
-<script type="module" src="assets/life-preview.js?v=5"></script>
+<script type="module" src="assets/reveal.js?v=0.5.0-51"></script>
+<script type="module" src="assets/life-preview.js?v=6"></script>
 <script type="module" src="assets/showcase.js?v=13"></script>
 <script type="module" src="assets/hub-live.js?v=0.5.0-43"></script>
 <script type="module" src="os-lead.js"></script>

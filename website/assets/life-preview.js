@@ -24,13 +24,13 @@ if (vault) {
   const he = document.documentElement.lang === "he";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const face = vault.querySelector(".vault-scene-copy");
+  const clock = vault.querySelector(".vault-progress");
   const sceneTitle = vault.querySelector("[data-scene-title]");
   const note = vault.querySelector("[data-scene-note]");
   const numbers = new Intl.NumberFormat(he ? "he-IL" : "en-IL");
   const metrics = Object.fromEntries([...vault.querySelectorAll("[data-scene-value]")]
     .map((element) => [element.dataset.sceneValue, element]));
   let index = 0;
-  let visible = !("IntersectionObserver" in window);
 
   const cashChart = vault.querySelector("[data-cash-chart]");
   const pensionBar = vault.querySelector("[data-pension-bar]");
@@ -105,17 +105,21 @@ if (vault) {
   }
 
   if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }, { threshold: 0.35 }).observe(vault);
+    vault.classList.add("is-scene-offscreen");
+    new IntersectionObserver(([entry]) => {
+      vault.classList.toggle("is-scene-offscreen", entry.intersectionRatio < 0.35);
+    }, { threshold: 0.35 }).observe(vault);
   }
   paintTitle(scenes[index]);
   paintValues(scenes[index].slice(4));
 
-  setInterval(() => {
-    if (!visible || reduced.matches || document.hidden ||
+  clock.addEventListener("animationiteration", (event) => {
+    if (event.animationName !== "vault-tick" || reduced.matches || document.hidden ||
         document.querySelector("#policy-dialog[open]") || vault.querySelector(":focus-visible") ||
-        document.documentElement.classList.contains("motion-off")) return;
+        vault.classList.contains("is-scene-offscreen")) return;
     const from = scenes[index];
     index = (index + 1) % scenes.length;
     animateScene(from, scenes[index]);
-  }, 5200);
+  });
+  vault.classList.add("has-scene-timer");
 }

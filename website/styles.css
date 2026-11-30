@@ -869,11 +869,12 @@ a.feat h3 { color: var(--ink-strong); }
 .home .tests-note { margin: 14px 0 0; color: var(--ink-2); font-size: 0.8rem; }
 @media (max-width: 760px) { .home .tests-grid { grid-template-columns: 1fr; } }
 
-/* Scroll reveals: on only when the script is there. */
-.js .home [data-reveal] { opacity: 0; transform: translateY(8px); transition: opacity 0.5s var(--ease), transform 0.5s var(--ease); }
-.js .home [data-reveal].is-in { opacity: 1; transform: none; }
-.js .home [data-reveal] [data-reveal-item] { opacity: 0; transform: translateY(6px); transition: opacity 0.45s var(--ease), transform 0.45s var(--ease); transition-delay: calc(var(--i, 0) * 45ms); }
-.js .home [data-reveal].is-in [data-reveal-item] { opacity: 1; transform: none; }
+/* The observer opts in to scroll motion after it is ready. */
+.reveal-ready .home [data-reveal] { opacity: 0; translate: 0 16px; transition: opacity .44s ease-out, translate .65s var(--ease); }
+.reveal-ready .home [data-reveal]:is(.is-in, :focus-within) { opacity: 1; translate: none; }
+.reveal-ready .home [data-reveal] [data-reveal-item] { opacity: 0; translate: 0 10px; transition: opacity .4s ease-out, translate .52s var(--ease); transition-delay: calc(var(--i, 0) * 60ms); }
+.reveal-ready .home [data-reveal]:is(.is-in, :focus-within) [data-reveal-item] { opacity: 1; translate: none; }
+.reveal-ready .home [data-reveal]:focus-within, .reveal-ready .home [data-reveal]:focus-within [data-reveal-item] { transition: none; }
 .motion-off .home [data-reveal], .motion-off .home [data-reveal-item] { opacity: 1; transform: none; transition: none; }
 
 @keyframes wall-drift { from { transform: rotate(var(--wall-rot)) scale(0.72) translate3d(-9px, -5px, 0); } to { transform: rotate(var(--wall-rot)) scale(0.72) translate3d(9px, 7px, 0); } }
@@ -1105,7 +1106,7 @@ a.feat h3 { color: var(--ink-strong); }
   .home .hero-copy > *, .home .hero-board { animation: none !important; opacity: 1 !important; transform: none !important; }
   .home .hero-board .isl .bob, .home .hero-board .hub .link, .home .hero-board .hub .node, .home .hero-board .hub .t-val-a, .home .hero-board .hub .t-val-b, .home .hero-board .hub .t-val-c, .home .hero-board .hub-core { animation: none !important; }
   .home #telegram .chat-typing i { animation: none !important; }
-  .home [data-reveal], .home [data-reveal-item] { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .home [data-reveal], .home [data-reveal-item] { opacity: 1 !important; transform: none !important; translate: none !important; transition: none !important; }
   .home .panel:not([hidden]) { animation: none !important; }
 }
 .pref-theme-label { font-size: 0.85rem; }
@@ -1227,8 +1228,6 @@ a.feat h3 { color: var(--ink-strong); }
 .forecast-intro {
   display: grid;
   align-items: center;
-  gap: clamp(24px, 4vw, 64px);
-  padding-block: clamp(32px, 5vw, 80px);
 }
 .home .forecast-intro .hero-copy { padding: 0; }
 @media (min-width: 960px) {
@@ -1327,7 +1326,7 @@ a.feat h3 { color: var(--ink-strong); }
 .home .forecast-intro h1 { max-inline-size: 16ch; text-wrap: balance; }
 .home .forecast-intro .lead { max-inline-size: 46ch; line-height: 1.55; }
 @media (min-width: 960px) {
-  .forecast-intro { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); padding-block: clamp(48px, 6vw, 88px); }
+  .forecast-intro { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
   .home .forecast-intro .hero-copy { margin: 0; text-align: start; }
   .home .forecast-intro :is(h1, .lead, .hero-trust) { margin-inline: 0; }
   .home .forecast-intro :is(.cta, .hero-trust) { justify-content: flex-start; }
@@ -1431,7 +1430,6 @@ a.feat h3 { color: var(--ink-strong); }
   margin-block: 14px 28px;
   border: 1px solid var(--line);
   border-radius: clamp(18px, 3vw, 34px);
-  background: radial-gradient(ellipse at 70% 25%, light-dark(#e6efff, #182942), transparent 65%), var(--surface);
 }
 @media (min-width: 960px) {
   .home .forecast-intro { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
@@ -2127,4 +2125,139 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
   .shot-dialog-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
   .shot-dialog-bar form { grid-area: 1 / 2; }
   .shot-size { justify-self: start; }
+}
+
+/* Home introduction and interactive product preview */
+.home .forecast-intro {
+  padding-block: clamp(24px, 3.8vw, 55px);
+  background: var(--surface);
+  gap: clamp(22px, 3.6vw, 56px);
+}
+.home .forecast-intro h1 { margin-block-end: 18px; }
+.home .forecast-intro h1 span { color: light-dark(#174caa, #a7c6ff); }
+.home .forecast-intro .lead { margin-block-end: 22px; }
+.home .forecast-intro .hero-trust { margin-block-start: 17px; }
+.home .forecast-intro .os-download {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-strong);
+  box-shadow: none;
+}
+.home .forecast-intro .os-download:hover { background: var(--accent-soft); }
+.vault-stage {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-inline-size: 0;
+  padding: clamp(10px, 2.5vw, 32px);
+  border: 1px solid light-dark(#cbdaf4, #304671);
+  border-radius: clamp(17px, 2.2vw, 28px);
+  background: light-dark(#dbe9fc, #171f34);
+}
+.vault-stage::before, .vault-stage::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.vault-stage::before {
+  background:
+    linear-gradient(light-dark(#436aa921, #8ab4ff24) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, light-dark(#436aa921, #8ab4ff24) 1px, transparent 1px) 0 0 / 32px 32px;
+  mask-image: radial-gradient(ellipse at 68% 24%, #000 10%, transparent 78%);
+}
+.vault-stage::after {
+  background: radial-gradient(ellipse at 62% 28%, light-dark(#fff, #426bb0), transparent 70%);
+  opacity: .6;
+  translate: var(--light-x, 0px) var(--light-y, 0px);
+}
+.home .sample-vault {
+  border-color: light-dark(#c2d3ec, #465779);
+  background: light-dark(#fff, #15161d);
+  box-shadow: light-dark(0 24px 38px -23px #2a548d61, 0 26px 43px -22px #01040bdd);
+}
+.vault-heading > span { font-size: .84rem; }
+.vault-scenes { position: relative; border: 1px solid light-dark(#dce6f7, #364968); background: light-dark(#f3f7fe, #1f2d44); overflow: clip; }
+.vault-progress {
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 2px;
+  background: var(--home-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+.vault-progress:dir(rtl) { transform-origin: right; }
+.vault-tabs { isolation: isolate; position: relative; --tab-offset: 0%; --tab-direction: 1; }
+.vault-tabs:dir(rtl) { --tab-direction: -1; }
+.vault-tabs:has(button:nth-child(2)[aria-selected="true"]) { --tab-offset: calc(100% + 4px); }
+.vault-tabs:has(button:nth-child(3)[aria-selected="true"]) { --tab-offset: calc(200% + 8px); }
+.vault-tabs::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset-block: 4px;
+  inset-inline-start: 4px;
+  inline-size: calc((100% - 16px) / 3);
+  border: 1px solid light-dark(#c1d3ed, #4b6389);
+  border-radius: 8px;
+  background: var(--surface);
+  translate: calc(var(--tab-offset) * var(--tab-direction)) 0;
+}
+.vault-tabs button[aria-selected="true"] { border-color: transparent; background: transparent; }
+.vault-tabs button[aria-selected="true"] svg { stroke-width: 2; }
+.vault-panel [data-cash-chart] { height: 73px; margin-block: 5px 9px; }
+[data-cash-chart] path { vector-effect: non-scaling-stroke; }
+[data-cash-chart] .vault-chart-area { fill: url("#vault-cash-fill"); }
+.vault-fill-start { stop-color: var(--home-accent); stop-opacity: .27; }
+.vault-fill-end { stop-color: var(--home-accent); stop-opacity: .02; }
+.home .hero .proof { column-gap: 0; }
+@media (min-width: 761px) {
+  .home .hero .proof > li + li { border-inline-start: 1px solid var(--line); }
+}
+@media (max-width: 680px) {
+  .home .forecast-intro {
+    margin-block-start: 0;
+    padding: 24px 0 0;
+    border: 0;
+    background: none;
+  }
+  .home .forecast-intro h1 { font-size: clamp(2.55rem, 8.9vw, 3.35rem); }
+  .home .forecast-intro .cta { gap: 8px; }
+  .vault-stage { padding: 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home .forecast-intro .hero-copy > * { animation: home-arrive .64s var(--ease) both; }
+  .home .forecast-intro .hero-copy > .lead { animation-delay: 70ms; }
+  .home .forecast-intro .hero-copy > .cta { animation-delay: 120ms; }
+  .home .forecast-intro .hero-copy > .hero-trust { animation-delay: 175ms; }
+  .home .forecast-intro .hero-copy:focus-within > * { animation: none; }
+  .vault-stage { animation: vault-arrive .76s var(--ease) 70ms both; }
+  .vault-stage:focus-within { animation: none; }
+  .vault-stage::after { transition: translate .36s var(--ease); }
+  .has-scene-timer .vault-progress { animation: vault-tick 5.2s linear infinite; }
+  :is(.is-scene-offscreen, .is-paused, .sample-vault:has(:focus-visible)) .vault-progress,
+  body:has(#policy-dialog[open]) .vault-progress { animation-play-state: paused; }
+  .vault-tabs::before { transition: translate .27s var(--ease); }
+  .vault-panel:not([hidden]) { animation: panel-arrive .33s var(--ease); }
+  .home #demo .panel:not([hidden]) > :is(.copy, .window) { animation: panel-arrive .38s var(--ease); }
+  .home .hero-board.is-enhanced .hub-card:not([hidden]) { animation: panel-arrive .3s var(--ease); }
+  @media (hover: hover) {
+    .shot-viewport { transition: scale .32s var(--ease); }
+    .shot:hover .shot-viewport { scale: 1.025; }
+    .shot-viewport::after { transition: opacity .18s ease-out; }
+  }
+}
+@keyframes home-arrive { from { opacity: 0; translate: 0 12px; } }
+@keyframes vault-arrive { from { opacity: 0; translate: 0 16px; } }
+@keyframes vault-tick { to { transform: scaleX(1); } }
+@keyframes panel-arrive { from { opacity: .5; translate: 0 6px; } }
+@media (forced-colors: active) {
+  .vault-stage::before, .vault-stage::after, .vault-tabs::before { display: none; }
+  .vault-tabs button[aria-selected="true"] { border-color: Highlight; }
+  .home .forecast-intro h1 span { color: CanvasText; }
 }
