@@ -113,14 +113,16 @@ describe("money rounding", () => {
 });
 
 describe("summary route params", () => {
-  it("falls back to this month for broken dates and clamps months", async () => {
+  it("falls back to the requested month for a broken to and clamps months", async () => {
     const { GET } = await import("@/app/api/summary/route");
-    const res = await GET(new Request("http://127.0.0.1/api/summary?from=abc&to=zzz&months=abc"));
+    const res = await GET(
+      new Request("http://127.0.0.1/api/summary?from=2026-11-01&to=zzz&months=abc"),
+    );
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.monthLabel).not.toContain("Invalid");
     expect(body.periodTotal).toBe(177); // 100 - 30 + 20 + 10 categorized/unmatched, plus the 77 uncategorized row
-    expect(body.monthLabel).toBe(new Date().toLocaleDateString("en-US", { month: "long" }));
+    expect(body.monthLabel).toBe("November");
   });
 
   it("sorts a reversed range instead of returning nothing", async () => {

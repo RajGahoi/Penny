@@ -17,6 +17,8 @@ export default defineConfig({
     // System Chrome, so no browser download is needed; CI can switch to bundled Chromium.
     channel: process.env.CI ? undefined : "chrome",
     locale: "he-IL",
+    // The app is Israel-time; the browser must agree, especially around midnight/weekends.
+    timezoneId: "Asia/Jerusalem",
     trace: "retain-on-failure",
   },
   // Tests that change shared data (a second profile, the app lock) run last and alone, so they
