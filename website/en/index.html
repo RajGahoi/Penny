@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(localStorage.getItem("penny.site.motion")==="off")d.classList.add("motion-off")}catch(e){}})()</script>
 <script src="../lang.js"></script>
-<link rel="stylesheet" href="../styles.css?v=0.5.0-54">
+<link rel="stylesheet" href="../styles.css?v=0.5.0-55">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.png">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/">
@@ -159,7 +159,7 @@
 
       <ul class="proof" aria-label="Penny in numbers"><li><b>18</b><span>banks and card companies</span></li><li><b>8</b><span>pension and investment houses</span></li><li><b>25+</b><span>Israeli money calculators</span></li><li><b>₪0</b><span>no subscription, ever</span></li><li class="proof-tests"><button type="button" data-tests-open aria-haspopup="dialog" aria-controls="tests-dialog"><b>1,200+</b><span>automated tests</span></button></li></ul>
 
-      <div class="hero-board" data-reveal>
+      <div class="hero-board" id="financial-map" data-reveal>
         <h2 class="sr">What you can manage in Penny</h2>
         <div class="board-fallback">
           <div class="fallback-card"><b>Expected balance</b><span>The home screen with the latest transactions</span><div class="fallback-bars"><i style="--h:40%"></i><i style="--h:62%"></i><i style="--h:48%"></i><i style="--h:80%"></i></div></div>
@@ -265,9 +265,9 @@
         <article class="ingest-card">
           <h3>Bring in transactions</h3>
           <ul class="ingest-sources">
-            <li><button type="button" data-flow-source="bank" aria-pressed="true">Open banking</button><p>Read-only access with a compatible XS2A API address, a token and your consent.</p></li>
-            <li><button type="button" data-flow-source="web" aria-pressed="false">Automatic website sync</button><p>Penny’s scrapers use a browser on your computer to read supported bank and card websites.</p></li>
-            <li><button type="button" data-flow-source="file" aria-pressed="false">Manual file import</button><p>Upload a CSV, XLSX or XLS statement, or paste a table from a spreadsheet.</p></li>
+            <li><button type="button" data-flow-source="bank" aria-pressed="true" aria-labelledby="ingest-source-bank" aria-describedby="ingest-detail-bank"><span id="ingest-source-bank" class="ingest-source-label">Open banking</span><span id="ingest-detail-bank" class="ingest-source-detail">Read-only access with a compatible XS2A API address, a token and your consent.</span></button></li>
+            <li><button type="button" data-flow-source="web" aria-pressed="false" aria-labelledby="ingest-source-web" aria-describedby="ingest-detail-web"><span id="ingest-source-web" class="ingest-source-label">Automatic website sync</span><span id="ingest-detail-web" class="ingest-source-detail">Penny’s scrapers use a browser on your computer to read supported bank and card websites.</span></button></li>
+            <li><button type="button" data-flow-source="file" aria-pressed="false" aria-labelledby="ingest-source-file" aria-describedby="ingest-detail-file"><span id="ingest-source-file" class="ingest-source-label">Manual file import</span><span id="ingest-detail-file" class="ingest-source-detail">Upload a CSV, XLSX or XLS statement, or paste a table from a spreadsheet.</span></button></li>
           </ul>
           <div class="ingest-record ingest-raw">
             <span>Sample record</span>
@@ -686,7 +686,7 @@ Aroma
 <script type="module" src="../site.js?v=0.5.0-52"></script>
 <script type="module" src="../assets/reveal.js?v=0.5.0-52"></script>
 <script type="module" src="../assets/life-preview.js?v=8"></script>
-<script type="module" src="../assets/showcase.js?v=16"></script>
+<script type="module" src="../assets/showcase.js?v=17"></script>
 <script type="module" src="../assets/hub-live.js?v=0.5.0-43"></script>
 <script type="module" src="../os-lead.js"></script>
 <script type="module" src="../gh-stats.js"></script>

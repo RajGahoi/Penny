@@ -1,8 +1,10 @@
 const navBar = document.querySelector(".nav-bar:has(.nav-shortcuts)");
 if (navBar && "ResizeObserver" in window) {
   const nav = navBar.closest(".nav");
-  new ResizeObserver(([entry]) => {
-    nav.classList.toggle("has-wrapped-actions", entry.contentRect.height > 64);
+  new ResizeObserver(([{ contentRect, target }]) => {
+    nav.classList.toggle("has-wrapped-actions", contentRect.height > 64);
+    const height = target.offsetHeight + parseFloat(getComputedStyle(nav).paddingTop);
+    document.body.style.setProperty("--home-nav-height", `${height}px`);
   }).observe(navBar);
 }
 
@@ -147,7 +149,7 @@ if (importFlow) {
 
   function showSource(source) {
     for (const button of sources) button.setAttribute("aria-pressed", String(button === source));
-    origin.textContent = source.textContent;
+    origin.textContent = source.querySelector(".ingest-source-label").textContent;
     const rows = samples[source.dataset.flowSource];
     balances = [opening + rows[0][1], opening + rows[0][1] + rows[1][1]];
     rows.forEach(([raw, amount, names, categories], index) => {
