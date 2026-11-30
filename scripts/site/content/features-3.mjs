@@ -8,18 +8,19 @@ const pages = [
     related: ["transactions", "import", "privacy"],
     he: {
       h1: "AI אם רוצים, בתנאים שלכם.",
-      desc: "AI לבחירתכם ב-Penny: מקומי עם Ollama, ‏Claude עם מפתח משלכם, סוכן CLI שכבר מותקן, או בלי AI בכלל. מסווג תנועות, עונה על שאלות, ושרת MCP לקריאה בלבד.",
+      desc: "AI לבחירתכם ב-Penny: Ollama מקומי, Claude או OpenAI עם מפתח API, ארבעה סוכני CLI נתמכים או בלי AI בכלל. מסווג תנועות ועונה על שאלות; שרת MCP נפרד וזמין לקריאה בלבד.",
       intro:
         "הכול עובד גם בלי AI. כשמפעילים אותו, הוא מסווג את התנועות שהכללים ומילון בתי העסק לא מכירים, ועונה על שאלות על הכסף בשפה רגילה. אתם בוחרים איפה הוא רץ.",
       sections: [
         {
-          h: "ארבע דרכים, ואתם בוחרים",
+          h: "שבע אפשרויות AI. אתם בוחרים.",
           p: "אפשר להחליף ספק בכל רגע בהגדרות.",
           list: [
             "Ollama: רץ על המחשב שלכם, בחינם, ואת המודלים מורידים מתוך האפליקציה",
-            "Claude: בענן, עם מפתח API שלכם",
-            "סוכן CLI שכבר מותקן אצלכם, כמו Claude Code, ‏Codex או Gemini CLI, במצב קריאה בלבד",
-            "בלי AI: המילון והכללים שלכם",
+            "Claude או OpenAI: חיבור API ישיר עם מפתח משלכם",
+            "Codex CLI ו-Gemini CLI: משתמשים בחשבון ובהגדרות של הכלי; הנתונים נשלחים ל-OpenAI או ל-Google",
+            "OpenCode או Kilo Code: משתמשים בספק המודל שהגדרתם בכלי; כל כלי הפעולה חסומים",
+            "בלי AI: המילון והכללים שלכם ממשיכים לעבוד",
           ],
         },
         {
@@ -46,7 +47,7 @@ const pages = [
       ],
       know: [
         "עם Ollama או בלי AI, שום דבר לא יוצא מהמחשב. עם ספק בענן, התנועות לסיווג נשלחות אליו.",
-        "AI בענן עולה שבריר שקל לסנכרון, ומשולם ישירות לספק.",
+        "החיוב משתנה לפי בחירתכם: שימוש ב-Claude או OpenAI API מחויב לפי תעריף הספק; כלי CLI לפי החשבון והתוכנית שלהם; Ollama רץ מקומית.",
         "שרת ה-MCP עובד רק כשהאפליקציה רצה, ואינו זמין כשמוגדרים בה חשבונות משתמש נפרדים.",
       ],
       faq: [
@@ -70,18 +71,19 @@ const pages = [
     },
     en: {
       h1: "AI if you want it, on your terms.",
-      desc: "AI on your terms in Penny: local with Ollama, Claude with your own key, a CLI agent you already have, or no AI at all. It sorts transactions, answers questions, and there is a read-only MCP server.",
+      desc: "AI on your terms in Penny: local Ollama, Claude or OpenAI with your API key, four supported CLI agents, or no AI at all. It sorts transactions and answers questions; the separate MCP server is read-only.",
       intro:
         "Everything works without AI. Turn it on and it sorts the transactions your rules and the merchant dictionary don't know, and answers questions about your money in plain words. You choose where it runs.",
       sections: [
         {
-          h: "Four ways, and you choose",
+          h: "Seven AI options. You choose.",
           p: "You can change provider at any time in Settings.",
           list: [
             "Ollama: runs on your computer, free, and models download from inside the app",
-            "Claude: in the cloud, with your own API key",
-            "A CLI agent you already have, such as Claude Code, Codex or Gemini CLI, in read-only mode",
-            "No AI: the dictionary and your rules",
+            "Claude or OpenAI: direct API connection with your own key",
+            "Codex CLI and Gemini CLI: use the tool's account and settings; data goes to OpenAI or Google",
+            "OpenCode or Kilo Code: use the model provider configured in the tool; all tool actions are denied",
+            "No AI: your dictionary and rules keep working",
           ],
         },
         {
@@ -108,7 +110,7 @@ const pages = [
       ],
       know: [
         "With Ollama or no AI, nothing leaves the computer. With a cloud provider, the transactions to sort are sent to it.",
-        "Cloud AI costs a fraction of a shekel per sync, paid straight to the provider.",
+        "Costs depend on your choice: Claude and OpenAI API usage is billed at the provider's rates; CLI tools follow their account and plan; Ollama runs locally.",
         "The MCP server works only while the app is running, and is not available when the app has separate user accounts.",
       ],
       faq: [

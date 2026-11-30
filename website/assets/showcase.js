@@ -120,16 +120,16 @@ if (importFlow) {
   const money = new Intl.NumberFormat(he ? "he-IL" : "en-IL");
   const samples = {
     bank: [
-      ["GROCERY 043", -126, ["מכולת שכונתית", "Local grocery"], ["מזון", "Groceries"]],
-      ["FUEL 021", -182, ["תחנת דלק", "Fuel"], ["תחבורה", "Transport"]],
+      [["שופרסל · 043", "SHUFERSAL 043"], -126, ["שופרסל", "Shufersal"], ["מזון", "Groceries"]],
+      [["ארומה · 021", "AROMA 021"], -182, ["ארומה", "Aroma"], ["אוכל בחוץ", "Dining out"]],
     ],
     web: [
-      ["CAFE 019", -38, ["בית קפה", "Local café"], ["אוכל בחוץ", "Dining out"]],
-      ["NETFLIX.COM", -55, ["נטפליקס", "Netflix"], ["מנויים", "Subscriptions"]],
+      [["פז · 019", "PAZ 019"], -38, ["פז", "Paz"], ["תחבורה", "Transport"]],
+      [["נטפליקס", "NETFLIX.COM"], -55, ["נטפליקס", "Netflix"], ["מנויים", "Subscriptions"]],
     ],
     file: [
-      ["PAYROLL NOV", 7200, ["משכורת נובמבר", "November salary"], ["משכורת", "Salary"]],
-      ["HOME POLICY", -155, ["ביטוח דירה", "Home insurance"], ["ביטוח", "Insurance"]],
+      [["סופר־פארם", "SUPER-PHARM"], -72, ["סופר־פארם", "Super-Pharm"], ["בריאות", "Health"]],
+      [["בזק", "BEZEQ"], -109, ["בזק", "Bezeq"], ["תקשורת", "Communications"]],
     ],
   };
   const fields = ["", "-extra"].map((suffix) => ({
@@ -155,7 +155,7 @@ if (importFlow) {
     rows.forEach(([raw, amount, names, categories], index) => {
       const { labels, amounts } = fields[index];
       const category = categories[he ? 0 : 1];
-      labels.raw.textContent = raw;
+      labels.raw.textContent = raw[he ? 0 : 1];
       labels.name.textContent = names[he ? 0 : 1];
       labels.category.textContent = category;
       labels.step.textContent = (he ? "סיווג לקטגוריה " : "Categorized as ") + category;

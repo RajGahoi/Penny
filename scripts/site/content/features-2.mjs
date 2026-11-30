@@ -23,6 +23,10 @@ const pages = [
           alt: "רשימת התנועות של החודש, מקובצת לפי שבוע, עם קטגוריה ובעלים לכל תנועה",
         },
         {
+          h: "טבלת ציר חודשית",
+          p: "השוו הוצאות לפי קטגוריה לאורך 3, 6 או 12 חודשים. פותחים קטגוריה כדי לראות את תתי-הקטגוריות, ולוחצים על סכום כדי לעבור לתנועות שלו.",
+        },
+        {
           h: "פיצול, תגיות ובעלים",
           p: "תנועה אחת יכולה להתחלק לכמה קטגוריות, לקבל תגיות, ולהיות משויכת למי שהוציא אותה.",
           list: [
@@ -78,6 +82,10 @@ const pages = [
           ],
           shot: "demo/transactions",
           alt: "The month's transactions, grouped by week, each with a category and an owner",
+        },
+        {
+          h: "A monthly pivot table",
+          p: "Compare spending by category across 3, 6 or 12 months. Expand a category to see its subcategories, or select a total to open its transactions.",
         },
         {
           h: "Splits, tags and an owner",

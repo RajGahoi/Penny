@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(localStorage.getItem("penny.site.motion")==="off")d.classList.add("motion-off")}catch(e){}})()</script>
 <script src="../lang.js"></script>
-<link rel="stylesheet" href="../styles.css?v=0.5.0-55">
+<link rel="stylesheet" href="../styles.css?v=0.5.0-56">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.png">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/">
@@ -29,7 +29,7 @@
 <meta property="og:image:alt" content="Penny: all your money, organized automatically">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Penny", "applicationCategory": "FinanceApplication", "operatingSystem": "Windows, macOS, Linux", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ILS"}, "license": "https://opensource.org/licenses/MIT", "url": "https://sergey-bar.github.io/Penny/en/", "image": "https://sergey-bar.github.io/Penny/assets/og-en.png", "description": "A local-first money app for Israeli households: bank and card sync, budgets and forecasts, pension and investments, a Telegram bot and AI of your choice. Open source, free, and it runs on your own computer.", "inLanguage": "en", "softwareVersion": "0.7.0", "downloadUrl": "https://github.com/Sergey-Bar/Penny/releases/latest"}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is it safe to give the app my bank password?", "acceptedAnswer": {"@type": "Answer", "text": "The password stays on your computer only, encrypted with AES-256-GCM, and is sent only to your bank's own site during a sync. There is no Penny server it passes through. You can also turn on an app lock, and then the encryption key itself isn't stored on disk without your passphrase. The code is open, so anyone can check what it does."}}, {"@type": "Question", "name": "Where does my data go?", "acceptedAnswer": {"@type": "Answer", "text": "Your transactions, budgets, and balances are stored in a database on your computer. The data that leaves depends on the connections you enable, such as bank sync, cloud AI, or Telegram. The privacy diagram shows what each connection transfers."}}, {"@type": "Question", "name": "What if my computer dies?", "acceptedAnswer": {"@type": "Answer", "text": "Set up the automatic encrypted backup to a folder Google Drive, OneDrive, Dropbox or iCloud syncs. The file opens only with your backup passphrase, and a restore brings everything back, including access to your accounts."}}, {"@type": "Question", "name": "How much does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing. Penny is open source under the MIT license: no subscription, no ads and no paid tier. Cloud AI, if you choose it, costs a fraction of a shekel per sync, paid directly to the provider."}}, {"@type": "Question", "name": "Does it work with my bank?", "acceptedAnswer": {"@type": "Answer", "text": "Automatic sync works with 18 Israeli banks and card companies, plus open banking. Pension and investment balances sync from Altshuler Shaham, Phoenix, Excellence Trade, Clal, Harel, Meitav, Menora and Migdal. Anything else comes in from a CSV or Excel file, or by pasting a table."}}, {"@type": "Question", "name": "What does the Telegram bot do?", "acceptedAnswer": {"@type": "Answer", "text": "It sends a summary on Sunday, Tuesday and Thursday mornings, tells you about new expenses after each sync with what's left in their budget, reminds you before charges and warns when a bank stops syncing. You can ask for a snapshot, sort transactions, save a forwarded card-charge SMS or start a sync. It answers only your own chat."}}, {"@type": "Question", "name": "Is this allowed?", "acceptedAnswer": {"@type": "Answer", "text": "Scraping a bank's website may break the bank's terms of service. Penny is for personal use with your own accounts, on your own computer. Don't run it as a service for others."}}, {"@type": "Question", "name": "Is there a phone app?", "acceptedAnswer": {"@type": "Answer", "text": "Not in the app stores, but you can open Penny from your phone on your home network (turned on explicitly, behind the app lock) and install it to the home screen. Away from home, the Telegram bot keeps you up to date."}}, {"@type": "Question", "name": "Do I need to be technical?", "acceptedAnswer": {"@type": "Answer", "text": "No. On Windows and Mac you download an installer and run it, no terminal. On Windows the app also updates itself."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is it safe to give the app my bank password?", "acceptedAnswer": {"@type": "Answer", "text": "The password stays on your computer only, encrypted with AES-256-GCM, and is sent only to your bank's own site during a sync. There is no Penny server it passes through. You can also turn on an app lock, and then the encryption key itself isn't stored on disk without your passphrase. The code is open, so anyone can check what it does."}}, {"@type": "Question", "name": "Where does my data go?", "acceptedAnswer": {"@type": "Answer", "text": "Your transactions, budgets, and balances are stored in a database on your computer. The data that leaves depends on the connections you enable, such as bank sync, cloud AI, or Telegram. The privacy diagram shows what each connection transfers."}}, {"@type": "Question", "name": "What if my computer dies?", "acceptedAnswer": {"@type": "Answer", "text": "Set up the automatic encrypted backup to a folder Google Drive, OneDrive, Dropbox or iCloud syncs. The file opens only with your backup passphrase, and a restore brings everything back, including access to your accounts."}}, {"@type": "Question", "name": "How much does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing. Penny is open source under the MIT license: no subscription, no ads and no paid tier. Cloud AI, if you choose it, is billed separately at the AI provider’s or tool plan’s rates."}}, {"@type": "Question", "name": "Does it work with my bank?", "acceptedAnswer": {"@type": "Answer", "text": "Automatic sync works with 18 Israeli banks and card companies, plus open banking. Pension and investment balances sync from Altshuler Shaham, Phoenix, Excellence Trade, Clal, Harel, Meitav, Menora and Migdal. Anything else comes in from a CSV or Excel file, or by pasting a table."}}, {"@type": "Question", "name": "What does the Telegram bot do?", "acceptedAnswer": {"@type": "Answer", "text": "It sends a summary on Sunday, Tuesday and Thursday mornings, tells you about new expenses after each sync with what's left in their budget, reminds you before charges and warns when a bank stops syncing. You can ask for a snapshot, sort transactions, save a forwarded card-charge SMS or start a sync. It answers only your own chat."}}, {"@type": "Question", "name": "Is this allowed?", "acceptedAnswer": {"@type": "Answer", "text": "Scraping a bank's website may break the bank's terms of service. Penny is for personal use with your own accounts, on your own computer. Don't run it as a service for others."}}, {"@type": "Question", "name": "Is there a phone app?", "acceptedAnswer": {"@type": "Answer", "text": "Not in the app stores, but you can open Penny from your phone on your home network (turned on explicitly, behind the app lock) and install it to the home screen. Away from home, the Telegram bot keeps you up to date."}}, {"@type": "Question", "name": "Do I need to be technical?", "acceptedAnswer": {"@type": "Answer", "text": "No. On Windows and Mac you download an installer and run it, no terminal. On Windows the app also updates itself."}}]}</script>
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -214,14 +214,14 @@
         <p>Explore transactions, budgets, forecasts, and the home dashboard with sample data.</p>
       </div>
       <div class="product-tour" data-reveal>
-        <div class="tabs" role="tablist" aria-label="Screens in the app"><button type="button" role="tab" id="t-0" aria-controls="p-0" aria-selected="true">Transactions</button><button type="button" role="tab" id="t-1" aria-controls="p-1" aria-selected="false" tabindex="-1">Budget</button><button type="button" role="tab" id="t-2" aria-controls="p-2" aria-selected="false" tabindex="-1">Forecast</button><button type="button" role="tab" id="t-3" aria-controls="p-3" aria-selected="false" tabindex="-1">Home screen</button></div>
+        <div class="tabs" role="tablist" aria-label="Screens in the app"><button type="button" role="tab" id="t-0" aria-controls="p-0" aria-selected="true">Home screen</button><button type="button" role="tab" id="t-1" aria-controls="p-1" aria-selected="false" tabindex="-1">Budget</button><button type="button" role="tab" id="t-2" aria-controls="p-2" aria-selected="false" tabindex="-1">Forecast</button><button type="button" role="tab" id="t-3" aria-controls="p-3" aria-selected="false" tabindex="-1">Transactions</button></div>
         <div class="spread panel" role="tabpanel" id="p-0" aria-labelledby="t-0" tabindex="0">
-          <div class="window"><a class="shot" data-preview-shot data-shot-focus="transactions" aria-haspopup="dialog" href="../demo/en/transactions.webp"><span class="shot-viewport"><picture><source media="(max-width: 540px)" srcset="../assets/shots/en/m-transactions.webp"><img src="../demo/en/transactions.webp" width="1440" height="900" alt="Transactions grouped by week, each with its category" loading="lazy" decoding="async"></picture></span><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>Enlarge screenshot</span></a></div>
+          <div class="window"><a class="shot" data-preview-shot data-shot-focus="home" aria-haspopup="dialog" href="../demo/en/home.webp"><span class="shot-viewport"><picture><source media="(max-width: 540px)" srcset="../assets/shots/en/m-home.webp"><img src="../demo/en/home.webp" width="1440" height="900" alt="The home dashboard" loading="lazy" decoding="async"></picture></span><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>Enlarge screenshot</span></a></div>
           <div class="copy">
-            <h3>Every transaction, from every account</h3>
-            <p>One list, grouped by week, in category colours, with search, splits and tags.</p>
-            <ul class="ticks"><li><b>A "To review" queue</b> for new transactions, with settle-ups kept apart</li><li><b>Automatic rules</b> for merchants that keep coming back</li><li><b>Why spending changed</b> against last month, by merchant: price, quantity, something new or one-off</li></ul>
-            <a class="btn btn-ghost" href="https://penny-finance-demo.vercel.app/transactions">Open this screen in your browser</a>
+            <h3>The whole household at a glance</h3>
+            <p>A dashboard of tiles you can show or hide, and a calm Focus screen for when you only want the bottom line.</p>
+            <ul class="ticks"><li><b>Family profiles:</b> one shared household, everyone with their own layout</li><li><b>Privacy mode</b> hides every amount in one click</li><li><b>Accessibility menu</b> (Alt+A), aligned with IS 5568 and WCAG 2.2 AA</li></ul>
+            <a class="btn btn-ghost" href="https://penny-finance-demo.vercel.app/">Open this screen in your browser</a>
           </div>
         </div>
         <div class="spread panel" role="tabpanel" id="p-1" aria-labelledby="t-1" tabindex="0" hidden>
@@ -243,12 +243,12 @@
           </div>
         </div>
         <div class="spread panel" role="tabpanel" id="p-3" aria-labelledby="t-3" tabindex="0" hidden>
-          <div class="window"><a class="shot" data-preview-shot data-shot-focus="home" aria-haspopup="dialog" href="../demo/en/home.webp"><span class="shot-viewport"><picture><source media="(max-width: 540px)" srcset="../assets/shots/en/m-home.webp"><img src="../demo/en/home.webp" width="1440" height="900" alt="The home dashboard" loading="lazy" decoding="async"></picture></span><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>Enlarge screenshot</span></a></div>
+          <div class="window"><a class="shot" data-preview-shot data-shot-focus="transactions" aria-haspopup="dialog" href="../demo/en/transactions.webp"><span class="shot-viewport"><picture><source media="(max-width: 540px)" srcset="../assets/shots/en/m-transactions.webp"><img src="../demo/en/transactions.webp" width="1440" height="900" alt="Transactions grouped by week, each with its category" loading="lazy" decoding="async"></picture></span><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>Enlarge screenshot</span></a></div>
           <div class="copy">
-            <h3>The whole household at a glance</h3>
-            <p>A dashboard of tiles you can show or hide, and a calm Focus screen for when you only want the bottom line.</p>
-            <ul class="ticks"><li><b>Family profiles:</b> one shared household, everyone with their own layout</li><li><b>Privacy mode</b> hides every amount in one click</li><li><b>Accessibility menu</b> (Alt+A), aligned with IS 5568 and WCAG 2.2 AA</li></ul>
-            <a class="btn btn-ghost" href="https://penny-finance-demo.vercel.app/">Open this screen in your browser</a>
+            <h3>Every transaction, from every account</h3>
+            <p>One list, grouped by week, in category colours, with search, splits and tags.</p>
+            <ul class="ticks"><li><b>A "To review" queue</b> for new transactions, with settle-ups kept apart</li><li><b>Automatic rules</b> for merchants that keep coming back</li><li><b>Why spending changed</b> against last month, by merchant: price, quantity, something new or one-off</li></ul>
+            <a class="btn btn-ghost" href="https://penny-finance-demo.vercel.app/transactions">Open this screen in your browser</a>
           </div>
         </div>
       </div>
@@ -271,8 +271,8 @@
           </ul>
           <div class="ingest-record ingest-raw">
             <span>Sample record</span>
-            <div data-flow-stage="source" data-flow-balance-step="0"><code dir="ltr" data-flow-raw>GROCERY 043</code><bdi dir="ltr" data-flow-amount>−₪126</bdi></div>
-            <div data-flow-stage="source" data-flow-row="second"><code dir="ltr" data-flow-raw-extra>FUEL 021</code><bdi dir="ltr" data-flow-amount-extra>−₪182</bdi></div>
+            <div data-flow-stage="source" data-flow-balance-step="0"><code dir="auto" data-flow-raw>SHUFERSAL 043</code><bdi dir="ltr" data-flow-amount>−₪126</bdi></div>
+            <div data-flow-stage="source" data-flow-row="second"><code dir="auto" data-flow-raw-extra>AROMA 021</code><bdi dir="ltr" data-flow-amount-extra>−₪182</bdi></div>
           </div>
         </article>
         <span class="ingest-rail" aria-hidden="true"><i></i><i data-flow-row="second"></i></span>
@@ -281,17 +281,17 @@
           <p>It categorizes transactions using your rules, finds recurring charges and matches transfers.</p>
           <span class="sr">Sample source</span><span class="ingest-origin" data-flow-origin>Open banking</span>
           <div class="ingest-record" data-flow-stage="category" data-flow-step>Recognized merchant · Groceries</div>
-          <div class="ingest-record" data-flow-stage="category" data-flow-row="second" data-flow-step-extra>Categorized as Transport</div>
+          <div class="ingest-record" data-flow-stage="category" data-flow-row="second" data-flow-step-extra>Recognized merchant · Dining out</div>
         </article>
         <span class="ingest-rail" aria-hidden="true"><i></i><i data-flow-row="second"></i></span>
         <article class="ingest-card ingest-result">
           <h3>See the result</h3>
           <p>Review transactions and see how they affect your budget and expected balance.</p>
           <span class="ingest-origin">Sample data</span><div class="ingest-example" data-flow-stage="result" data-flow-balance-step="1">
-            <div><b data-flow-name>Local grocery</b><span data-flow-category>Groceries</span></div><bdi dir="ltr" data-flow-amount>−₪126</bdi>
+            <div><b data-flow-name>Shufersal</b><span data-flow-category>Groceries</span></div><bdi dir="ltr" data-flow-amount>−₪126</bdi>
           </div>
           <div class="ingest-example" data-flow-stage="result" data-flow-row="second" data-flow-balance-step="2">
-            <div><b data-flow-name-extra>Fuel</b><span data-flow-category-extra>Transport</span></div><bdi dir="ltr" data-flow-amount-extra>−₪182</bdi>
+            <div><b data-flow-name-extra>Aroma</b><span data-flow-category-extra>Dining out</span></div><bdi dir="ltr" data-flow-amount-extra>−₪182</bdi>
           </div>
           <div class="ingest-before"><span>Opening balance</span><bdi dir="ltr">₪24,680</bdi></div><div class="ingest-balance"><span aria-hidden="true">Running balance</span><bdi aria-hidden="true" dir="ltr" data-flow-balance>₪24,372</bdi><div class="sr" aria-live="polite">Balance after both transactions <bdi dir="ltr" data-flow-balance-final>₪24,372</bdi></div></div>
         </article>
@@ -445,10 +445,11 @@ Aroma
       </div>
         <div class="ai-panel" data-reveal>
           <div class="copy">
-            <p>AI is a choice. Use local Ollama, a cloud provider, a CLI agent, or no AI at all. With MCP, an AI agent reads the data read-only.</p>
+            <p>AI on your terms: local Ollama, Claude or OpenAI with your API key, Codex or Gemini CLI, OpenCode, Kilo Code — or no AI. MCP is a separate read-only connection.</p>
             <ul class="ai-list">
               <li><b>Local Ollama:</b> nothing leaves the computer</li>
-              <li><b>Claude or a CLI agent:</b> with your key or a tool already installed</li>
+              <li><b>Claude and OpenAI API:</b> with your own key</li>
+              <li><b>Codex, Gemini, OpenCode and Kilo:</b> use each tool's configured account and model provider</li>
               <li><b>MCP server:</b> read-only, for questions about the money</li>
               <li><b>No AI:</b> your dictionary and rules keep working</li>
             </ul>
@@ -568,7 +569,7 @@ Aroma
       </details>
       <ul class="facts">
         <li><h3>App lock</h3><p>A passphrase or PIN. While it's locked, the encryption key isn't kept on disk without it.</p></li>
-        <li><h3>Open code you can check</h3><p>Every line is on GitHub under the MIT licence, with over 1,200 automated tests and signed updates.</p></li>
+        <li><h3>Open code you can check</h3><p>Every line is on GitHub under the MIT licence, with over 1,200 automated tests. Windows verifies a signed checksum list before its automatic update.</p></li>
         <li><h3>Yours to take or wipe</h3><p>Full export, automatic backup and restore, and a backup before every change to the database structure.</p></li>
       </ul>
     </div>
@@ -624,7 +625,7 @@ Aroma
         <details><summary>Is it safe to give the app my bank password?</summary><p>The password stays on your computer only, encrypted with AES-256-GCM, and is sent only to your bank's own site during a sync. There is no Penny server it passes through. You can also turn on an app lock, and then the encryption key itself isn't stored on disk without your passphrase. The code is open, so anyone can check what it does.</p></details>
         <details><summary>Where does my data go?</summary><p>Your transactions, budgets, and balances are stored in a database on your computer. The data that leaves depends on the connections you enable, such as bank sync, cloud AI, or Telegram. The privacy diagram shows what each connection transfers.</p></details>
         <details><summary>What if my computer dies?</summary><p>Set up the automatic encrypted backup to a folder Google Drive, OneDrive, Dropbox or iCloud syncs. The file opens only with your backup passphrase, and a restore brings everything back, including access to your accounts.</p></details>
-        <details><summary>How much does it cost?</summary><p>Nothing. Penny is open source under the MIT license: no subscription, no ads and no paid tier. Cloud AI, if you choose it, costs a fraction of a shekel per sync, paid directly to the provider.</p></details>
+        <details><summary>How much does it cost?</summary><p>Nothing. Penny is open source under the MIT license: no subscription, no ads and no paid tier. Cloud AI, if you choose it, is billed separately at the AI provider’s or tool plan’s rates.</p></details>
         <details><summary>Does it work with my bank?</summary><p>Automatic sync works with 18 Israeli banks and card companies, plus open banking. Pension and investment balances sync from Altshuler Shaham, Phoenix, Excellence Trade, Clal, Harel, Meitav, Menora and Migdal. Anything else comes in from a CSV or Excel file, or by pasting a table.</p></details>
         <details><summary>What does the Telegram bot do?</summary><p>It sends a summary on Sunday, Tuesday and Thursday mornings, tells you about new expenses after each sync with what's left in their budget, reminds you before charges and warns when a bank stops syncing. You can ask for a snapshot, sort transactions, save a forwarded card-charge SMS or start a sync. It answers only your own chat.</p></details>
         <details><summary>Is this allowed?</summary><p>Scraping a bank's website may break the bank's terms of service. Penny is for personal use with your own accounts, on your own computer. Don't run it as a service for others.</p></details>
@@ -686,7 +687,7 @@ Aroma
 <script type="module" src="../site.js?v=0.5.0-52"></script>
 <script type="module" src="../assets/reveal.js?v=0.5.0-52"></script>
 <script type="module" src="../assets/life-preview.js?v=8"></script>
-<script type="module" src="../assets/showcase.js?v=17"></script>
+<script type="module" src="../assets/showcase.js?v=18"></script>
 <script type="module" src="../assets/hub-live.js?v=0.5.0-43"></script>
 <script type="module" src="../os-lead.js"></script>
 <script type="module" src="../gh-stats.js"></script>

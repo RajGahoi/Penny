@@ -29,7 +29,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: כל הכסף של הבית, במחשב שלכם">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-privacy-security.html","mainEntity":[{"@type":"Question","name":"לאן הנתונים שלי הולכים?","acceptedAnswer":{"@type":"Answer","text":"לשום מקום. נתונים יוצאים רק אם בחרתם בזה: לספק AI בענן אם בחרתם בו (או בכלל לא, עם Ollama או בלי AI), ולטלגרם אם חיברתם בוט."}},{"@type":"Question","name":"מישהו ב-Penny יכול לראות את הנתונים שלי?","acceptedAnswer":{"@type":"Answer","text":"לא. אין שרת, אין חשבון משתמש ואין מעקב. הכול נשמר בקובץ על המחשב שלכם."}},{"@type":"Question","name":"מה קורה אם המחשב מתקלקל?","acceptedAnswer":{"@type":"Answer","text":"מגדירים גיבוי אוטומטי מוצפן לתיקייה ש-Google Drive, OneDrive, Dropbox או iCloud מסנכרנים. הקובץ נפתח רק עם סיסמת הגיבוי, ושחזור מחזיר את כל הנתונים."}},{"@type":"Question","name":"איפה אפשר לקרוא על האבטחה לעומק?","acceptedAnswer":{"@type":"Answer","text":"במדיניות האבטחה ובסקירת האבטחה המלאה בגיטהאב."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-privacy-security.html","mainEntity":[{"@type":"Question","name":"לאן הנתונים שלי הולכים?","acceptedAnswer":{"@type":"Answer","text":"מסד הנתונים נשאר במחשב. מידע יוצא רק דרך חיבורים שהפעלתם: לבנק או לספק בנקאות פתוחה, ל-AI בענן או לטלגרם, ולגיבוי המוצפן שבחרתם."}},{"@type":"Question","name":"מישהו ב-Penny יכול לראות את הנתונים שלי?","acceptedAnswer":{"@type":"Answer","text":"לא. אין שרת, אין חשבון משתמש ואין מעקב. הכול נשמר בקובץ על המחשב שלכם."}},{"@type":"Question","name":"מה קורה אם המחשב מתקלקל?","acceptedAnswer":{"@type":"Answer","text":"מגדירים גיבוי אוטומטי מוצפן לתיקייה ש-Google Drive, OneDrive, Dropbox או iCloud מסנכרנים. הקובץ נפתח רק עם סיסמת הגיבוי, ושחזור מחזיר את כל הנתונים."}},{"@type":"Question","name":"איפה אפשר לקרוא על האבטחה לעומק?","acceptedAnswer":{"@type":"Answer","text":"במדיניות האבטחה ובסקירת האבטחה המלאה בגיטהאב."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -92,7 +92,7 @@
       </div>
       <ul class="ledger">
         <li><b>התנועות, התקציבים והיתרות</b><span>שמורים על המחשב שלכם, בקובץ מסד נתונים אחד</span><em class="stay">נשאר בבית</em></li>
-        <li><b>סיסמאות הבנק</b><span>מוצפנות ב-AES-256-GCM, ונשלחות רק לאתר של הבנק עצמו בזמן סנכרון</span><em class="stay">נשאר בבית</em></li>
+        <li><b>סיסמאות הבנק</b><span>מוצפנות ב-AES-256-GCM, ונשלחות רק לאתר של הבנק עצמו בזמן סנכרון ישיר</span><em class="opt">רק מול הבנק</em></li>
         <li><b>תנועות לסיווג</b><span>לספק ה-AI בענן שבחרתם. עם Ollama או בלי AI, שום דבר לא יוצא</span><em class="opt">אם בחרתם</em></li>
         <li><b>סיכומים והתראות</b><span>לטלגרם, אם חיברתם את הבוט</span><em class="opt">אם בחרתם</em></li>
         <li><b>גיבוי מוצפן</b><span>לתיקייה ש-Google Drive, ‏OneDrive, ‏Dropbox או iCloud מסנכרנים, ונפתח רק עם הסיסמה שלכם</span><em class="opt">אם בחרתם</em></li>
@@ -144,7 +144,7 @@
     <div class="wrap narrow">
       <div class="copy">
         <h2>קוד פתוח שאפשר לבדוק</h2>
-        <p>כל שורה בגיטהאב ברישיון MIT, עם יותר מ-1,200 בדיקות אוטומטיות ועדכונים חתומים.</p>
+        <p>כל שורה בגיטהאב ברישיון MIT, עם יותר מ-1,200 בדיקות אוטומטיות. ב-Windows העדכון האוטומטי מאמת חתימה לפני ההתקנה.</p>
       </div>
     </div>
   </section>
@@ -152,7 +152,7 @@
   <section id="know">
     <div class="wrap narrow">
       <h2>טוב לדעת</h2>
-      <ul class="ticks"><li>מומלץ להפעיל הצפנת דיסק (BitLocker או FileVault). מפתח ההצפנה יושב ליד מסד הנתונים, והצפנת הדיסק היא ההגנה האחרונה אם המחשב אובד.</li><li>קובצי ההתקנה לא חתומים, ולכן Windows ו-Mac מזהירים בהתקנה הראשונה. העדכונים עצמם חתומים ונבדקים.</li><li>גישה מהטלפון ברשת הביתית כבויה כברירת מחדל, ומוגנת בקוד גישה כשמפעילים אותה.</li><li>בדיקת העדכונים שואלת את GitHub אם יש גרסה חדשה. אפשר לכבות אותה.</li></ul>
+      <ul class="ticks"><li>מומלץ להפעיל הצפנת דיסק (BitLocker או FileVault). מפתח ההצפנה יושב ליד מסד הנתונים, והצפנת הדיסק היא ההגנה האחרונה אם המחשב אובד.</li><li>קובצי ההתקנה לא חתומים, ולכן Windows ו-Mac מזהירים בהתקנה הראשונה. ב-Windows העדכון האוטומטי מאמת חתימה ורשימת checksums; ב-Mac מתקינים גרסה חדשה ידנית.</li><li>גישה מהטלפון ברשת הביתית כבויה כברירת מחדל, ומוגנת בקוד גישה כשמפעילים אותה.</li><li>בדיקת העדכונים שואלת את GitHub אם יש גרסה חדשה. אפשר לכבות אותה.</li></ul>
     </div>
   </section>
 
@@ -160,7 +160,7 @@
     <div class="wrap narrow">
       <h2>שאלות ותשובות</h2>
       <div class="faq">
-        <details><summary>לאן הנתונים שלי הולכים?</summary><p>לשום מקום. נתונים יוצאים רק אם בחרתם בזה: לספק AI בענן אם בחרתם בו (או בכלל לא, עם Ollama או בלי AI), ולטלגרם אם חיברתם בוט.</p></details>
+        <details><summary>לאן הנתונים שלי הולכים?</summary><p>מסד הנתונים נשאר במחשב. מידע יוצא רק דרך חיבורים שהפעלתם: לבנק או לספק בנקאות פתוחה, ל-AI בענן או לטלגרם, ולגיבוי המוצפן שבחרתם.</p></details>
         <details><summary>מישהו ב-Penny יכול לראות את הנתונים שלי?</summary><p>לא. אין שרת, אין חשבון משתמש ואין מעקב. הכול נשמר בקובץ על המחשב שלכם.</p></details>
         <details><summary>מה קורה אם המחשב מתקלקל?</summary><p>מגדירים גיבוי אוטומטי מוצפן לתיקייה ש-Google Drive, ‏OneDrive, ‏Dropbox או iCloud מסנכרנים. הקובץ נפתח רק עם סיסמת הגיבוי, ושחזור מחזיר את כל הנתונים.</p></details>
         <details><summary>איפה אפשר לקרוא על האבטחה לעומק?</summary><p>ב<a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">מדיניות האבטחה</a> וב<a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/security.md">סקירת האבטחה המלאה</a> בגיטהאב.</p></details>
@@ -175,7 +175,7 @@
       </div>
       <div class="feat-grid">
         <a class="feat" href="feature-bank-sync.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></div><h3>סנכרון בנקים וכרטיסים</h3><p>החשבונות והכרטיסים ברשימה אחת, מתעדכנת כל יום.</p></a>
-        <a class="feat" href="feature-ai-mcp.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.800 4.700L17.500 10.500l-4.700 1.800L11 17l-1.800-4.700L4.500 10.500l4.700-1.800zM19 15v4M17 17h4"/></svg></div><h3>AI ו-MCP</h3><p>עזרה לבחירתכם, שרצה איפה שאתם מחליטים.</p></a>
+        <a class="feat" href="feature-ai-mcp.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.800 4.700L17.500 10.500l-4.700 1.800L11 17l-1.800-4.700L4.500 10.500l4.700-1.800zM19 15v4M17 17h4"/></svg></div><h3>AI ו-MCP</h3><p>אתם בוחרים את ספק ה-AI ואיך הוא מתחבר.</p></a>
         <a class="feat" href="feature-desktop-docker-phone.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>מחשב, Docker וטלפון</h3><p>על המחשב, על השרת הביתי, ובטלפון כשאתם בבית.</p></a>
       </div>
     </div>

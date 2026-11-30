@@ -156,7 +156,7 @@ npm run setup</pre><button class="copy-btn" type="button" data-copy>Copy</button
         <p>The most common problems are here. For the rest there is a <a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md#troubleshooting">full guide</a>, and you can <a href="https://github.com/Sergey-Bar/Penny/issues">open an issue on GitHub</a>.</p>
       </div>
       <div class="faq">
-        <details><summary>Windows warns that the app is unrecognised</summary><p>The installer isn't signed, so SmartScreen warns the first time. Choose <b>More info</b>, then <b>Run anyway</b>. Updates themselves are signed and checked before they install.</p></details>
+        <details><summary>Windows warns that the app is unrecognised</summary><p>The installer isn't signed, so SmartScreen warns the first time. Choose <b>More info</b>, then <b>Run anyway</b>. Before an automatic update, Windows verifies the signature and checksum list.</p></details>
         <details><summary>macOS says the app is damaged, or won't open it</summary><p>Go to <b>System Settings, Privacy &amp; Security</b> and choose <b>Open Anyway</b>. If it says the app is damaged, run <bdi dir="ltr">xattr -cr /Applications/Penny.app</bdi> in Terminal and open it again.</p></details>
         <details><summary>A bank sync fails with a Cloudflare page</summary><p>Import that month's statement file instead. On a source or Docker install you can also try the setting <bdi dir="ltr">PENNY_DISABLE_CHROMIUM_SANDBOX=1</bdi>.</p></details>
         <details><summary>Docker: it says Docker is not running</summary><p>Start Docker Desktop and run the command again. On Linux: <bdi dir="ltr">sudo systemctl start docker</bdi>, and make sure your user is in the <bdi dir="ltr">docker</bdi> group.</p></details>
