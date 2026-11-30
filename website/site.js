@@ -235,7 +235,10 @@ panel.querySelector("[data-a11y-larger]").addEventListener("click", () => { a11y
 panel.querySelector('[data-a11y="contrast"]').addEventListener("change", (event) => { a11y.contrast = event.target.checked; applyAccessibility(); });
 panel.querySelector('[data-a11y="underline"]').addEventListener("change", (event) => { a11y.underline = event.target.checked; applyAccessibility(); });
 panel.querySelector('[data-a11y="motion"]').addEventListener("change", (event) => {
-  try { event.target.checked ? localStorage.setItem(motionKey, "off") : localStorage.removeItem(motionKey); } catch {}
+  try {
+    if (event.target.checked) localStorage.setItem(motionKey, "off");
+    else localStorage.removeItem(motionKey);
+  } catch {}
   applyAccessibility();
 });
 panel.querySelector("[data-a11y-reset]").addEventListener("click", () => {
