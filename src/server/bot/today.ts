@@ -10,7 +10,7 @@ import { botDate, botMoney, botLocale, esc, txt, type BotMarkup } from "./format
 
 const PREFIX = "i1";
 
-function insightMarkup(locale: "he" | "en"): BotMarkup {
+export function insightMarkup(locale: "he" | "en"): BotMarkup {
   return {
     inline_keyboard: [
       [

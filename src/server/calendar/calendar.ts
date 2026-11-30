@@ -36,7 +36,7 @@ export function getCalendar(
     if (!bill.nextDue) continue;
     events.push({
       id: `periodic:${bill.id}`,
-      date: bill.nextDue,
+      date: bill.nextDue.length === 7 ? `${bill.nextDue}-01` : bill.nextDue,
       title: bill.name,
       kind: "bill",
       source: "periodic",
@@ -130,7 +130,7 @@ export function getCalendar(
     if (!goal.targetDate) continue;
     events.push({
       id: `goal:${goal.id}`,
-      date: goal.targetDate,
+      date: goal.targetDate.length === 7 ? `${goal.targetDate}-01` : goal.targetDate,
       title: goal.name,
       kind: "goal",
       source: "goal",

@@ -15,8 +15,9 @@ second surface.
   deduplicated by SHA-256 and removing a pending proposal removes its local file.
 - **Financial calendar** (`/calendar`) merges bills, renewals, goals, planned items, tax/VAT
   deadlines and custom reminders, each with its source and as-of date.
-- **Today** (`/today`) is the landing surface: one evidence-backed action, inbox count, the next
-  30 days, coverage gaps and business tasks.
+- **Today** (`/today`) is an opt-in landing surface (`PENNY_AUTOPILOT=1`): one evidence-backed
+  action, inbox count, the next 30 days, coverage gaps and business tasks. The existing dashboard
+  remains the default at `/`.
 - **Coach** records planned/done/outcome decisions and sends one daily action plus a weekly
   review, with quiet hours, user-selected times and database-backed sent state.
 - **Business mode**: profile, VAT estimate (inclusive or exclusive), reserve, VAT/tax deadlines

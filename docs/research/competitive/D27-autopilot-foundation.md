@@ -16,8 +16,9 @@
   fields in the inbox result, never a filing.
 - **Calendar:** derived bills, planned purchases, insurance renewals and end dates, goals,
   tax/VAT deadlines, plus custom reminders; `/api/calendar` supports add and delete.
-- **Today:** `/today` is the landing surface, with the next action, inbox, 30-day agenda,
-  coverage and business tasks; `/focus` remains the calm view.
+- **Today:** `/today` is an opt-in landing surface (`PENNY_AUTOPILOT=1`), with the next action,
+  inbox, 30-day agenda, coverage and business tasks; `/` keeps the existing dashboard and `/focus`
+  remains the calm view.
 - **Coach:** `src/server/coach/digest.ts` is shared by Today, Telegram and tests. Decisions are
   recorded in `decision_log`; the daily action and weekly review respect user times, quiet
   hours and stored sent dates.

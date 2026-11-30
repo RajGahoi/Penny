@@ -11,8 +11,9 @@ const ENV: Record<FeatureFlag, string> = {
   doc_ai: "PENNY_FLAG_DOC_AI",
 };
 
-/** Which release surface this install opens on. On unless explicitly turned off. */
-export const isAutopilotEnabled = () => process.env.PENNY_AUTOPILOT !== "0";
+/** Autopilot's Today landing is opt-in; the existing dashboard stays the default home. */
+export const isAutopilotEnabled = () =>
+  process.env.PENNY_AUTOPILOT === "1" || process.env.PENNY_AUTOPILOT === "true";
 
 /** A workspace setting wins over the environment; both win over the product default. */
 export function isFeatureEnabled(workspaceId: number, flag: FeatureFlag): boolean {

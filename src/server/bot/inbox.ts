@@ -45,7 +45,7 @@ const appLink = (path: string, locale: "he" | "en"): string => {
   );
 };
 
-function inboxMarkup(detail: InboxDetail, locale: "he" | "en"): BotMarkup {
+export function inboxMarkup(detail: InboxDetail, locale: "he" | "en"): BotMarkup {
   const rows: { text: string; callback_data: string }[][] = [];
   if (detail.status !== "approved" && detail.status !== "rejected") {
     rows.push([
@@ -70,7 +70,7 @@ function inboxMarkup(detail: InboxDetail, locale: "he" | "en"): BotMarkup {
   return { inline_keyboard: rows };
 }
 
-function inboxCard(detail: InboxDetail, hide: boolean): string {
+export function inboxCard(detail: InboxDetail, hide: boolean): string {
   const locale = botLocale();
   const kind = KIND_LABEL[detail.kind]?.[locale] ?? detail.kind;
   const status = STATUS_LABEL[detail.status]?.[locale] ?? detail.status;
