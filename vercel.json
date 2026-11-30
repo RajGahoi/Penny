@@ -1,8 +1,7 @@
 {
   "git": {
     "deploymentEnabled": {
-      "*": false,
-      "penny-release": true
+      "*": false
     }
   }
 }

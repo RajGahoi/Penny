@@ -93,3 +93,38 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" out/* --title "Penny $GITHUB_REF_NAME" --notes-file .github/release-notes.md --generate-notes
+
+  deploy-demo:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - name: Note missing deployment token
+        if: env.VERCEL_TOKEN == ''
+        run: echo "::warning::Set the VERCEL_TOKEN repository secret to deploy the demo after releases."
+      - name: Check out the released version
+        if: env.VERCEL_TOKEN != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        if: env.VERCEL_TOKEN != ''
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Install Vercel CLI
+        if: env.VERCEL_TOKEN != ''
+        run: npm install --global vercel@68.0.0
+      - name: Link and pull production settings
+        if: env.VERCEL_TOKEN != ''
+        run: |
+          vercel link --yes --project penny --scope sergeybaris-9233s-projects --token="$VERCEL_TOKEN"
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - name: Build and deploy the released version
+        if: env.VERCEL_TOKEN != ''
+        run: |
+          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN"
