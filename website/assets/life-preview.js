@@ -47,6 +47,10 @@ if (vault) {
   const expenseStatus = scenario.querySelector("[data-vault-expense-status]");
   let cashValues;
   let finishScene;
+  let sceneVisible = !("IntersectionObserver" in window);
+  let expenseTouched = false;
+  let autoExpenseActive = false;
+  let autoExpenseToken = 0;
 
   function money(value) {
     const rounded = Math.round(value);
@@ -71,6 +75,68 @@ if (vault) {
     cashLine.setAttribute("d", forecast);
     cashArea.setAttribute("d", forecast + "V58H0Z");
     return value;
+  }
+
+  function setExpense(value) {
+    expenseInput.value = String(value);
+    expenseInput.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  function canAnimateExpense() {
+    return sceneVisible && !document.hidden && !reduced.matches && !expenseTouched &&
+      !document.documentElement.classList.contains("motion-off");
+  }
+
+  function waitForExpense(ms, token) {
+    return new Promise((resolve) => window.setTimeout(() => resolve(token === autoExpenseToken), ms));
+  }
+
+  function animateExpense(from, to, duration, token) {
+    return new Promise((resolve) => {
+      const start = performance.now();
+      const step = Number(expenseInput.step) || 250;
+      function frame(now) {
+        if (token !== autoExpenseToken || !canAnimateExpense()) return resolve(false);
+        const progress = Math.min(1, (now - start) / duration);
+        const eased = progress * progress * (3 - 2 * progress);
+        const value = Math.round((from + (to - from) * eased) / step) * step;
+        if (value !== Number(expenseInput.value)) setExpense(value);
+        if (progress === 1) return resolve(true);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  async function runExpenseDemo(token) {
+    const minimum = Number(expenseInput.min) || 0;
+    const step = Number(expenseInput.step) || 250;
+    const steps = Math.floor((Number(expenseInput.max) - minimum) / step);
+    while (token === autoExpenseToken && canAnimateExpense()) {
+      if (!(await waitForExpense(700 + Math.random() * 500, token))) break;
+      const next = minimum + (1 + Math.floor(Math.random() * steps)) * step;
+      if (!(await animateExpense(Number(expenseInput.value), next, 900, token))) break;
+      if (!(await waitForExpense(850 + Math.random() * 450, token))) break;
+      if (!(await animateExpense(next, minimum, 760, token))) break;
+      if (!(await waitForExpense(750 + Math.random() * 650, token))) break;
+    }
+    if (token === autoExpenseToken) autoExpenseActive = false;
+  }
+
+  function syncExpenseDemo() {
+    if (canAnimateExpense()) {
+      if (autoExpenseActive) return;
+      autoExpenseActive = true;
+      vault.classList.add("is-expense-auto");
+      runExpenseDemo(++autoExpenseToken);
+      return;
+    }
+    if (autoExpenseActive) {
+      autoExpenseActive = false;
+      autoExpenseToken++;
+      vault.classList.remove("is-expense-auto");
+      if (!expenseTouched && Number(expenseInput.value)) setExpense(0);
+    }
   }
 
   function paintTitle([heTitle, enTitle, heNote, enNote]) {
@@ -147,7 +213,9 @@ if (vault) {
   if ("IntersectionObserver" in window) {
     vault.classList.add("is-scene-offscreen");
     new IntersectionObserver(([entry]) => {
-      vault.classList.toggle("is-scene-offscreen", entry.intersectionRatio < 0.35);
+      sceneVisible = entry.intersectionRatio >= 0.35;
+      vault.classList.toggle("is-scene-offscreen", !sceneVisible);
+      syncExpenseDemo();
     }, { threshold: 0.35 }).observe(vault);
   }
   paintTitle(scenes[index]);
@@ -165,11 +233,23 @@ if (vault) {
   expenseInput.addEventListener("change", () => {
     expenseStatus.textContent = expenseStatus.dataset.prefix + " " + paintForecast(...cashValues);
   });
+  expenseInput.addEventListener("focus", () => {
+    expenseTouched = true;
+    syncExpenseDemo();
+  }, { once: true });
+  expenseInput.addEventListener("pointerdown", () => {
+    expenseTouched = true;
+    syncExpenseDemo();
+  }, { once: true });
+  document.addEventListener("visibilitychange", syncExpenseDemo);
+  reduced.addEventListener("change", syncExpenseDemo);
+  syncExpenseDemo();
 
   clock.addEventListener("animationiteration", (event) => {
     if (event.animationName !== "vault-tick" || reduced.matches || document.hidden ||
         document.querySelector("#policy-dialog[open]") || vault.querySelector(":focus-visible") ||
-        vault.classList.contains("is-scene-offscreen") || vault.classList.contains("has-vault-scenario")) return;
+        vault.classList.contains("is-scene-offscreen") ||
+        (vault.classList.contains("has-vault-scenario") && !vault.classList.contains("is-expense-auto"))) return;
     const from = scenes[index];
     index = (index + 1) % scenes.length;
     animateScene(from, scenes[index]);

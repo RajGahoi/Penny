@@ -1546,7 +1546,7 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
 .vault-scene-copy { display: grid; gap: 3px; }
 .vault-scene-copy strong { font-size: 1rem; line-height: 1.25; }
 .vault-scene-copy span { color: var(--ink-2); font-size: .83rem; line-height: 1.4; }
-.incoming-flow { display: grid; grid-template-columns: minmax(0, 1.3fr) 42px minmax(0, 1fr) 42px minmax(0, 1fr); align-items: stretch; }
+.incoming-flow { display: grid; grid-template-columns: minmax(0, 1.22fr) 72px minmax(0, 1fr) 72px minmax(0, 1fr); align-items: stretch; }
 .ingest-card { min-inline-size: 0; padding: clamp(14px, 2vw, 24px); border: 1px solid var(--line); background: var(--surface); border-radius: 14px; }
 .ingest-card h3 { margin: 0 0 8px; font-size: 1.14rem; line-height: 1.35; }
 .ingest-card p { margin: 0; color: var(--ink-2); }
@@ -1572,13 +1572,15 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
 .ingest-sources button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--line-strong); color: var(--ink-strong); }
 .ingest-origin { display: inline-block; margin-top: 14px; color: var(--home-accent); font-size: .87rem; font-weight: 600; }
 .ingest-provider { margin: 16px 0 0; color: var(--ink-2); font-size: .86rem; }
-.ingest-rail { position: relative; align-self: center; margin-inline: 2px; border-block-start: 2px dashed var(--line-strong); }
-.ingest-rail i { position: absolute; inset-inline-start: 0; inset-block-start: -5px; translate: -50% 0; width: 8px; height: 8px; border-radius: 50%; background: var(--home-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--home-accent) 15%, transparent), 0 0 16px 2px color-mix(in srgb, var(--home-accent) 48%, transparent); opacity: 0; }
+.ingest-rail { position: relative; align-self: center; height: 3px; margin-inline: 4px; border-radius: 99px; background: repeating-linear-gradient(90deg, var(--line-strong) 0 3px, transparent 3px 9px); }
+.ingest-rail::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--home-accent) 20%, transparent) 36%, var(--home-accent) 52%, transparent); background-size: 48% 100%; background-repeat: no-repeat; opacity: .9; pointer-events: none; }
+.ingest-rail i { position: absolute; inset-inline-start: 0; inset-block-start: -1.5px; translate: -50% 0; width: 16px; height: 6px; border-radius: 99px; background: var(--home-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--home-accent) 13%, transparent), 0 0 18px 3px color-mix(in srgb, var(--home-accent) 48%, transparent); opacity: 0; }
 .ingest-rail:dir(rtl) i { translate: 50% 0; }
 @media (max-width: 820px) {
   .incoming-flow { grid-template-columns: minmax(0, 1fr); }
-  .ingest-rail { height: 30px; margin-block: 2px; justify-self: center; border-block-start: 0; border-inline-start: 2px dashed var(--line-strong); }
-  .ingest-rail i, .ingest-rail:dir(rtl) i { inset-block-start: 0; inset-inline-start: -5px; translate: 0 -50%; }
+  .ingest-rail { width: 3px; height: 42px; margin-block: 2px; justify-self: center; background: repeating-linear-gradient(180deg, var(--line-strong) 0 3px, transparent 3px 9px); }
+  .ingest-rail::before { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--home-accent) 20%, transparent) 36%, var(--home-accent) 52%, transparent); background-size: 100% 48%; }
+  .ingest-rail i, .ingest-rail:dir(rtl) i { inset-block-start: 0; inset-inline-start: -1.5px; translate: 0 -50%; width: 6px; height: 16px; }
 }
 .home .mini-logo { flex: none; width: 24px; height: 24px; object-fit: contain; border-radius: 5px; background: #fff; }
 .home .mini-file { display: grid; justify-items: center; gap: 4px; }
@@ -1954,35 +1956,42 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
 
 /* Source → first connector → category → second connector → posted row. */
 @media (prefers-reduced-motion: no-preference) {
-  .incoming-flow { --ingest-cycle: 6.4s; }
-  .incoming-flow [data-flow-row="second"] { --ingest-row-delay: 3.2s; }
-  .incoming-flow [data-flow-stage="category"] { --ingest-stage-delay: .82s; }
-  .incoming-flow [data-flow-stage="result"] { --ingest-stage-delay: 1.64s; }
-  .ingest-rail { --ingest-stage-delay: .24s; --ingest-packet-motion: ingest-across; }
-  .ingest-rail:nth-of-type(2) { --ingest-stage-delay: 1.06s; }
+  .incoming-flow { --ingest-cycle: 5.8s; }
+  .incoming-flow [data-flow-row="second"] { --ingest-row-delay: 2.9s; }
+  .incoming-flow [data-flow-stage="category"] { --ingest-stage-delay: .72s; }
+  .incoming-flow [data-flow-stage="result"] { --ingest-stage-delay: 1.44s; }
+  .ingest-rail { --ingest-stage-delay: .2s; --ingest-packet-motion: ingest-across; }
+  .ingest-rail:nth-of-type(2) { --ingest-stage-delay: .92s; }
   html:not(.motion-off) .incoming-flow.is-flowing [data-flow-stage] { animation: ingest-accent var(--ingest-cycle) ease-out infinite; }
+  html:not(.motion-off) .incoming-flow.is-flowing .ingest-rail::before { animation: ingest-track 1.8s linear infinite; }
   html:not(.motion-off) .incoming-flow.is-flowing .ingest-rail i { animation: var(--ingest-packet-motion) var(--ingest-cycle) linear infinite; }
-  .home .incoming-flow.is-flowing :is([data-flow-stage], .ingest-rail i) { animation-delay: calc(var(--ingest-row-delay, 0s) + var(--ingest-stage-delay, 0s)); }
-  .home .incoming-flow.is-flowing.is-quiet :is([data-flow-stage], .ingest-rail i) { animation-play-state: paused; }
+  .home .incoming-flow.is-flowing :is([data-flow-stage], .ingest-rail::before, .ingest-rail i) { animation-delay: calc(var(--ingest-row-delay, 0s) + var(--ingest-stage-delay, 0s)); }
+  .home .incoming-flow.is-flowing.is-quiet :is([data-flow-stage], .ingest-rail::before, .ingest-rail i) { animation-play-state: paused; }
+  @media (min-width: 821px) {
+    .incoming-flow:dir(rtl).is-flowing .ingest-rail::before { animation-direction: reverse; }
+  }
   @media (max-width: 820px) {
     .ingest-rail { --ingest-packet-motion: ingest-down; }
+    .incoming-flow.is-flowing .ingest-rail::before { animation-name: ingest-track-down; }
   }
 }
+@keyframes ingest-track { from { background-position: -120% 0; } to { background-position: 120% 0; } }
+@keyframes ingest-track-down { from { background-position: 0 -120%; } to { background-position: 0 120%; } }
 @keyframes ingest-accent {
-  2%, 7% { border-color: var(--home-accent); background-color: color-mix(in srgb, var(--home-accent) 10%, var(--paper)); }
-  13%, 100% { border-color: var(--line); }
+  2%, 7% { border-color: var(--home-accent); background-color: color-mix(in srgb, var(--home-accent) 10%, var(--paper)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--home-accent) 10%, transparent); transform: translateY(-1px); }
+  13%, 100% { border-color: var(--line); box-shadow: none; transform: none; }
 }
 @keyframes ingest-across {
-  0%, 10% { inset-inline-start: 0; opacity: 0; scale: .72; }
-  12% { opacity: 1; scale: 1; }
-  25% { inset-inline-start: 100%; opacity: 1; scale: 1; }
-  30%, 100% { inset-inline-start: 100%; opacity: 0; scale: .72; }
+  0%, 7% { inset-inline-start: 0; opacity: 0; scale: .72; }
+  9% { opacity: 1; scale: 1; }
+  22% { inset-inline-start: 100%; opacity: 1; scale: 1; }
+  27%, 100% { inset-inline-start: 100%; opacity: 0; scale: .72; }
 }
 @keyframes ingest-down {
-  0%, 10% { inset-block-start: 0; opacity: 0; scale: .72; }
-  12% { opacity: 1; scale: 1; }
-  25% { inset-block-start: 100%; opacity: 1; scale: 1; }
-  30%, 100% { inset-block-start: 100%; opacity: 0; scale: .72; }
+  0%, 7% { inset-block-start: 0; opacity: 0; scale: .72; }
+  9% { opacity: 1; scale: 1; }
+  22% { inset-block-start: 100%; opacity: 1; scale: 1; }
+  27%, 100% { inset-block-start: 100%; opacity: 0; scale: .72; }
 }
 
 .home .plan-card .copy { display: flex; flex: 1; flex-direction: column; }
@@ -2252,7 +2261,7 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
   .vault-stage { animation: vault-arrive .76s var(--ease) 70ms both; }
   .vault-stage:focus-within { animation: none; }
   .has-scene-timer .vault-progress { animation: vault-tick 5.2s linear infinite; }
-  :is(.is-scene-offscreen, .is-paused, .has-vault-scenario, .sample-vault:has(:focus-visible)) .vault-progress,
+  :is(.is-scene-offscreen, .is-paused, .has-vault-scenario:not(.is-expense-auto), .sample-vault:has(:focus-visible)) .vault-progress,
   body:has(#policy-dialog[open]) .vault-progress { animation-play-state: paused; }
   .vault-tabs::before { transition: translate .27s var(--ease); }
   .vault-panel:not([hidden]) { animation: panel-arrive .33s var(--ease); }
