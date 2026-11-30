@@ -1,18 +1,17 @@
 // The help page: one place that points at everything a stuck or curious visitor needs. Each link is [href, title, text].
 const GH = "https://github.com/Sergey-Bar/Penny";
 const DOCS = `${GH}/blob/main/docs`;
-const DEMO = "https://penny-finance-demo.vercel.app";
 
 const help = {
   he: {
     title: "עזרה ומשאבים",
-    desc: "כל מה שצריך כדי להתחיל עם Penny או לפתור תקלה: התקנה, מדריכים, מסמכים מפורטים, מה חדש, מה בדרך ואיך לדווח על בעיה.",
+    desc: "כל מה שצריך כדי להתחיל עם Penny או לפתור תקלה: התקנה, מדריכים, מסמכים מפורטים, עדכוני גרסה ואיך לדווח על בעיה.",
     h1: "עזרה ומשאבים.",
     lead: "Penny היא פרויקט קוד פתוח בלי מוקד תמיכה. במקום זה, הכול כתוב ופתוח: מדריכים, מסמכים, ומקום לשאול ולדווח.",
     groups: [
       {
         h: "מתחילים",
-        p: "שלוש דרכים להיכנס, לפי כמה זמן יש לכם.",
+        p: "מתחילים בהתקנה, וממשיכים לפי הצורך עם מדריך קצר ומעשי.",
         links: [
           [
             "install.html",
@@ -24,7 +23,6 @@ const help = {
             "מדריכים",
             "צעד אחר צעד: חיבור בנק ראשון, מעבר מ-Excel, תקציב, פנסיה, גיבוי וטלגרם.",
           ],
-          [DEMO, "לנסות בדפדפן", "האפליקציה המלאה עם משק בית לדוגמה, בלי הרשמה ובלי התקנה."],
         ],
       },
       {
@@ -81,8 +79,8 @@ const help = {
         ],
       },
       {
-        h: "מה חדש ומה בדרך",
-        p: "הפרויקט מתפתח בגלוי. אפשר לראות מה נכנס בכל גרסה ומה מתוכנן.",
+        h: "עדכוני הפרויקט",
+        p: "השינויים, התוכניות והעדכונים מתועדים בפומבי.",
         links: [
           [`${GH}/releases`, "גרסאות ומה השתנה", "קובצי ההתקנה ורשימת השינויים של כל גרסה."],
           [`${DOCS}/features.md#roadmap`, "תוכנית העבודה", "מה כבר נעשה ומה עדיין פתוח."],
@@ -110,13 +108,13 @@ const help = {
   },
   en: {
     title: "Help and resources",
-    desc: "Everything you need to get started with Penny or fix a problem: installing, guides, detailed docs, what's new, what's planned and how to report an issue.",
+    desc: "Everything you need to get started with Penny or fix a problem: installing, guides, detailed docs, release updates and how to report an issue.",
     h1: "Help and resources.",
     lead: "Penny is an open-source project with no support desk. Instead, everything is written down and open: guides, docs, and a place to ask and report.",
     groups: [
       {
         h: "Getting started",
-        p: "Three ways in, depending on how much time you have.",
+        p: "Start with the install steps, then use a practical guide if you need one.",
         links: [
           [
             "install.html",
@@ -127,11 +125,6 @@ const help = {
             "guides.html",
             "Guides",
             "Step by step: your first bank, moving from Excel, a budget, pension, backup and Telegram.",
-          ],
-          [
-            DEMO,
-            "Try it in your browser",
-            "The full app with a sample household, no signup and no install.",
           ],
         ],
       },
@@ -193,8 +186,8 @@ const help = {
         ],
       },
       {
-        h: "What's new and what's next",
-        p: "The project is developed in the open. You can see what landed in each version and what is planned.",
+        h: "Project updates",
+        p: "Changes, plans and release notes are documented in public.",
         links: [
           [
             `${GH}/releases`,

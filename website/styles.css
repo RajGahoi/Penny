@@ -2199,14 +2199,8 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
 .vault-scenario { margin-block-start: 9px; padding: 7px 10px 0; border: 1px solid var(--line); border-radius: 9px; }
 .vault-scenario-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; align-items: baseline; font-size: .88rem; font-weight: 600; }
 .vault-scenario-head output { font-variant-numeric: tabular-nums; color: var(--link); }
-.vault-scenario input { appearance: none; display: block; inline-size: 100%; min-block-size: 44px; margin: 0; padding: 0; background: transparent; cursor: pointer; }
-.vault-scenario input::-webkit-slider-runnable-track { height: 5px; border-radius: 99px; background: linear-gradient(to left, var(--home-accent) 0 var(--range-progress, 0%), var(--line-strong) var(--range-progress, 0%) 100%); }
-.vault-scenario input::-moz-range-track { height: 5px; border-radius: 99px; background: var(--line-strong); }
-.vault-scenario input::-moz-range-progress { height: 5px; border-radius: 99px; background: var(--home-accent); }
-.vault-scenario input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -6.5px; border: 3px solid var(--paper); border-radius: 50%; background: var(--home-accent); box-shadow: 0 0 0 1px var(--home-accent), 0 2px 8px color-mix(in srgb, var(--home-accent) 35%, transparent); }
-.vault-scenario input::-moz-range-thumb { width: 13px; height: 13px; border: 3px solid var(--paper); border-radius: 50%; background: var(--home-accent); box-shadow: 0 0 0 1px var(--home-accent), 0 2px 8px color-mix(in srgb, var(--home-accent) 35%, transparent); }
-.vault-scenario input:focus-visible { outline-offset: 2px; border-radius: 8px; }
-:dir(ltr) .vault-scenario input::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--home-accent) 0 var(--range-progress, 0%), var(--line-strong) var(--range-progress, 0%) 100%); }
+.vault-scenario-track { block-size: 3px; margin-block: 9px 2px; overflow: hidden; border-radius: 99px; background: var(--line-strong); }
+.vault-scenario-track span { display: block; inline-size: var(--expense-progress, 0%); block-size: 100%; border-radius: inherit; background: var(--home-accent); transition: inline-size 160ms linear; }
 .vault-panel [data-negative], .vault-tabs button[aria-selected="true"] .vault-tab-value[data-negative] { color: var(--alert); }
 .vault-fill-start { stop-color: var(--home-accent); stop-opacity: .27; }
 .vault-fill-end { stop-color: var(--home-accent); stop-opacity: .02; }
@@ -2382,3 +2376,41 @@ body { font-size: calc(17px * var(--a11y-scale, 1)); }
 @keyframes scroll-nudge { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
 @media (max-width: 560px) { .home .hero h1 { font-size: clamp(2.85rem, 10.8vw, 3.65rem); line-height: 1.06; } .a11y-trigger, .back-to-top { width: 46px; height: 46px; bottom: max(12px, env(safe-area-inset-bottom)); } .a11y-trigger { inset-inline-start: max(12px, env(safe-area-inset-left)); } .back-to-top { inset-inline-end: max(12px, env(safe-area-inset-right)); } .scroll-cue { inset-block-end: max(12px, env(safe-area-inset-bottom)); min-height: 42px; } .a11y-panel { inset-inline-start: max(12px, env(safe-area-inset-left)); inset-block-end: calc(max(12px, env(safe-area-inset-bottom)) + 56px); width: min(340px, calc(100vw - 24px)); } }
 @media (prefers-reduced-motion: reduce) { .scroll-cue svg { animation: none; } .a11y-trigger, .back-to-top, .people a { transition: none; } }
+
+/* The website offers the same practical reading controls as the Penny app. */
+:root.a11y-hc-light { --paper: #fff; --surface: #fff; --raised: #fff; --ink: #111; --ink-strong: #000; --ink-2: #292929; --line: #666; --line-strong: #222; --link: #0036a8; --focus: #b00020; --accent: #111; --accent-ink: #fff; --accent-soft: #e5edff; --lift: none; color-scheme: light; }
+:root.a11y-hc-dark { --paper: #000; --surface: #000; --raised: #111; --ink: #fff; --ink-strong: #fff; --ink-2: #eee; --line: #aaa; --line-strong: #fff; --link: #9ccaff; --focus: #ffeb3b; --accent: #fff; --accent-ink: #000; --accent-soft: #222; --lift: none; color-scheme: dark; }
+:root.a11y-hc { background: var(--paper) !important; color: var(--ink) !important; }
+:root.a11y-hc body { background: var(--paper) !important; color: var(--ink) !important; }
+:root.a11y-hc :is(.nav-bar, .a11y-panel, dialog, .plate, .hub-card, .product-tour, .compare-callout, .faq details, .download-option, .test-card) { border-color: var(--line-strong) !important; box-shadow: none !important; }
+:root.a11y-hc-light :is(.nav-bar, .a11y-panel, dialog, .plate, .hub-card, .product-tour, .compare-callout, .faq details, .download-option, .test-card) { background: #fff !important; color: #000 !important; }
+:root.a11y-hc-dark :is(.nav-bar, .a11y-panel, dialog, .plate, .hub-card, .product-tour, .compare-callout, .faq details, .download-option, .test-card) { background: #050505 !important; color: #fff !important; }
+:root.a11y-hc :is(h1, h2, h3, h4, p, li, small, label, summary, .nav-links a, .muted) { color: var(--ink) !important; }
+:root.a11y-hc a { color: var(--link) !important; text-decoration: underline !important; text-underline-offset: .18em !important; }
+:root.a11y-hc button, :root.a11y-hc input, :root.a11y-hc select, :root.a11y-hc textarea { border-color: var(--line-strong) !important; }
+:root.a11y-text-115 { font-size: 115%; }
+:root.a11y-text-130 { font-size: 130%; }
+:root.a11y-text-150 { font-size: 150%; }
+:root.a11y-spacing body :where(*:not(svg, svg *)) { line-height: 1.6 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }
+:root.a11y-spacing body :is(p, li) + :is(p, li) { margin-block-start: .75em; }
+:root.a11y-font, :root.a11y-font body, :root.a11y-font body * { font-family: Arial, "Arial Hebrew", sans-serif !important; font-feature-settings: normal !important; font-weight: 400; letter-spacing: normal; }
+:root.a11y-font :is(h1, h2, h3, h4, h5, h6, b, strong) { font-weight: 700 !important; }
+:root.a11y-links a[href] { text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 3px !important; outline: 2px dashed currentColor; outline-offset: 2px; }
+:root.a11y-headings :is(h1, h2, h3, h4, h5, h6, [role="heading"]) { outline: 2px solid var(--link); outline-offset: 3px; background: color-mix(in srgb, var(--link) 10%, transparent); }
+:root.a11y-cursor, :root.a11y-cursor * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l15 11.5-6.6.6 3.9 7.4-3 1.6-3.9-7.5L4 20z' fill='%23000' stroke='%23fff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 8 4, auto !important; }
+:root.a11y-cursor :is(a[href], button, [role="button"], label, select, summary) { cursor: pointer !important; }
+:root.a11y-no-motion, :root.a11y-no-motion * { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+:root.a11y-focus :focus-visible { outline: 3px solid #000 !important; outline-offset: 2px !important; box-shadow: 0 0 0 2px #fff, 0 0 0 8px #ffe14d !important; }
+:root.a11y-no-images :is(img, picture, video, canvas, [data-decorative]) { visibility: hidden !important; }
+:root.a11y-guide .a11y-reading-guide { display: block; }
+.a11y-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.a11y-group { min-width: 0; padding: 8px 0 12px; margin: 0; border: 0; border-block-end: 1px solid var(--line); }
+.a11y-group legend { margin-block-end: 7px; color: var(--ink-strong); font-weight: 650; }
+.a11y-choice-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.a11y-choice-row label { position: relative; display: grid; place-items: center; min-height: 40px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink-strong); font-size: .82rem; cursor: pointer; }
+.a11y-choice-row input { position: absolute; opacity: 0; inset: 0; }
+.a11y-choice-row label:has(input:checked) { border-color: var(--link); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--link); }
+.a11y-choice-row label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.a11y-contrast-choices label { flex: 1; }
+.a11y-toggle-list { margin-block-start: 4px; }
+.a11y-reading-guide { display: none; position: fixed; inset-inline: 0; height: .55rem; z-index: 9999; pointer-events: none; background: #ffe14d; border-block: 2px solid #000; opacity: .88; }

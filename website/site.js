@@ -157,44 +157,64 @@ const motionKey = "penny.site.motion";
 const a11yRoot = document.documentElement;
 const reduceMotionQuery = matchMedia("(prefers-reduced-motion: reduce)");
 const accessibilityText = he ? {
-  open: "כלי נגישות", close: "סגירת כלי הנגישות", title: "התאמות נגישות", size: "גודל הטקסט",
-  smaller: "הקטנת הטקסט", larger: "הגדלת הטקסט", reset: "איפוס התאמות", contrast: "ניגודיות גבוהה",
-  underline: "קו תחתון לקישורים", motion: "הפחתת תנועה", motionSystem: "מופעל לפי הגדרות המכשיר",
-  top: "חזרה לראש העמוד", down: "המשך למטה",
+  open: "תפריט נגישות", close: "סגירת תפריט הנגישות", title: "התאמות נגישות", size: "גודל הטקסט",
+  contrast: "ניגודיות", standard: "רגילה", contrastLight: "גבוהה — בהירה", contrastDark: "גבוהה — כהה",
+  spacing: "ריווח שורות ואותיות", readableFont: "גופן קריא", links: "הדגשת קישורים", headings: "הדגשת כותרות",
+  bigCursor: "סמן גדול", stopMotion: "עצירת אנימציות", focus: "מסגרת מיקוד בולטת",
+  hideImages: "הסתרת תמונות וקישוטים", readingGuide: "סרגל קריאה", reset: "איפוס הכול",
+  motionSystem: "ההפחתה פעילה לפי הגדרות המכשיר", top: "חזרה לראש העמוד", down: "המשך למטה",
 } : {
-  open: "Accessibility tools", close: "Close accessibility tools", title: "Accessibility settings", size: "Text size",
-  smaller: "Decrease text size", larger: "Increase text size", reset: "Reset settings", contrast: "High contrast",
-  underline: "Underline links", motion: "Reduce motion", motionSystem: "Set by your device",
-  top: "Back to top", down: "Continue down",
+  open: "Accessibility menu", close: "Close accessibility menu", title: "Accessibility settings", size: "Text size",
+  contrast: "Contrast", standard: "Standard", contrastLight: "High — light", contrastDark: "High — dark",
+  spacing: "Wider line and letter spacing", readableFont: "Readable font", links: "Highlight links", headings: "Highlight headings",
+  bigCursor: "Big cursor", stopMotion: "Stop animations", focus: "Strong focus outline",
+  hideImages: "Hide images and decoration", readingGuide: "Reading guide", reset: "Reset all",
+  motionSystem: "Set by your device", top: "Back to top", down: "Continue down",
 };
-let a11y = { size: 0, contrast: false, underline: false };
+const A11Y_DEFAULT = {
+  textScale: 100, contrast: "off", spacing: false, readableFont: false, links: false, headings: false,
+  bigCursor: false, stopMotion: false, focus: false, hideImages: false, readingGuide: false,
+};
+const a11yToggles = ["spacing", "readableFont", "links", "headings", "bigCursor", "stopMotion", "focus", "hideImages", "readingGuide"];
+const textScales = [100, 115, 130, 150];
+let a11y = { ...A11Y_DEFAULT };
 try {
   const saved = JSON.parse(localStorage.getItem(a11yKey) || "{}");
-  a11y = { ...a11y, ...saved, size: Math.max(0, Math.min(3, Number(saved.size) || 0)) };
+  a11y = {
+    ...A11Y_DEFAULT,
+    ...saved,
+    textScale: textScales.includes(saved.textScale) ? saved.textScale : textScales[Math.max(0, Math.min(3, Number(saved.size) || 0))],
+    contrast: typeof saved.contrast === "string" ? saved.contrast : saved.contrast ? "light" : "off",
+    links: saved.links ?? saved.underline ?? false,
+  };
+  if (localStorage.getItem(motionKey) === "off") a11y.stopMotion = true;
 } catch {}
 const isMotionOff = () => {
-  try { return localStorage.getItem(motionKey) === "off" || reduceMotionQuery.matches; }
+  try { return a11y.stopMotion || localStorage.getItem(motionKey) === "off" || reduceMotionQuery.matches; }
   catch { return reduceMotionQuery.matches; }
 };
 function applyAccessibility() {
-  a11yRoot.style.setProperty("--a11y-scale", String(1 + a11y.size * 0.125));
-  a11yRoot.style.fontSize = `${100 + a11y.size * 12.5}%`;
-  a11yRoot.classList.toggle("a11y-contrast", a11y.contrast);
-  a11yRoot.classList.toggle("a11y-underline", a11y.underline);
+  a11yRoot.style.setProperty("--a11y-scale", String(a11y.textScale / 100));
+  a11yRoot.style.fontSize = `${a11y.textScale}%`;
+  for (const scale of textScales) a11yRoot.classList.toggle(`a11y-text-${scale}`, scale === a11y.textScale && scale !== 100);
+  a11yRoot.classList.toggle("a11y-hc", a11y.contrast !== "off");
+  a11yRoot.classList.toggle("a11y-hc-light", a11y.contrast === "light");
+  a11yRoot.classList.toggle("a11y-hc-dark", a11y.contrast === "dark");
+  for (const key of a11yToggles) a11yRoot.classList.toggle(`a11y-${({ readableFont: "font", bigCursor: "cursor", stopMotion: "no-motion", hideImages: "no-images", readingGuide: "guide" })[key] || key}`, Boolean(a11y[key]));
   a11yRoot.classList.toggle("motion-off", isMotionOff());
   document.dispatchEvent(new Event("penny:motion-change"));
-  try { localStorage.setItem(a11yKey, JSON.stringify(a11y)); } catch {}
-  const size = panel?.querySelector("[data-a11y-size]");
-  if (size) size.textContent = `${100 + a11y.size * 12.5}%`;
-  const contrast = panel?.querySelector('[data-a11y="contrast"]');
-  const underline = panel?.querySelector('[data-a11y="underline"]');
-  const motion = panel?.querySelector('[data-a11y="motion"]');
-  if (contrast) contrast.checked = a11y.contrast;
-  if (underline) underline.checked = a11y.underline;
-  if (motion) {
-    motion.checked = isMotionOff();
-    motion.disabled = reduceMotionQuery.matches;
-    motion.title = motion.disabled ? accessibilityText.motionSystem : "";
+  try {
+    localStorage.setItem(a11yKey, JSON.stringify(a11y));
+    if (a11y.stopMotion) localStorage.setItem(motionKey, "off");
+    else localStorage.removeItem(motionKey);
+  } catch {}
+  for (const input of panel?.querySelectorAll("[data-a11y]") || []) {
+    const key = input.dataset.a11y;
+    if (input.type === "checkbox") {
+      input.checked = key === "stopMotion" ? isMotionOff() : Boolean(a11y[key]);
+      input.disabled = key === "stopMotion" && reduceMotionQuery.matches;
+      input.title = input.disabled ? accessibilityText.motionSystem : "";
+    } else input.checked = String(input.value) === String(a11y[key]);
   }
 }
 const a11yButton = document.createElement("button");
@@ -210,7 +230,10 @@ panel.className = "a11y-panel";
 panel.setAttribute("role", "dialog");
 panel.setAttribute("aria-labelledby", "site-a11y-title");
 panel.hidden = true;
-panel.innerHTML = `<div class="a11y-panel-head"><h2 id="site-a11y-title">${accessibilityText.title}</h2><button type="button" class="a11y-close" aria-label="${accessibilityText.close}">×</button></div><div class="a11y-size"><span>${accessibilityText.size}</span><div><button type="button" data-a11y-smaller aria-label="A−, ${accessibilityText.smaller}">A−</button><output data-a11y-size aria-live="polite">100%</output><button type="button" data-a11y-larger aria-label="A+, ${accessibilityText.larger}">A+</button></div></div><label class="a11y-option"><input type="checkbox" data-a11y="contrast"><span>${accessibilityText.contrast}</span></label><label class="a11y-option"><input type="checkbox" data-a11y="underline"><span>${accessibilityText.underline}</span></label><label class="a11y-option"><input type="checkbox" data-a11y="motion"><span>${accessibilityText.motion}</span></label><button type="button" class="a11y-reset" data-a11y-reset>${accessibilityText.reset}</button>`;
+panel.innerHTML = `<div class="a11y-panel-head"><h2 id="site-a11y-title">${accessibilityText.title}</h2><button type="button" class="a11y-close" aria-label="${accessibilityText.close}">×</button></div>
+  <fieldset class="a11y-group"><legend>${accessibilityText.size}</legend><div class="a11y-choice-row">${textScales.map((scale) => `<label><input type="radio" name="site-a11y-size" data-a11y="textScale" value="${scale}"><span>${scale}%</span></label>`).join("")}</div></fieldset>
+  <fieldset class="a11y-group"><legend>${accessibilityText.contrast}</legend><div class="a11y-choice-row a11y-contrast-choices"><label><input type="radio" name="site-a11y-contrast" data-a11y="contrast" value="off"><span>${accessibilityText.standard}</span></label><label><input type="radio" name="site-a11y-contrast" data-a11y="contrast" value="light"><span>${accessibilityText.contrastLight}</span></label><label><input type="radio" name="site-a11y-contrast" data-a11y="contrast" value="dark"><span>${accessibilityText.contrastDark}</span></label></div></fieldset>
+  <div class="a11y-toggle-list">${a11yToggles.map((key) => `<label class="a11y-option"><input type="checkbox" data-a11y="${key}"><span>${accessibilityText[key]}</span></label>`).join("")}</div><button type="button" class="a11y-reset" data-a11y-reset>${accessibilityText.reset}</button>`;
 document.body.append(a11yButton, panel);
 const setA11yOpen = (open, restoreFocus = false) => {
   panel.hidden = !open;
@@ -230,22 +253,21 @@ document.addEventListener("keydown", (event) => {
     setA11yOpen(panel.hidden);
   } else if (event.key === "Escape" && !panel.hidden) setA11yOpen(false, true);
 });
-panel.querySelector("[data-a11y-smaller]").addEventListener("click", () => { a11y.size = Math.max(0, a11y.size - 1); applyAccessibility(); });
-panel.querySelector("[data-a11y-larger]").addEventListener("click", () => { a11y.size = Math.min(3, a11y.size + 1); applyAccessibility(); });
-panel.querySelector('[data-a11y="contrast"]').addEventListener("change", (event) => { a11y.contrast = event.target.checked; applyAccessibility(); });
-panel.querySelector('[data-a11y="underline"]').addEventListener("change", (event) => { a11y.underline = event.target.checked; applyAccessibility(); });
-panel.querySelector('[data-a11y="motion"]').addEventListener("change", (event) => {
-  try {
-    if (event.target.checked) localStorage.setItem(motionKey, "off");
-    else localStorage.removeItem(motionKey);
-  } catch {}
+panel.querySelectorAll("[data-a11y]").forEach((input) => input.addEventListener("change", () => {
+  const pref = input.dataset.a11y;
+  if (pref === "textScale") a11y.textScale = Number(input.value);
+  else if (pref === "contrast") a11y.contrast = input.value;
+  else if (input.type === "checkbox") a11y[pref] = input.checked;
   applyAccessibility();
-});
-panel.querySelector("[data-a11y-reset]").addEventListener("click", () => {
-  a11y = { size: 0, contrast: false, underline: false };
-  try { localStorage.removeItem(motionKey); } catch {}
-  applyAccessibility();
-});
+}));
+panel.querySelector("[data-a11y-reset]").addEventListener("click", () => { a11y = { ...A11Y_DEFAULT }; applyAccessibility(); });
+const readingGuide = document.createElement("div");
+readingGuide.className = "a11y-reading-guide";
+readingGuide.setAttribute("aria-hidden", "true");
+document.body.append(readingGuide);
+document.addEventListener("pointermove", (event) => {
+  if (a11y.readingGuide) readingGuide.style.top = `${event.clientY + 14}px`;
+}, { passive: true });
 reduceMotionQuery.addEventListener("change", applyAccessibility);
 applyAccessibility();
 

@@ -402,7 +402,7 @@ const pages = [
       sections: [
         {
           h: "משיגים את הדוח התקופתי",
-          p: "מבקשים מסוכן הביטוח או מהיועץ את הדוח התקופתי: פנסיה, קרן השתלמות, קופת גמל והביטוחים שבהם. זה לא דוח המסלקה הפנסיונית, ש-Penny עדיין לא קוראת.",
+          p: "מבקשים מסוכן הביטוח או מהיועץ את הדוח התקופתי: פנסיה, קרן השתלמות, קופת גמל והביטוחים שבהם. זה דוח שונה מדוח המסלקה: Penny מייבאת דוח סוכן כ-JSON ולא קוראת ישירות את דוח המסלקה.",
         },
         {
           h: "ממירים אותו ל-JSON",
@@ -437,7 +437,7 @@ const pages = [
       ],
       know: [
         "הייבוא נבדק מול הסיכום של הדוח עצמו: אם סכום המוצרים לא מתאים לסך החיסכון, הקובץ נדחה ושום דבר לא נכנס.",
-        "קריאה אוטומטית של דוח המסלקה הפנסיונית עדיין בתוכנית העבודה. בינתיים יש במחשבונים מדריך לקריאת הדוח.",
+        "Penny לא מייבאת ישירות דוח מהמסלקה הפנסיונית. אפשר לייבא דוח סוכן כקובץ JSON; יש מדריך נפרד לקריאת דוח המסלקה.",
         "ההשוואה לשוק היא הערכה, לא ייעוץ פנסיוני.",
         "הקובץ נקרא ונשמר על המחשב שלכם, ושום דבר ממנו לא יוצא החוצה.",
       ],
@@ -465,7 +465,7 @@ const pages = [
       sections: [
         {
           h: "Get the periodic report",
-          p: "Ask your insurance agent or advisor for the periodic report: pension, study fund, provident fund and the insurance in them. This is not the pension clearing-house report, which Penny doesn't read yet.",
+          p: "Ask your insurance agent or advisor for the periodic report: pension, study fund, provident fund and the insurance in them. This differs from the pension clearing-house report: Penny imports an agent's report as JSON, but does not read clearing-house reports directly.",
         },
         {
           h: "Turn it into JSON",
@@ -500,7 +500,7 @@ const pages = [
       ],
       know: [
         "The import is checked against the report's own summary: if the products don't add up to the total savings, the file is refused and nothing is imported.",
-        "Reading the pension clearing-house report automatically is still on the roadmap. For now the calculators include a guide to reading it.",
+        "Penny does not import pension clearing-house reports directly. You can import an agent's report as JSON; a separate guide explains how to read a clearing-house report.",
         "The comparison with the market is an estimate, not pension advice.",
         "The file is read and stored on your computer, and none of it leaves.",
       ],
