@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI and MCP · Penny</title>
-<meta name="description" content="AI on your terms in Penny: local with Ollama, Claude with your own key, a CLI agent you already have, or no AI at all. It sorts transactions, answers questions, and there is a read-only MCP server.">
+<meta name="description" content="AI on your terms in Penny: local Ollama, Claude or OpenAI with your API key, four supported CLI agents, or no AI at all. It sorts transactions and answers questions; the separate MCP server is read-only.">
 <meta property="og:title" content="AI and MCP · Penny">
-<meta property="og:description" content="AI on your terms in Penny: local with Ollama, Claude with your own key, a CLI agent you already have, or no AI at all. It sorts transactions, answers questions, and there is a read-only MCP server.">
+<meta property="og:description" content="AI on your terms in Penny: local Ollama, Claude or OpenAI with your API key, four supported CLI agents, or no AI at all. It sorts transactions and answers questions; the separate MCP server is read-only.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141a'/%3E%3Crect x='10' y='11' width='4' height='10' rx='2' fill='white'/%3E%3Crect x='18' y='11' width='4' height='10' rx='2' fill='white'/%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fonts/assistant-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
@@ -86,9 +86,9 @@
   <section class="step tint">
     <div class="wrap narrow">
       <div class="copy">
-        <h2>Four ways, and you choose</h2>
+        <h2>Seven AI options. You choose.</h2>
         <p>You can change provider at any time in Settings.</p>
-        <ul class="ticks"><li>Ollama: runs on your computer, free, and models download from inside the app</li><li>Claude: in the cloud, with your own API key</li><li>A CLI agent you already have, such as Claude Code, Codex or Gemini CLI, in read-only mode</li><li>No AI: the dictionary and your rules</li></ul>
+        <ul class="ticks"><li>Ollama: runs on your computer, free, and models download from inside the app</li><li>Claude or OpenAI: direct API connection with your own key</li><li>Codex CLI and Gemini CLI: use the tool's account and settings; data goes to OpenAI or Google</li><li>OpenCode or Kilo Code: use the model provider configured in the tool; all tool actions are denied</li><li>No AI: your dictionary and rules keep working</li></ul>
       </div>
     </div>
   </section>
@@ -133,7 +133,7 @@
   <section id="know">
     <div class="wrap narrow">
       <h2>Good to know</h2>
-      <ul class="ticks"><li>With Ollama or no AI, nothing leaves the computer. With a cloud provider, the transactions to sort are sent to it.</li><li>Cloud AI costs a fraction of a shekel per sync, paid straight to the provider.</li><li>The MCP server works only while the app is running, and is not available when the app has separate user accounts.</li></ul>
+      <ul class="ticks"><li>With Ollama or no AI, nothing leaves the computer. With a cloud provider, the transactions to sort are sent to it.</li><li>Costs depend on your choice: Claude and OpenAI API usage is billed at the provider's rates; CLI tools follow their account and plan; Ollama runs locally.</li><li>The MCP server works only while the app is running, and is not available when the app has separate user accounts.</li></ul>
     </div>
   </section>
 
