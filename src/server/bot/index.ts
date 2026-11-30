@@ -1,6 +1,6 @@
 import "server-only";
 
-import { Bot } from "grammy";
+import { Bot, InputFile, type Context } from "grammy";
 import {
   handleCommand,
   splitMessage,
@@ -23,7 +23,13 @@ import { createUpdateNotifier, HOW_TO_UPDATE } from "../update/check";
 import { currentInstall, latestUpdate, updatesEnabled } from "../update/latest";
 import { redactError } from "../lib/redact";
 import { getGlobalSetting, setGlobalSetting } from "../db/queries/settings";
-import { digestDue, israelClock } from "@/lib/digest-schedule";
+import { intakeTelegramFile, inboxCallback } from "./inbox";
+import { insightCallback, todayCard, agendaCard, coverageCard, moreCard } from "./today";
+import { answerForTelegram } from "./ask";
+import { accountantFile } from "./business";
+import { sendScheduledDigest } from "./digest";
+import { buildCoachDigest } from "../coach/digest";
+import { botLocale, txt } from "./format";
 
 declare global {
   var __pennyBot: Bot | undefined;
@@ -33,6 +39,21 @@ declare global {
 
 // One persistent "menu" key; everything else lives in inline tabs on the card.
 const KEYBOARD = { keyboard: [[{ text: MENU_LABEL }]], resize_keyboard: true, is_persistent: true };
+
+const RATE: { chatId: number; stamps: number[] } = { chatId: 0, stamps: [] };
+
+/** A light per-chat cap; Telegram itself also throttles, but a stuck key should not flood a model. */
+function allowChat(chatId: number, limit = 20, windowMs = 60_000): boolean {
+  const now = Date.now();
+  if (RATE.chatId !== chatId) {
+    RATE.chatId = chatId;
+    RATE.stamps = [];
+  }
+  RATE.stamps = RATE.stamps.filter((stamp) => now - stamp < windowMs);
+  if (RATE.stamps.length >= limit) return false;
+  RATE.stamps.push(now);
+  return true;
+}
 
 const cmdOf = (text: string) => text.trim().split(/\s+/)[0].toLowerCase().replace(/@.*$/, "");
 
@@ -90,12 +111,46 @@ export function startBot(): void {
       await ctx.reply(APP_LOCKED_MESSAGE);
       return;
     }
+    if (ctx.chat.id === chatId && !allowChat(ctx.chat.id)) return;
     if (ctx.chat.id === chatId && !text.startsWith("/")) {
       const card = smsCard(text, israelToday());
       if (card) {
         await ctx.reply(card.text, { reply_markup: card.markup });
         return;
       }
+      const ws = listAllWorkspaceIds()[0];
+      if (ws === undefined) return;
+      const answer = await answerForTelegram(ws, text).catch(() => null);
+      if (answer) {
+        for (const part of splitMessage(answer))
+          await ctx.reply(part, { parse_mode: "HTML", reply_markup: menuMarkup() });
+      }
+      return;
+    }
+    const ws = listAllWorkspaceIds()[0];
+    if (ctx.chat.id === chatId && ws !== undefined && cmdOf(text) === "/accountant") {
+      try {
+        const file = accountantFile(ws);
+        await ctx.replyWithDocument(new InputFile(file.buffer, file.filename));
+      } catch {
+        await ctx.reply(
+          txt(
+            botLocale(),
+            "אין עדיין נתונים עסקיים לחבילה. הפעילו מצב עסקי וסמנו תנועות.",
+            "No business data yet. Enable business mode and tag transactions.",
+          ),
+        );
+      }
+      return;
+    }
+    if (ctx.chat.id === chatId && ws !== undefined && cmdOf(text) === "/today") {
+      const digest = await buildCoachDigest(ws, israelToday());
+      const card = todayCard(digest, getHideAmounts());
+      await ctx.reply(card.text, {
+        parse_mode: "HTML",
+        reply_markup: card.markup ?? menuMarkup("/today"),
+      });
+      return;
     }
     if (ctx.chat.id === chatId && cmdOf(text) === "/categorize") {
       const ws = listAllWorkspaceIds()[0];
@@ -114,6 +169,28 @@ export function startBot(): void {
       });
   });
 
+  const onFile = async (ctx: Context) => {
+    const { chatId } = getBotConfig();
+    if (!chatId || ctx.chat?.id !== chatId) return;
+    if (isKeyLocked()) {
+      await ctx.reply(APP_LOCKED_MESSAGE);
+      return;
+    }
+    if (!allowChat(chatId)) return;
+    const ws = listAllWorkspaceIds()[0];
+    if (ws === undefined) return;
+    const card = await intakeTelegramFile(ctx, ws);
+    if (!card) return;
+    const parts = splitMessage(card.text);
+    for (const [i, part] of parts.entries())
+      await ctx.reply(part, {
+        parse_mode: "HTML",
+        reply_markup: i === parts.length - 1 ? (card.markup ?? menuMarkup("/inbox")) : undefined,
+      });
+  };
+  bot.on("message:document", onFile);
+  bot.on("message:photo", onFile);
+
   bot.on("callback_query:data", async (ctx) => {
     const { chatId } = getBotConfig();
     const data = ctx.callbackQuery.data;
@@ -121,6 +198,26 @@ export function startBot(): void {
     if (!chatId || ctx.chat?.id !== chatId) return ctx.answerCallbackQuery();
     if (isKeyLocked())
       return ctx.answerCallbackQuery({ text: APP_LOCKED_MESSAGE, show_alert: true });
+    if (!allowChat(chatId))
+      return ctx.answerCallbackQuery({ text: "Too many requests", show_alert: true });
+    if (data.startsWith("d1:") || data.startsWith("i1:")) {
+      const ws = listAllWorkspaceIds()[0];
+      if (ws === undefined) return ctx.answerCallbackQuery();
+      const result = data.startsWith("d1:")
+        ? await inboxCallback(ws, data)
+        : await insightCallback(ws, data);
+      if (!result) return ctx.answerCallbackQuery();
+      await ctx.answerCallbackQuery(
+        result.alert ? { text: result.alert, show_alert: true } : undefined,
+      );
+      await ctx
+        .editMessageText(result.text, {
+          parse_mode: "HTML",
+          reply_markup: result.markup ?? menuMarkup(),
+        })
+        .catch(ignoreUnchanged);
+      return;
+    }
     if (data.startsWith(CAT_PREFIX)) {
       const ws = listAllWorkspaceIds()[0];
       const card = ws === undefined ? null : categorizeAction(ws, data, getHideAmounts());
@@ -140,6 +237,32 @@ export function startBot(): void {
     if (!data.startsWith(MENU_PREFIX)) return ctx.answerCallbackQuery();
     const cmd = data.slice(MENU_PREFIX.length);
     await ctx.answerCallbackQuery(cmd === "/sync" ? { text: "מסנכרן…" } : undefined);
+    const ws = listAllWorkspaceIds()[0];
+    if (ws !== undefined && ["/today", "/agenda", "/coverage", "/more"].includes(cmd)) {
+      const digest = await buildCoachDigest(ws, israelToday());
+      const card =
+        cmd === "/today"
+          ? todayCard(digest, getHideAmounts())
+          : cmd === "/agenda"
+            ? agendaCard(digest)
+            : cmd === "/coverage"
+              ? coverageCard(digest)
+              : moreCard();
+      await ctx
+        .editMessageText(card.text, {
+          parse_mode: "HTML",
+          reply_markup: card.markup ?? menuMarkup(cmd),
+        })
+        .catch(ignoreUnchanged);
+      return;
+    }
+    if (cmd === "/inbox") {
+      const { listInbox } = await import("../documents/repository");
+      const { inboxListText } = await import("./inbox");
+      const text = ws === undefined ? "" : inboxListText(ws, listInbox(ws, { limit: 20 }));
+      await ctx.editMessageText(text, { reply_markup: menuMarkup(cmd) }).catch(ignoreUnchanged);
+      return;
+    }
     const edit = (text: string) =>
       ctx.editMessageText(text, { reply_markup: menuMarkup(cmd) }).catch(ignoreUnchanged);
     if (cmd === "/sync") await edit("⟳ מסנכרן…");
@@ -163,13 +286,18 @@ export function startBot(): void {
   if (!globalThis.__pennyDigest) {
     globalThis.__pennyDigest = true;
     setInterval(() => {
-      void sendDigest().catch((err) => console.error("[digest]", redactError(err)));
+      const { chatId } = getBotConfig();
+      const ws = listAllWorkspaceIds()[0];
+      const current = globalThis.__pennyBot;
+      if (current && chatId && ws !== undefined)
+        void sendScheduledDigest(current, chatId, ws).catch((err) =>
+          console.error("[digest]", redactError(err)),
+        );
       void sendBillReminders().catch((err) => console.error("[bills]", redactError(err)));
     }, 15 * 60_000).unref();
   }
 }
 
-const DIGEST_SENT = "telegram_digest_sent";
 const BILLS_SENT = "telegram_bill_reminders_sent";
 
 /** Bills due within the reminder window, each sent once; amounts follow the "hide amounts" switch. */
@@ -203,22 +331,6 @@ async function sendBillReminders(): Promise<void> {
 }
 
 /** Sunday, Tuesday and Thursday mornings: the full snapshot, unasked. Remembers the day so a restart doesn't resend it. */
-async function sendDigest(): Promise<void> {
-  const { chatId } = getBotConfig();
-  const bot = globalThis.__pennyBot;
-  if (!bot || !chatId || isKeyLocked() || !digestDue(new Date(), getGlobalSetting(DIGEST_SENT)))
-    return;
-  setGlobalSetting(DIGEST_SENT, israelClock(new Date()).date);
-  const out = await reply("/full", chatId, chatId);
-  if (!out) return;
-  const parts = splitMessage(`🗓️ סיכום ביניים\n\n${out}`);
-  for (const [i, part] of parts.entries())
-    await bot.api.sendMessage(
-      chatId,
-      part,
-      i === parts.length - 1 ? { reply_markup: menuMarkup() } : undefined,
-    );
-}
 
 /** Right after a sync: tells the linked chat about new expenses, in context. Silent when locked or nothing new. */
 export async function sendSpendFeedback(since: string): Promise<void> {

@@ -33,6 +33,7 @@ export interface BusinessRow {
   charged: number;
   business: number;
   pct: number;
+  kind: "expense" | "income";
 }
 
 export interface BusinessReport {
@@ -110,7 +111,7 @@ export function getBusinessReport(workspaceId: number, from: string, to: string)
   const rows = db
     .prepare(
       `SELECT substr(t.date, 1, 10) AS date, t.description, t.account_number AS account, COALESCE(c.name, '') AS category,
-              t.charged_amount AS charged, ROUND(t.charged_amount - t.personal_amount, 2) AS business
+              t.charged_amount AS charged, ROUND(t.charged_amount - t.personal_amount, 2) AS business, t.kind
        ${BASE}
        ORDER BY t.date DESC, t.id DESC LIMIT 5000`,
     )

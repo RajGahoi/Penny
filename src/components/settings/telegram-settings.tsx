@@ -16,12 +16,18 @@ import {
   SettingRow,
 } from "@/components/settings/section-shell";
 
+interface DigestSettings {
+  daily: { enabled: boolean; time: string };
+  weekly: { enabled: boolean; weekday: number; time: string };
+}
+
 interface Status {
   connected: boolean;
   linked: boolean;
   username: string | null;
   code: string | null;
   hideAmounts: boolean;
+  digest: DigestSettings;
 }
 
 const call = async (method: string, body?: unknown): Promise<Status> => {
@@ -62,6 +68,11 @@ export function TelegramSettings() {
     onSuccess: (d) => qc.setQueryData(["telegram"], d),
   });
   const s = status.data;
+  const digest = useMutation({
+    mutationFn: (patch: Partial<DigestSettings>) =>
+      call("PATCH", { digest: { ...s!.digest, ...patch } }),
+    onSuccess: (d) => qc.setQueryData(["telegram"], d),
+  });
 
   return (
     <SectionShell title={t("title")} description={t("description")} icon={<Send aria-hidden />}>
@@ -78,6 +89,72 @@ export function TelegramSettings() {
                 onCheckedChange={(on) => hide.mutate(on)}
                 disabled={hide.isPending}
               />
+            </SettingRow>
+            <SettingRow label={t("dailyDigest")} hint={t("dailyDigestHint")} htmlFor="tg-daily">
+              <div className="flex items-center gap-2">
+                <Input
+                  type="time"
+                  value={s.digest.daily.time}
+                  onChange={(event) =>
+                    digest.mutate({
+                      daily: { ...s.digest.daily, time: event.target.value || "09:00" },
+                    })
+                  }
+                  className="h-9 w-28"
+                  dir="ltr"
+                  aria-label={t("dailyDigest")}
+                />
+                <Switch
+                  id="tg-daily"
+                  checked={s.digest.daily.enabled}
+                  onCheckedChange={(on) =>
+                    digest.mutate({ daily: { ...s.digest.daily, enabled: on } })
+                  }
+                  disabled={digest.isPending}
+                />
+              </div>
+            </SettingRow>
+            <SettingRow label={t("weeklyDigest")} hint={t("weeklyDigestHint")} htmlFor="tg-weekly">
+              <div className="flex items-center gap-2">
+                <select
+                  value={s.digest.weekly.weekday}
+                  onChange={(event) =>
+                    digest.mutate({
+                      weekly: { ...s.digest.weekly, weekday: Number(event.target.value) },
+                    })
+                  }
+                  className="h-9 rounded-lg border border-input bg-background px-2 text-sm"
+                  aria-label={t("weeklyDigest")}
+                >
+                  {t("weekdays")
+                    .split(",")
+                    .map((day, index) => (
+                      <option key={day} value={index}>
+                        {day}
+                      </option>
+                    ))}
+                </select>
+                <Input
+                  type="time"
+                  value={s.digest.weekly.time}
+                  onChange={(event) =>
+                    digest.mutate({
+                      weekly: { ...s.digest.weekly, time: event.target.value || "10:00" },
+                    })
+                  }
+                  className="h-9 w-28"
+                  dir="ltr"
+                  aria-label={t("weeklyDigest")}
+                />
+                <Switch
+                  id="tg-weekly"
+                  checked={s.digest.weekly.enabled}
+                  onCheckedChange={(on) =>
+                    digest.mutate({ weekly: { ...s.digest.weekly, enabled: on } })
+                  }
+                  disabled={digest.isPending}
+                />
+              </div>
             </SettingRow>
             <div className="pt-1">
               <Button

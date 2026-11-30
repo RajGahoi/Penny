@@ -4,6 +4,30 @@ All notable changes to Penny. Versions follow [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-30
+
+Autopilot: a zero-effort month, a proactive coach and a business mode, with Telegram as a
+second surface.
+
+- **Document Inbox** (`/inbox`) reads CSV/XLSX statements and pension JSON/CSV locally, extracts
+  PDF text locally and offers AI only with per-file consent. Review shows field confidence,
+  evidence and warnings; nothing is written before approval. Approval is idempotent, files are
+  deduplicated by SHA-256 and removing a pending proposal removes its local file.
+- **Financial calendar** (`/calendar`) merges bills, renewals, goals, planned items, tax/VAT
+  deadlines and custom reminders, each with its source and as-of date.
+- **Today** (`/today`) is an opt-in landing surface (`PENNY_AUTOPILOT=1`): one evidence-backed
+  action, inbox count, the next 30 days, coverage gaps and business tasks. The existing dashboard
+  remains the default at `/`.
+- **Coach** records planned/done/outcome decisions and sends one daily action plus a weekly
+  review, with quiet hours, user-selected times and database-backed sent state.
+- **Business mode**: profile, VAT estimate (inclusive or exclusive), reserve, VAT/tax deadlines
+  and an accountant CSV/JSON with rows, summary, reserve and document manifest.
+- **Telegram**: owner-only file intake (the chat copy is deleted after local storage), document
+  approve/reject with the same apply service, `/today`, `/inbox`, `/agenda`, `/coverage`,
+  insight actions, `/ask`, `/find`, `/vat`, `/deadlines`, `/business` and `/accountant`.
+- New migrations `092_document_inbox`, `093_calendar_reminders`, `094_decision_log` and
+  `095_document_inbox_ai`; inbox files are included in backup, restore and wipe coverage.
+
 ## [0.7.0] - 2026-11-27
 
 Eight database migrations since 0.5.0: `081_import_v2` (accounts, import batches/rows, pending

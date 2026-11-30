@@ -9,12 +9,15 @@ import {
   setHideAmounts,
 } from "@/server/bot/config";
 import { restartBot } from "@/server/bot";
+import { getDigestSettings, setDigestSettings } from "@/server/bot/digest";
+import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { demoBlockedResponse } from "@/server/demo/guard";
 
 export const dynamic = "force-dynamic";
 
 /** Never returns the token itself. */
-export const GET = handle("telegram", async () => {
+export const GET = handle("telegram", async (request: Request) => {
+  const workspaceId = getWorkspaceIdFromRequest(request);
   const { token, chatId, username, code } = getBotConfig();
   return NextResponse.json({
     connected: !!token,
@@ -22,6 +25,7 @@ export const GET = handle("telegram", async () => {
     username,
     code: chatId ? null : code,
     hideAmounts: getHideAmounts(),
+    digest: getDigestSettings(workspaceId),
   });
 });
 
@@ -44,19 +48,28 @@ export const POST = handle("telegram", async (request: Request) => {
   if (!me?.username) return NextResponse.json({ error: "rejected" }, { status: 400 });
   saveBot(token.trim(), me.username);
   await restartBot();
-  return GET();
+  return GET(request);
 });
 
-export const DELETE = handle("telegram", async () => {
+export const DELETE = handle("telegram", async (request: Request) => {
   clearBot();
   await restartBot();
-  return GET();
+  return GET(request);
 });
 
 export const PATCH = handle("telegram", async (request: Request) => {
-  const { hideAmounts } = (await request.json().catch(() => ({}))) as { hideAmounts?: unknown };
-  if (typeof hideAmounts !== "boolean")
+  const workspaceId = getWorkspaceIdFromRequest(request);
+  const body = (await request.json().catch(() => ({}))) as {
+    hideAmounts?: unknown;
+    digest?: unknown;
+  };
+  if (body.hideAmounts === undefined && body.digest === undefined)
     return NextResponse.json({ error: "invalid" }, { status: 400 });
-  setHideAmounts(hideAmounts);
-  return GET();
+  if (body.hideAmounts !== undefined) {
+    if (typeof body.hideAmounts !== "boolean")
+      return NextResponse.json({ error: "invalid" }, { status: 400 });
+    setHideAmounts(body.hideAmounts);
+  }
+  if (body.digest !== undefined) setDigestSettings(workspaceId, body.digest);
+  return GET(request);
 });
