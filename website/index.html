@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(localStorage.getItem("penny.site.motion")==="off")d.classList.add("motion-off")}catch(e){}})()</script>
 <script src="lang.js"></script>
-<link rel="stylesheet" href="styles.css?v=0.5.0-47">
+<link rel="stylesheet" href="styles.css?v=0.5.0-48">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.png">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/">
@@ -204,7 +204,7 @@
           <ul class="ticks"><li><b>תור "לבדיקה"</b> לתנועות חדשות, עם התחשבנויות בנפרד</li><li><b>כללים אוטומטיים</b> לבתי עסק שחוזרים</li><li><b>למה ההוצאות השתנו</b> לעומת החודש שעבר, לפי בית עסק: מחיר, כמות, משהו חדש או חד-פעמי</li></ul>
           <a class="btn btn-ghost" href="https://penny-finance-demo.vercel.app/transactions">לפתוח את המסך הזה בדפדפן</a>
         </div>
-        <div class="window"><a class="shot" href="demo/he/transactions.webp"><picture><source media="(max-width: 540px)" srcset="assets/shots/he/m-transactions.webp"><img src="demo/he/transactions.webp" width="1440" height="900" alt="תנועות מקובצות לפי שבוע, כל אחת עם הקטגוריה שלה" loading="lazy" decoding="async"></picture></a></div>
+        <div class="window"><a class="shot" data-preview-shot aria-haspopup="dialog" href="demo/he/transactions.webp"><picture><source media="(max-width: 540px)" srcset="assets/shots/he/m-transactions.webp"><img src="demo/he/transactions.webp" width="1440" height="900" alt="תנועות מקובצות לפי שבוע, כל אחת עם הקטגוריה שלה" loading="lazy" decoding="async"></picture><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>הגדלת צילום המסך</span></a></div>
       </div>
       <div class="spread panel" role="tabpanel" id="p-1" aria-labelledby="t-1" tabindex="0" hidden>
         <div class="copy">
@@ -213,7 +213,7 @@
           <ul class="ticks"><li><b>קצב לכל קטגוריה</b>, כדי לראות בעיה כבר באמצע החודש</li><li><b>מעטפות ותצוגת 50/30/20</b></li><li><b>סיכומים</b> לחודש, רבעון, חצי שנה ושנה, עם שיעור חיסכון</li></ul>
           <a class="btn btn-ghost" href="https://penny-finance-demo.vercel.app/budget">לפתוח את המסך הזה בדפדפן</a>
         </div>
-        <div class="window"><a class="shot" href="demo/he/budget.webp"><picture><source media="(max-width: 540px)" srcset="assets/shots/he/m-budget.webp"><img src="demo/he/budget.webp" width="1440" height="900" alt="תקציב לפי קטגוריה, עם קצב ההוצאה" loading="lazy" decoding="async"></picture></a></div>
+        <div class="window"><a class="shot" data-preview-shot aria-haspopup="dialog" href="demo/he/budget.webp"><picture><source media="(max-width: 540px)" srcset="assets/shots/he/m-budget.webp"><img src="demo/he/budget.webp" width="1440" height="900" alt="תקציב לפי קטגוריה, עם קצב ההוצאה" loading="lazy" decoding="async"></picture><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>הגדלת צילום המסך</span></a></div>
       </div>
       <div class="spread panel" role="tabpanel" id="p-2" aria-labelledby="t-2" tabindex="0" hidden>
         <div class="copy">
@@ -222,7 +222,7 @@
           <ul class="ticks"><li><b>חיובים קבועים ומנויים</b>, שנמצאים לבד</li><li><b>תשלומים שנותרו</b> והוצאות מתוכננות</li><li><b>כסף על השולחן:</b> סכום שנתי אחד לדמי ניהול גבוהים בפנסיה, ביטוח כפול, עמלות בנק והחזר מס שאולי מגיע לכם</li></ul>
           <a class="btn btn-ghost" href="https://penny-finance-demo.vercel.app/overview?tab=ahead">לפתוח את המסך הזה בדפדפן</a>
         </div>
-        <div class="window"><a class="shot" href="assets/shots/he/ahead.webp"><img src="assets/shots/he/ahead.webp" width="1440" height="900" alt="מה צפוי: חיובים קרובים בלוח שנה" loading="lazy" decoding="async"></a></div>
+        <div class="window"><a class="shot" data-preview-shot aria-haspopup="dialog" href="assets/shots/he/ahead.webp"><img src="assets/shots/he/ahead.webp" width="1440" height="900" alt="מה צפוי: חיובים קרובים בלוח שנה" loading="lazy" decoding="async"><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>הגדלת צילום המסך</span></a></div>
       </div>
       <div class="spread panel" role="tabpanel" id="p-3" aria-labelledby="t-3" tabindex="0" hidden>
         <div class="copy">
@@ -231,7 +231,7 @@
           <ul class="ticks"><li><b>פרופילים למשפחה:</b> משק בית אחד משותף, ולכל אחד הסידור שלו</li><li><b>מצב פרטיות</b> מסתיר את כל הסכומים בלחיצה</li><li><b>תפריט נגישות</b> (Alt+A), בהתאם לת"י 5568 ו-WCAG 2.2 AA</li></ul>
           <a class="btn btn-ghost" href="https://penny-finance-demo.vercel.app/">לפתוח את המסך הזה בדפדפן</a>
         </div>
-        <div class="window"><a class="shot" href="demo/he/home.webp"><picture><source media="(max-width: 540px)" srcset="assets/shots/he/m-home.webp"><img src="demo/he/home.webp" width="1440" height="900" alt="לוח הבית" loading="lazy" decoding="async"></picture></a></div>
+        <div class="window"><a class="shot" data-preview-shot aria-haspopup="dialog" href="demo/he/home.webp"><picture><source media="(max-width: 540px)" srcset="assets/shots/he/m-home.webp"><img src="demo/he/home.webp" width="1440" height="900" alt="לוח הבית" loading="lazy" decoding="async"></picture><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>הגדלת צילום המסך</span></a></div>
       </div>
     </div>
   </section>
@@ -332,7 +332,7 @@
             <ul class="ticks"><li><b>שווי נקי לאורך זמן</b> מנכסים והתחייבויות</li><li><b>הלוואות</b> עם ההתקדמות שלהן ודירוג האשראי</li><li><b>עצמאות כלכלית:</b> מתי ההשקעות יכסו את ההוצאות</li></ul>
             <a class="feat-more" href="feature-net-worth-goals.html">לניהול שווי נקי</a>
           </div>
-          <a class="shot" href="assets/shots/he/fi.webp"><img src="assets/shots/he/fi.webp" width="1440" height="900" alt="שווי נקי ועצמאות כלכלית לאורך זמן" loading="lazy" decoding="async"></a>
+          <a class="shot" data-preview-shot aria-haspopup="dialog" href="assets/shots/he/fi.webp"><img src="assets/shots/he/fi.webp" width="1440" height="900" alt="שווי נקי ועצמאות כלכלית לאורך זמן" loading="lazy" decoding="async"><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>הגדלת צילום המסך</span></a>
         </article>
         <article class="spread story flip" data-reveal>
           <div class="copy">
@@ -341,7 +341,7 @@
             <ul class="ticks"><li><b>אחזקות</b> עם קניות ומכירות</li><li><b>פיזור</b> לפי סוג ומטבע, בהשוואה למדדים</li><li><b>שוקי חו"ל ומטבעות</b> במקום אחד</li></ul>
             <a class="feat-more" href="feature-investments-markets.html">לניהול השקעות</a>
           </div>
-          <a class="shot" href="assets/shots/he/investments.webp"><img src="assets/shots/he/investments.webp" width="1440" height="900" alt="השקעות, פיזור ושווי נקי" loading="lazy" decoding="async"></a>
+          <a class="shot" data-preview-shot aria-haspopup="dialog" href="assets/shots/he/investments.webp"><img src="assets/shots/he/investments.webp" width="1440" height="900" alt="השקעות, פיזור ושווי נקי" loading="lazy" decoding="async"><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>הגדלת צילום המסך</span></a>
         </article>
       </div>
       <div class="coverage-methods picture-links"><a href="feature-pension-savings.html"><b>פנסיה</b><span>יתרות, הפקדות ודמי ניהול</span></a><a href="feature-household-profiles.html"><b>משק בית</b><span>פרופילים והוצאות משותפות</span></a><a href="feature-insurance-family-document.html"><b>ביטוח</b><span>פוליסות, חידושים ומסמכים</span></a></div>
@@ -492,20 +492,12 @@
     </div>
   </section>
 
-  <section id="why">
+  <section id="why" class="compare-entry">
     <div class="wrap">
-      <div class="head" data-reveal>
-        <h2>מה שונה ב-Penny.</h2>
-        <p>רוב אפליקציות הכסף בישראל הן שירות בענן במנוי חודשי. Penny בנויה אחרת.</p>
+      <div class="compare-callout">
+        <div><h2>האם Penny מתאימה למשק הבית שלכם?</h2><p>השוו חיבור לבנקים, התקנה וגישה מהטלפון לפני שבוחרים. בטבלה תמצאו גם מגבלות, כמו הצורך להשאיר את המחשב דולק לגישה מרחוק.</p></div>
+        <div class="cta"><a class="btn btn-primary" href="compare.html">השוואת כלים</a><a class="btn btn-ghost" href="compare.html#limits">מה עדיין מוגבל ב־Penny</a></div>
       </div>
-      <div class="feat-grid" data-reveal>
-        <article class="feat" data-reveal-item><h3>חינם, בלי מנוי</h3><p>0 ₪ לחודש ו-0 ₪ לשנה, בלי גרסה בתשלום. באפליקציות המנוי שבדקנו המחיר נע בין 19 ₪ ל-55 ₪ לחודש.</p></article>
-        <article class="feat" data-reveal-item><h3>הנתונים אצלכם</h3><p>התנועות, היתרות והסיסמאות נשמרות על המחשב שלכם. בשאר המוצרים שבדקנו הם נשמרים אצל החברה.</p></article>
-        <article class="feat" data-reveal-item><h3>קוד פתוח</h3><p>כל שורה פתוחה לבדיקה בגיטהאב. אף אחד מהמוצרים האחרים שבדקנו אינו קוד פתוח.</p></article>
-      </div>
-      <p class="note">ומה אחרים עושים טוב יותר: חיבור לבנק בבנקאות פתוחה מורשית בלי למסור סיסמה, ואפליקציה לטלפון שעובדת גם כשהמחשב כבוי.</p>
-      <div class="gh-line" data-gh-stats hidden><a href="https://github.com/Sergey-Bar/Penny">GitHub</a><span><span class="fact">★ <b data-gh="stars"></b> כוכבים</span><span class="fact"><b data-gh="downloads"></b> הורדות</span><span class="fact">גרסה <b data-gh="version"></b></span></span></div>
-      <div class="cta after"><a class="btn btn-ghost" href="compare.html">להשוואה המלאה, מוצר מול מוצר</a><a href="compare.html#limits">מה עוד לא מספיק טוב אצלנו</a></div>
     </div>
   </section>
 
@@ -564,11 +556,19 @@
 
   <section class="closing">
     <div class="wrap">
-      <h2>רוצים לראות קודם עם משק בית לדוגמה?</h2>
-      <p>גרסת ההתנסות היא האפליקציה המלאה, רצה בדפדפן, עם שנה של תנועות, תקציבים, פנסיה ויעדים מומצאים. בלי הרשמה, ושום דבר לא מגיע לבנק, לספק AI או לטלגרם.</p>
+      <h2>נסו את Penny בדפדפן</h2>
+      <p>הכירו את האפליקציה עם תנועות, תקציבים ויתרות פנסיה של משק בית לדוגמה. אין צורך בחשבון.</p>
       <div class="cta"><a class="btn btn-primary" href="https://penny-finance-demo.vercel.app">לנסות בדפדפן</a><a class="btn btn-ghost" href="install.html">להתקנה</a></div>
     </div>
   </section>
+<dialog class="shot-dialog" id="shot-dialog" aria-labelledby="shot-title">
+  <div class="shot-dialog-bar">
+    <h2 id="shot-title">צילום מסך מהמוצר</h2>
+    <button type="button" class="shot-size" data-shot-size aria-pressed="false">גודל מקורי</button>
+    <form method="dialog"><button type="submit" class="tests-close" aria-label="סגירת צילום המסך" autofocus>×</button></form>
+  </div>
+  <div class="shot-frame" role="region" tabindex="0" aria-label="צילום מסך מהמוצר" dir="ltr"><img alt=""></div>
+</dialog>
 <dialog class="policy-dialog" id="policy-dialog" aria-labelledby="policy-title">
   <div class="policy-sheet">
     <header class="policy-header">
@@ -606,7 +606,7 @@
 <script type="module" src="site.js?v=0.5.0-33"></script>
 <script type="module" src="assets/reveal.js?v=0.5.0-47"></script>
 <script type="module" src="assets/life-preview.js?v=4"></script>
-<script type="module" src="assets/showcase.js?v=10"></script>
+<script type="module" src="assets/showcase.js?v=11"></script>
 <script type="module" src="assets/hub-live.js?v=0.5.0-43"></script>
 <script type="module" src="os-lead.js"></script>
 <script type="module" src="gh-stats.js"></script>

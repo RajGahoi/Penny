@@ -1989,3 +1989,50 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
 .plan-breakdown { display: grid; gap: 5px; padding: 0; margin: 0; list-style: none; }
 .plan-breakdown li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 10px; font-size: .83rem; color: var(--ink-2); }
 .plan-breakdown bdi { color: var(--ink-strong); font-weight: 600; }
+
+.home .shot[data-preview-shot] { position: relative; }
+.home .shot-zoom-label {
+  position: absolute;
+  inset-inline-end: 8px;
+  inset-block-end: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 9px;
+  background: var(--raised);
+  color: var(--ink);
+  font-size: .8rem;
+  font-weight: 600;
+}
+.shot-zoom-label svg { width: 16px; height: 16px; flex: none; }
+.home .shot:hover .shot-zoom-label { background: var(--accent-soft); }
+.shot-dialog {
+  width: min(1080px, calc(100% - 24px));
+  max-height: calc(100dvh - 28px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--raised);
+  color: var(--ink);
+}
+.shot-dialog::backdrop { background: rgb(9 13 20 / 65%); }
+.shot-dialog-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px; }
+.shot-dialog-bar h2 { flex: 1 1 220px; margin: 0; font-size: clamp(1rem, 2.6vw, 1.3rem); }
+.shot-size { min-height: 44px; border: 1px solid var(--line-strong); border-radius: 8px; padding-inline: 10px; color: var(--ink); background: var(--surface); font: inherit; cursor: pointer; }
+.shot-size[aria-pressed="true"] { background: var(--accent-soft); }
+.shot-frame { max-height: min(70dvh, 760px); overflow: auto; overscroll-behavior: contain; background: var(--paper); }
+.shot-frame img { display: block; margin-inline: auto; max-width: 100%; max-height: min(70dvh, 760px); }
+.shot-dialog.is-actual-size img { max-width: none; max-height: none; }
+.home .compare-entry { padding-block: clamp(34px, 7vw, 68px); }
+.compare-callout { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 24px; align-items: center; padding: clamp(16px, 4vw, 30px); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.compare-callout h2 { font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.2; margin: 0 0 8px; }
+.compare-callout p { color: var(--ink-2); margin: 0; max-width: 54ch; }
+@media (max-width: 900px) { .compare-callout { grid-template-columns: minmax(0, 1fr); } }
+
+@media (max-width: 560px) {
+  .shot-dialog-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .shot-dialog-bar form { grid-area: 1 / 2; }
+  .shot-size { justify-self: start; }
+}

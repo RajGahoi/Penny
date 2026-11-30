@@ -24,6 +24,36 @@ if (policy && vault) {
   });
 }
 
+const shotDialog = document.getElementById("shot-dialog");
+if (shotDialog && typeof shotDialog.showModal === "function") {
+  const preview = shotDialog.querySelector("img");
+  const title = shotDialog.querySelector("h2");
+  const frame = shotDialog.querySelector(".shot-frame");
+  const size = shotDialog.querySelector("[data-shot-size]");
+  for (const link of document.querySelectorAll("[data-preview-shot]")) {
+    link.addEventListener("click", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      const source = link.querySelector("img");
+      preview.src = source.currentSrc || link.href;
+      preview.alt = source.alt;
+      title.textContent = source.alt;
+      shotDialog.classList.remove("is-actual-size");
+      size.setAttribute("aria-pressed", "false");
+      shotDialog.showModal();
+      frame.scrollTo(0, 0);
+    });
+  }
+  size.addEventListener("click", () => {
+    const active = shotDialog.classList.toggle("is-actual-size");
+    size.setAttribute("aria-pressed", String(active));
+    frame.scrollTo(0, 0);
+  });
+  shotDialog.addEventListener("click", (event) => {
+    if (event.target === shotDialog) shotDialog.close();
+  });
+}
+
 if (privacyMap) {
   const svg = privacyMap.querySelector(".bm-lines");
   const core = privacyMap.querySelector(".bm-core");
