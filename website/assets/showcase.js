@@ -10,16 +10,58 @@ const vault = document.getElementById("sample-vault");
 if (vault) {
   const tabs = vault.querySelector(".vault-tabs");
   const wide = matchMedia("(min-width: 900px)");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const setOrientation = () => tabs.setAttribute("aria-orientation", wide.matches ? "vertical" : "horizontal");
   wide.addEventListener("change", setOrientation);
   setOrientation();
+
+  let activeTab = tabs.querySelector('[aria-selected="true"]');
+  let effects = [];
+  let inView = !("IntersectionObserver" in window);
+  let pending = true;
+
+  function playChart() {
+    effects.forEach((effect) => effect.cancel());
+    effects = [];
+    pending = !inView;
+    if (!inView || reduced.matches) return;
+
+    const panel = document.getElementById(activeTab.getAttribute("aria-controls"));
+    const timing = { duration: 720, easing: "cubic-bezier(.24,.68,.32,1)", fill: "backwards" };
+    const line = panel.querySelector(".vault-chart-line");
+    const bar = panel.querySelector(".vault-bar-primary");
+    const detail = panel.querySelector(".vault-chart-area, .vault-renewal-point");
+    if (line) effects.push(line.animate([
+      { strokeDasharray: "100", strokeDashoffset: "100" },
+      { strokeDasharray: "100", strokeDashoffset: "0" },
+    ], timing));
+    if (bar) effects.push(bar.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], timing));
+    if (detail) effects.push(detail.animate([{ opacity: 0 }, { opacity: 1 }], { ...timing, delay: 300, duration: 350 }));
+  }
+
+  new MutationObserver(() => {
+    const nextTab = tabs.querySelector('[aria-selected="true"]');
+    if (!nextTab || nextTab === activeTab) return;
+    activeTab = nextTab;
+    playChart();
+  }).observe(tabs, { attributes: true, subtree: true, attributeFilter: ["aria-selected"] });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= .35;
+      if (inView && pending) playChart();
+    }, { threshold: .35 }).observe(vault);
+  } else {
+    playChart();
+  }
+  reduced.addEventListener("change", () => effects.forEach((effect) => effect.cancel()));
 
   document.querySelector(".vault-cta")?.addEventListener("click", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     if (location.hash !== "#sample-vault") history.pushState(null, "", "#sample-vault");
-    vault.scrollIntoView({ block: "nearest" });
-    vault.querySelector('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
+    vault.scrollIntoView({ block: "start" });
+    activeTab.focus({ preventScroll: true });
+    playChart();
   });
 }
 
@@ -27,7 +69,7 @@ const policy = document.getElementById("policy-dialog");
 if (policy && vault) {
   vault.querySelector("[data-policy-open]")?.addEventListener("click", () => {
     for (const field of policy.querySelectorAll("[data-policy-value]")) {
-      field.textContent = vault.querySelector(`[data-scene-value="${field.dataset.policyValue}"]`).textContent;
+      field.textContent = vault.querySelector(`.vault-panel [data-scene-value="${field.dataset.policyValue}"]`).textContent;
     }
     policy.showModal();
   });

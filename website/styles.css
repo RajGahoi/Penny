@@ -1613,22 +1613,6 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
 @media (max-width: 540px) {
   .vault-scene-window { min-block-size: 76px; }
 }
-.vault-chart-signal {
-  fill: none;
-  stroke: var(--home-accent);
-  stroke-width: 3.2;
-  stroke-linecap: round;
-  stroke-dasharray: 6 106;
-  opacity: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.motion-off) .hero:not(.is-paused) .sample-vault:not(:has(:focus-visible)) .vault-panel:not([hidden]) .vault-chart-signal { animation: vault-chart-travel 4.6s ease-in-out infinite; }
-}
-@keyframes vault-chart-travel {
-  0% { stroke-dashoffset: 6; }
-  8%, 28% { opacity: .9; }
-  35%, 100% { stroke-dashoffset: -100; opacity: 0; }
-}
 .hub-route:has(.selection-pulse.is-traveling) .route-pulse { display: none; }
 
 @media (max-width: 360px) {
@@ -2118,6 +2102,7 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
   min-inline-size: 0;
 }
 .home .sample-vault {
+  scroll-margin-block-start: 12px;
   border-color: light-dark(#c2d3ec, #465779);
   background: light-dark(#fff, #15161d);
   box-shadow: light-dark(0 28px 54px -40px #183b7099, 0 24px 48px -36px #01040bdd);
@@ -2154,11 +2139,22 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
 }
 .vault-tabs button[aria-selected="true"] { border-color: transparent; background: transparent; }
 .vault-tabs button[aria-selected="true"] svg { stroke-width: 2; }
-.vault-panel [data-cash-chart] { height: 73px; margin-block: 5px 9px; }
+.vault-tab-value { color: var(--ink-2); font-weight: 650; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.vault-tabs button[aria-selected="true"] .vault-tab-value { color: var(--link); }
+.vault-chart-frame {
+  margin-block: 13px 12px;
+  padding: 8px 10px 7px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: light-dark(#f8fafc, #191d26);
+}
+.vault-chart-labels { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; color: var(--ink-2); font-size: .82rem; }
+.vault-panel [data-cash-chart] { height: 66px; margin: 0; }
 [data-cash-chart] path { vector-effect: non-scaling-stroke; }
 [data-cash-chart] .vault-chart-area { fill: url("#vault-cash-fill"); }
 .vault-fill-start { stop-color: var(--home-accent); stop-opacity: .27; }
 .vault-fill-end { stop-color: var(--home-accent); stop-opacity: .02; }
+.vault-bar-primary { transform-box: fill-box; transform-origin: left center; }
 .home .hero .proof { column-gap: 0; }
 @media (min-width: 761px) {
   .home .hero .proof > li + li { border-inline-start: 1px solid var(--line); }
@@ -2172,16 +2168,29 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
   .vault-heading { grid-column: 1 / -1; margin: 0; padding-block-end: 14px; border-block-end: 1px solid var(--line); }
   .vault-switcher { align-self: start; }
   .vault-tabs { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; }
-  .vault-tabs button { justify-content: flex-start; min-height: 44px; padding-inline: 12px; }
+  .vault-tabs button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; min-height: 46px; padding-inline: 12px; text-align: start; }
   .vault-tabs::before { inset: 4px 4px auto; inline-size: auto; block-size: calc((100% - 16px) / 3); translate: 0 var(--tab-offset); }
   .vault-panels { padding-inline-start: 26px; border-inline-start: 1px solid var(--line); }
   .vault-panel { padding-block-start: 0; }
-  .vault-panel [data-cash-chart] { height: 96px; }
+  .vault-panel [data-cash-chart] { height: 84px; }
+}
+@media (min-width: 561px) and (max-width: 899px) {
+  .vault-tabs button { display: grid; grid-template-columns: auto minmax(0, 1fr); text-align: start; }
+  .vault-tabs .vault-tab-value { grid-column: 2; justify-self: start; }
+}
+@media (min-width: 1100px) {
+  .home .forecast-intro .hero-copy { max-inline-size: 100%; }
+  .home .forecast-intro h1 { max-inline-size: none; font-size: clamp(4rem, 6.3vw, 5.65rem); }
+  .home .forecast-intro h1 span { display: inline; }
 }
 @media (max-width: 680px) {
   .home .forecast-intro { padding-block-start: 24px; }
   .home .forecast-intro h1 { font-size: clamp(2.55rem, 8.9vw, 3.35rem); }
   .home .forecast-intro .cta { gap: 8px; }
+}
+@media (max-width: 560px) {
+  .vault-tabs button { min-height: 80px; }
+  .vault-tab-value { font-size: .75rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .home .forecast-intro .hero-copy > * { animation: home-arrive .64s var(--ease) both; }

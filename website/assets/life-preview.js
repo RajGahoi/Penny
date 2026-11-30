@@ -28,15 +28,17 @@ if (vault) {
   const sceneTitle = vault.querySelector("[data-scene-title]");
   const note = vault.querySelector("[data-scene-note]");
   const numbers = new Intl.NumberFormat(he ? "he-IL" : "en-IL");
-  const metrics = Object.fromEntries([...vault.querySelectorAll("[data-scene-value]")]
-    .map((element) => [element.dataset.sceneValue, element]));
+  const metrics = {};
+  for (const element of vault.querySelectorAll("[data-scene-value]")) {
+    (metrics[element.dataset.sceneValue] ??= []).push(element);
+  }
   let index = 0;
 
   const cashChart = vault.querySelector("[data-cash-chart]");
   const pensionBar = vault.querySelector("[data-pension-bar]");
   const renewalLine = vault.querySelector("[data-renewal-line]");
   const renewalPoint = vault.querySelector("[data-renewal-point]");
-  const cashLines = cashChart.querySelectorAll(".vault-chart-line, .vault-chart-signal");
+  const cashLine = cashChart.querySelector(".vault-chart-line");
   const cashArea = cashChart.querySelector(".vault-chart-area");
 
   function paintTitle([heTitle, enTitle, heNote, enNote]) {
@@ -46,12 +48,17 @@ if (vault) {
 
   function paintValues([cash, bill, pension, fund, days, premium]) {
     const values = { cash, bill, forecast: cash - bill, pension, fund, savings: pension + fund, premium };
-    for (const [key, value] of Object.entries(values)) metrics[key].textContent = "₪" + numbers.format(Math.round(value));
+    for (const [key, value] of Object.entries(values)) {
+      const text = "₪" + numbers.format(Math.round(value));
+      for (const element of metrics[key]) element.textContent = text;
+    }
     const wholeDays = Math.round(days);
-    metrics.renewal.textContent = he ? `בעוד ${wholeDays} ימים` : `In ${wholeDays} days`;
+    for (const element of metrics.renewal) {
+      element.textContent = he ? `בעוד ${wholeDays} ימים` : `In ${wholeDays} days`;
+    }
     const end = Math.min(52, 16 + 105 * bill / cash).toFixed(2);
     const forecast = `M0 16H100C119 16 130 ${end} 149 ${end}H270`;
-    for (const path of cashLines) path.setAttribute("d", forecast);
+    cashLine.setAttribute("d", forecast);
     cashArea.setAttribute("d", forecast + "V58H0Z");
     pensionBar.setAttribute("width", String(268 * pension / (pension + fund)));
     const renewalX = 6 + 258 * days / 90;
