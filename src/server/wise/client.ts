@@ -105,10 +105,7 @@ const stripTags = (s: string | undefined) => {
     else if (ch === ">") inTag = false;
     else if (!inTag) text += ch;
   }
-  return text
-    .replace(/&amp;/g, "&")
-    .replace(/\s+/g, " ")
-    .trim();
+  return text.replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 };
 
 /**
