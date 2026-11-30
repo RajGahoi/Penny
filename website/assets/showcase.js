@@ -59,7 +59,9 @@ if (vault) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     if (location.hash !== "#sample-vault") history.pushState(null, "", "#sample-vault");
-    vault.scrollIntoView({ block: "start" });
+    const { top, bottom } = vault.getBoundingClientRect();
+    const navBottom = Math.max(0, navBar?.getBoundingClientRect().bottom ?? 0);
+    if (top < navBottom || bottom > innerHeight) vault.scrollIntoView({ block: "start" });
     activeTab.focus({ preventScroll: true });
     playChart();
   });

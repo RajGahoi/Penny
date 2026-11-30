@@ -40,6 +40,38 @@ if (vault) {
   const renewalPoint = vault.querySelector("[data-renewal-point]");
   const cashLine = cashChart.querySelector(".vault-chart-line");
   const cashArea = cashChart.querySelector(".vault-chart-area");
+  const baseline = cashChart.querySelector("[data-vault-baseline]");
+  const scenario = vault.querySelector("[data-vault-scenario]");
+  const expenseInput = scenario.querySelector("input");
+  const expenseValue = scenario.querySelector("[data-vault-expense-value]");
+  const expenseStatus = scenario.querySelector("[data-vault-expense-status]");
+  let cashValues;
+  let finishScene;
+
+  function money(value) {
+    const rounded = Math.round(value);
+    return (rounded < 0 ? "−₪" : "₪") + numbers.format(Math.abs(rounded));
+  }
+
+  function paintForecast(cash, bill) {
+    const expense = Number(expenseInput.value);
+    const balance = cash - bill - expense;
+    const value = money(balance);
+    for (const element of metrics.forecast) {
+      element.textContent = value;
+      element.toggleAttribute("data-negative", balance < 0);
+    }
+    const unit = 38 / (bill + Number(expenseInput.max));
+    const afterBill = (16 + unit * bill).toFixed(2);
+    const afterExpense = (16 + unit * (bill + expense)).toFixed(2);
+    const start = `M0 16H76C90 16 99 ${afterBill} 112 ${afterBill}`;
+    const forecast = expense ? `${start}H172C185 ${afterBill} 194 ${afterExpense} 208 ${afterExpense}H270` : start + "H270";
+    baseline.setAttribute("d", start + "H270");
+    baseline.toggleAttribute("data-visible", expense > 0);
+    cashLine.setAttribute("d", forecast);
+    cashArea.setAttribute("d", forecast + "V58H0Z");
+    return value;
+  }
 
   function paintTitle([heTitle, enTitle, heNote, enNote]) {
     sceneTitle.textContent = he ? heTitle : enTitle;
@@ -47,19 +79,17 @@ if (vault) {
   }
 
   function paintValues([cash, bill, pension, fund, days, premium]) {
-    const values = { cash, bill, forecast: cash - bill, pension, fund, savings: pension + fund, premium };
+    cashValues = [cash, bill];
+    const values = { cash, bill, pension, fund, savings: pension + fund, premium };
     for (const [key, value] of Object.entries(values)) {
-      const text = "₪" + numbers.format(Math.round(value));
+      const text = money(value);
       for (const element of metrics[key]) element.textContent = text;
     }
     const wholeDays = Math.round(days);
     for (const element of metrics.renewal) {
       element.textContent = he ? `בעוד ${wholeDays} ימים` : `In ${wholeDays} days`;
     }
-    const end = Math.min(52, 16 + 105 * bill / cash).toFixed(2);
-    const forecast = `M0 16H100C119 16 130 ${end} 149 ${end}H270`;
-    cashLine.setAttribute("d", forecast);
-    cashArea.setAttribute("d", forecast + "V58H0Z");
+    paintForecast(cash, bill);
     pensionBar.setAttribute("width", String(268 * pension / (pension + fund)));
     const renewalX = 6 + 258 * days / 90;
     renewalLine.setAttribute("d", `M6 29H${renewalX}`);
@@ -86,6 +116,8 @@ if (vault) {
     let frame;
 
     function finish() {
+      if (finishScene !== finish) return;
+      finishScene = undefined;
       cancelAnimationFrame(frame);
       exit.cancel();
       enter.cancel();
@@ -105,6 +137,7 @@ if (vault) {
       frame = requestAnimationFrame(render);
     }
 
+    finishScene = finish;
     vault.addEventListener("focusin", onFocus);
     reduced.addEventListener("change", finish);
     enter.finished.then(finish, () => {});
@@ -119,11 +152,24 @@ if (vault) {
   }
   paintTitle(scenes[index]);
   paintValues(scenes[index].slice(4));
+  scenario.hidden = false;
+  expenseInput.addEventListener("input", () => {
+    finishScene?.();
+    const expense = Number(expenseInput.value);
+    const label = money(expense);
+    expenseValue.textContent = label;
+    expenseInput.setAttribute("aria-valuetext", label);
+    vault.classList.toggle("has-vault-scenario", expense > 0);
+    paintForecast(...cashValues);
+  });
+  expenseInput.addEventListener("change", () => {
+    expenseStatus.textContent = expenseStatus.dataset.prefix + " " + paintForecast(...cashValues);
+  });
 
   clock.addEventListener("animationiteration", (event) => {
     if (event.animationName !== "vault-tick" || reduced.matches || document.hidden ||
         document.querySelector("#policy-dialog[open]") || vault.querySelector(":focus-visible") ||
-        vault.classList.contains("is-scene-offscreen")) return;
+        vault.classList.contains("is-scene-offscreen") || vault.classList.contains("has-vault-scenario")) return;
     const from = scenes[index];
     index = (index + 1) % scenes.length;
     animateScene(from, scenes[index]);
