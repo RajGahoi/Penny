@@ -361,7 +361,8 @@ export type BankProvider =
   | "beyahadBishvilha"
   | "behatsdaa"
   | "oneZero"
-  | "openBanking";
+  | "openBanking"
+  | "wise";
 
 interface CredentialField {
   key: string;
@@ -393,6 +394,8 @@ export interface BankProviderInfo {
    * on those banks falls back to the manual (showBrowser) path.
    */
   supportsProgrammaticTwoFactor?: boolean;
+  /** Connects through an official API rather than a browser login, so browser 2FA does not apply. */
+  usesApi?: boolean;
 }
 
 export interface OllamaModelInfo {
@@ -458,6 +461,26 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       },
     ],
     enabled: true,
+  },
+  {
+    // Not a scraper: Wise's official API with a read-only personal token.
+    id: "wise",
+    name: "Wise",
+    kind: "bank",
+    color: "#9FE870",
+    blurb: "Multi-currency balances and activity, via the Wise API",
+    domain: "wise.com",
+    credentialFields: [
+      {
+        key: "apiToken",
+        label: "API token",
+        type: "password",
+        placeholder: "Read-only personal API token",
+        hint: "In Wise: Settings → Integrations and tools → API tokens → Add new token, with Read only access.",
+      },
+    ],
+    enabled: true,
+    usesApi: true,
   },
   {
     id: "isracard",

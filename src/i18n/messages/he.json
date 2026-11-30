@@ -1129,7 +1129,16 @@
       "disconnectHint": "פרטי ההתחברות יימחקו. התנועות הקיימות יישארו.",
       "disconnect": "ניתוק",
       "disconnecting": "בניתוק…",
-      "confirmDisconnect": "אישור ניתוק"
+      "confirmDisconnect": "אישור ניתוק",
+      "wiseImportTitle": "ייבוא דף חשבון מ־Wise",
+      "wiseImportHint": "Wise כבר לא מוסרת דפי חשבון לאפליקציות, אז אם חסרות תנועות, מורידים דף חשבון ומייבאים אותו כאן. ב־Wise: Transactions ← Download ← CSV, או דף חשבון של יתרה בפורמט CSV. הסכומים מומרים לשקלים לפי השער של Wise בכל יום.",
+      "wiseImportButton": "בחירת קובץ",
+      "wiseImporting": "מייבא…",
+      "wiseImportDone": "{added, plural, one {נוספה תנועה אחת} other {נוספו # תנועות}} · {duplicates} כבר היו · {skipped} דולגו",
+      "wiseImportNotWise": "הקובץ לא נראה כמו דף חשבון של Wise. הורידו אותו מ־Wise בפורמט CSV.",
+      "wiseImportNoRows": "בדף החשבון אין תנועות שהושלמו לייבוא.",
+      "wiseImportBusy": "סנכרון רץ עכשיו. נסו שוב בעוד רגע.",
+      "wiseImportFailed": "הייבוא נכשל"
     },
     "ollamaStatus": {
       "installedReady": "<b>{model}</b> מותקן ומוכן.",
@@ -1687,6 +1696,10 @@
       "name": "וואן זירו",
       "blurb": "אימות דו־שלבי תוכנתי באמצעות SMS"
     },
+    "wise": {
+      "name": "Wise",
+      "blurb": "יתרות ותנועות רב־מטבעיות, דרך ה־API של Wise"
+    },
     "fields": {
       "id": {
         "label": "מספר תעודת זהות",
@@ -1736,6 +1749,11 @@
         "label": "מספר טלפון",
         "placeholder": "+972501234567",
         "hint": "לאן יישלח קוד ה־SMS החד־פעמי. פורמט בינלאומי כולל קידומת המדינה."
+      },
+      "apiToken": {
+        "label": "טוקן API",
+        "placeholder": "טוקן API אישי לקריאה בלבד",
+        "hint": "ב־Wise: הגדרות ← Integrations and tools ← API tokens ← Add new token, עם הרשאת Read only."
       }
     },
     "openBanking": {

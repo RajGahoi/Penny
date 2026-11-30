@@ -33,6 +33,7 @@ const invocations: Record<string, () => unknown> = {
     api.updateIntegrationSettings(1, { requiresManualTwoFactor: true }),
   submitSyncOtp: () => api.submitSyncOtp(1, "1234"),
   testBankConnection: () => api.testBankConnection("leumi"),
+  importWiseStatement: () => api.importWiseStatement(1, file),
   saveAIConfig: () => api.saveAIConfig({ provider: any("ollama") }),
   getAIKeyStatus: () => api.getAIKeyStatus(),
   getSettings: () => api.getSettings(),
@@ -260,6 +261,30 @@ describe("fetchJSON", () => {
   it("reports bad JSON as an ApiError instead of a SyntaxError", async () => {
     fetchMock.mockResolvedValueOnce(new Response("not json", { status: 200 }));
     await expect(api.fetchJSON("/api/x")).rejects.toMatchObject({ status: 200 });
+  });
+
+  it("imports a Wise statement and keeps the server code on a failed upload", async () => {
+    fetchMock.mockClear();
+    fetchMock.mockResolvedValueOnce(
+      response({ format: "history", rows: 1, skipped: 0, added: 1, updated: 0, duplicates: 0 }),
+    );
+    await expect(api.importWiseStatement(1, file)).resolves.toMatchObject({ added: 1 });
+
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ code: "sync-running" }), { status: 409 }),
+    );
+    await expect(api.importWiseStatement(1, file)).rejects.toMatchObject({
+      status: 409,
+      message: "sync-running",
+    });
+
+    fetchMock.mockResolvedValueOnce(new Response("not json", { status: 502 }));
+    await expect(api.importWiseStatement(1, file)).rejects.toMatchObject({ status: 502 });
+
+    fetchMock.mockRejectedValueOnce(new Error("offline"));
+    await expect(api.importWiseStatement(1, file)).rejects.toMatchObject({
+      status: "network",
+    });
   });
 
   it("words known and unknown failures in both languages", () => {

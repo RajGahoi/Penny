@@ -19,6 +19,10 @@ export interface ScrapedAccount {
   accountNumber: string;
   /** Current balance, when the bank reports one (bank accounts, not cards). */
   balance?: number;
+  /** The balance came without its transactions: no evidence about pending rows. */
+  balanceOnly?: boolean;
+  /** The balance can't be reconciled from the transactions (revaluation, internal moves). */
+  skipDriftCheck?: boolean;
   transactions: ScrapedTransaction[];
 }
 

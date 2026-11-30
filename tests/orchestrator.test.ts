@@ -17,6 +17,7 @@ const fake = vi.hoisted(() => ({
   oneZeroFirst: null as null | Scrape,
   oneZeroToken: null as null | Scrape,
   openBanking: null as null | Scrape,
+  wise: null as null | Scrape,
   calls: [] as { fn: string; args: unknown[] }[],
   ai: null as null | AIProvider | "throw",
   ollama: { ok: true } as { ok: boolean; error?: string },
@@ -39,6 +40,9 @@ vi.mock("@/server/scrapers/one-zero", () => ({
 }));
 vi.mock("@/server/open-banking/client", () => ({
   connectOpenBanking: (...a: unknown[]) => call("openBanking", fake.openBanking)(...a),
+}));
+vi.mock("@/server/wise/client", () => ({
+  connectWise: (...a: unknown[]) => call("wise", fake.wise)(...a),
 }));
 vi.mock("@/server/ai/factory", () => ({
   createAIProvider: () => {
@@ -97,7 +101,7 @@ beforeAll(async () => {
 beforeEach(() => {
   db.prepare("DELETE FROM bank_credentials").run();
   db.prepare("DELETE FROM pension_connections").run();
-  fake.scrapeBank = fake.oneZeroFirst = fake.oneZeroToken = fake.openBanking = null;
+  fake.scrapeBank = fake.oneZeroFirst = fake.oneZeroToken = fake.openBanking = fake.wise = null;
   fake.calls.length = 0;
   fake.ai = null;
   fake.ollama = { ok: true };
@@ -374,6 +378,59 @@ describe("syncWorkspace", () => {
       consentId: "c",
     });
     expect(fake.calls[0].args[1]).toBeInstanceOf(Date);
+  });
+
+  it("Wise goes to the API client with the saved token and the start date", async () => {
+    creds.saveBankCredentials(ws, "wise", { apiToken: "tok" });
+    fake.wise = async () => ok();
+    const s = await sync();
+    expect(s.providers[0]).toMatchObject({ provider: "wise", ok: true, added: 1 });
+    expect(fake.calls[0].fn).toBe("wise");
+    expect(fake.calls[0].args[0]).toEqual({ apiToken: "tok" });
+    expect(fake.calls[0].args[1]).toBeInstanceOf(Date);
+  });
+
+  it("a statement import save keeps the pending rows it does not cover", async () => {
+    const id = creds.saveBankCredentials(ws, "wise", { apiToken: "tok" });
+    const runs = await import("@/server/db/queries/sync-runs");
+    const at = new Date("2026-11-01T00:00:00Z");
+    orch.storeScrapeResult(
+      ws,
+      "wise",
+      id,
+      runs.createSyncRun(ws, "wise", id, "2026-11-01"),
+      {
+        success: true,
+        accounts: [
+          {
+            accountNumber: "EUR",
+            transactions: [{ ...txn("PENDING CAFE", -5, "pending-1"), status: "pending" }],
+          },
+        ],
+      },
+      at,
+    );
+    orch.storeScrapeResult(
+      ws,
+      "wise",
+      id,
+      runs.createSyncRun(ws, "wise", id, "2026-11-01"),
+      {
+        success: true,
+        accounts: [{ accountNumber: "EUR", transactions: [txn("IMPORTED COFFEE", -6, "file-1")] }],
+      },
+      at,
+      { prunePending: false },
+    );
+    const rows = db
+      .prepare(
+        "SELECT description, status FROM transactions WHERE workspace_id = ? AND credential_id = ? ORDER BY description",
+      )
+      .all(ws, id) as { description: string; status: string }[];
+    expect(rows).toEqual([
+      { description: "IMPORTED COFFEE", status: "completed" },
+      { description: "PENDING CAFE", status: "pending" },
+    ]);
   });
 });
 

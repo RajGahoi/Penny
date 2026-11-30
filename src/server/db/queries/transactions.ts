@@ -1096,6 +1096,54 @@ export function getNeedsReviewCountByCategory(
  * scrape no longer returns. Some scrapers emit a pending charge in a different shape (identifier, date,
  * sign) than its completed form, so the two never dedupe; rows still pending keep their hash and edits.
  */
+/**
+ * Drops rows whose provider identifier is already stored for this connection under a different
+ * dedup hash: the same movement seen through another source (Wise's activity feed and its
+ * statement file describe one transaction differently). Rows stored under the same hash pass,
+ * so a pending row can still complete.
+ */
+export function withoutKnownIdentifiers<T extends RawTransaction>(
+  workspaceId: number,
+  credentialId: number,
+  provider: string,
+  transactions: T[],
+): T[] {
+  const ids = [
+    ...new Set(
+      transactions
+        .map((t) => t.identifier)
+        .filter((i) => i != null)
+        .map(String),
+    ),
+  ];
+  if (ids.length === 0) return transactions;
+  const known = new Map<string, Set<string>>();
+  const stmt = getDb().prepare(
+    "SELECT identifier, dedup_hash AS hash FROM transactions WHERE workspace_id = ? AND credential_id = ? AND identifier = ?",
+  );
+  for (const id of ids) {
+    for (const row of stmt.all(workspaceId, credentialId, id) as {
+      identifier: string;
+      hash: string;
+    }[]) {
+      known.set(row.identifier, (known.get(row.identifier) ?? new Set()).add(row.hash));
+    }
+  }
+  // A row is stored under the legacy hash or the account-identity one (see insertTransactions);
+  // the same movement under either is this row, not another source's copy.
+  const accountIdStmt = getDb().prepare(
+    "SELECT id FROM accounts WHERE workspace_id = ? AND provider = ? AND number = ? LIMIT 1",
+  );
+  return transactions.filter((t) => {
+    const hashes = t.identifier == null ? undefined : known.get(String(t.identifier));
+    if (!hashes || hashes.has(dedupHashFor(t))) return true;
+    const accountId = (
+      accountIdStmt.get(workspaceId, provider, t.accountNumber) as { id: number } | undefined
+    )?.id;
+    return accountId != null && hashes.has(dedupHashFor(t, `${accountId}:${provider}`));
+  });
+}
+
 export function saveSyncTransactions(
   workspaceId: number,
   transactions: RawTransaction[],

@@ -840,7 +840,8 @@
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 16777216,
-    "rateLimit": null
+    "rateLimit": null,
+    "requestBodyContentType": "multipart/form-data"
   },
   "/api/import/flag": {
     "methods": [
@@ -1220,6 +1221,20 @@
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
     "rateLimit": null
+  },
+  "/api/integrations/[id]/wise-statement": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null,
+    "requestBodyContentType": "multipart/form-data"
   },
   "/api/lan": {
     "methods": [
@@ -2423,7 +2438,8 @@
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
-    "rateLimit": null
+    "rateLimit": null,
+    "requestBodyContentType": "multipart/form-data"
   },
   "/api/transactions/[id]/shares": {
     "methods": [

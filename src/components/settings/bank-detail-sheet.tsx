@@ -25,6 +25,7 @@ import {
 } from "@/lib/api";
 import { useSyncErrorText } from "@/hooks/use-sync-error-text";
 import { TwoFactorSection } from "@/components/setup/two-factor-section";
+import { WiseStatementImport } from "@/components/settings/wise-statement-import";
 import {
   translateCredentialField,
   translateProviderBlurb,
@@ -141,6 +142,9 @@ function SheetBody({
             lastSyncAt={connected.lastSyncAt}
             transactionCount={connected.transactionCount}
           />
+        ) : null}
+        {mode === "edit" && connected && info.id === "wise" ? (
+          <WiseStatementImport credentialId={connected.id} />
         ) : null}
       </div>
 
@@ -374,15 +378,17 @@ function CredentialsForm({
         );
       })}
 
-      <TwoFactorSection
-        info={info}
-        requiresManualTwoFactor={requiresManualTwoFactor}
-        hasTwoFactorToken={hasTwoFactorToken}
-        onChangeManualFlag={setRequiresManualTwoFactor}
-        onResetToken={handleResetToken}
-        resetPending={resetPending}
-        showResetButton={savedCredentialId != null}
-      />
+      {!info.usesApi && (
+        <TwoFactorSection
+          info={info}
+          requiresManualTwoFactor={requiresManualTwoFactor}
+          hasTwoFactorToken={hasTwoFactorToken}
+          onChangeManualFlag={setRequiresManualTwoFactor}
+          onResetToken={handleResetToken}
+          resetPending={resetPending}
+          showResetButton={savedCredentialId != null}
+        />
+      )}
 
       {result && (
         <div

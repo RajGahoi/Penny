@@ -1129,7 +1129,16 @@
       "disconnectHint": "Removes credentials. Existing transactions stay.",
       "disconnect": "Disconnect",
       "disconnecting": "Disconnecting…",
-      "confirmDisconnect": "Confirm disconnect"
+      "confirmDisconnect": "Confirm disconnect",
+      "wiseImportTitle": "Import a Wise statement",
+      "wiseImportHint": "Wise doesn't give apps statements any more, so if transactions are missing, download a statement and import it here. In Wise: Transactions → Download → CSV, or a balance statement as CSV. Amounts are converted to shekels at Wise's rate for each day.",
+      "wiseImportButton": "Choose file",
+      "wiseImporting": "Importing…",
+      "wiseImportDone": "{added, plural, one {# transaction added} other {# transactions added}} · {duplicates} already there · {skipped} skipped",
+      "wiseImportNotWise": "This file doesn't look like a Wise statement. Download it from Wise as CSV.",
+      "wiseImportNoRows": "The statement has no completed transactions to import.",
+      "wiseImportBusy": "A sync is running right now. Try again in a moment.",
+      "wiseImportFailed": "The import failed"
     },
     "ollamaStatus": {
       "installedReady": "<b>{model}</b> is installed and ready.",
@@ -1687,6 +1696,10 @@
       "name": "One Zero",
       "blurb": "Programmatic 2FA via SMS code"
     },
+    "wise": {
+      "name": "Wise",
+      "blurb": "Multi-currency balances and activity, via the Wise API"
+    },
     "fields": {
       "id": {
         "label": "ID Number",
@@ -1736,6 +1749,11 @@
         "label": "Phone number",
         "placeholder": "+972501234567",
         "hint": "Where the SMS one-time code will be sent. International format including the country code."
+      },
+      "apiToken": {
+        "label": "API token",
+        "placeholder": "Read-only personal API token",
+        "hint": "In Wise: Settings → Integrations and tools → API tokens → Add new token, with Read only access."
       }
     },
     "openBanking": {

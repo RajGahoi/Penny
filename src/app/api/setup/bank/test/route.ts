@@ -6,6 +6,7 @@ import {
 } from "@/server/db/queries/bank-credentials";
 import { scrapeBank } from "@/server/scrapers";
 import { connectOpenBanking } from "@/server/open-banking/client";
+import { connectWise } from "@/server/wise/client";
 import type { BankProvider } from "@/lib/types";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { demoBlockedResponse } from "@/server/demo/guard";
@@ -52,9 +53,17 @@ export const POST = handle("setup/bank/test", async (request: Request) => {
     result =
       body.provider === "openBanking"
         ? await connectOpenBanking(credentials, sevenDaysAgo)
-        : await scrapeBank(workspaceId, body.provider as BankProvider, credentials, sevenDaysAgo, {
-            manualTwoFactor,
-          });
+        : body.provider === "wise"
+          ? await connectWise(credentials, sevenDaysAgo)
+          : await scrapeBank(
+              workspaceId,
+              body.provider as BankProvider,
+              credentials,
+              sevenDaysAgo,
+              {
+                manualTwoFactor,
+              },
+            );
   } finally {
     release();
   }
