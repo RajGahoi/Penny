@@ -41,30 +41,6 @@ if (groups.length) {
   }
 }
 
-const vaultStage = hero?.querySelector(".vault-stage");
-if (vaultStage && matchMedia("(hover: hover) and (pointer: fine)").matches) {
-  let frame = 0;
-
-  function resetLight() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    vaultStage.style.removeProperty("--light-x");
-    vaultStage.style.removeProperty("--light-y");
-  }
-
-  vaultStage.addEventListener("pointermove", (event) => {
-    if (event.pointerType !== "mouse" || reduced.matches || frame) return;
-    frame = requestAnimationFrame(() => {
-      const { x, y, width, height } = vaultStage.getBoundingClientRect();
-      vaultStage.style.setProperty("--light-x", `${(event.clientX - x) / width * 42 - 21}px`);
-      vaultStage.style.setProperty("--light-y", `${(event.clientY - y) / height * 34 - 17}px`);
-      frame = 0;
-    });
-  });
-  vaultStage.addEventListener("pointerleave", resetLight);
-  reduced.addEventListener("change", resetLight);
-}
-
 if (hero && "IntersectionObserver" in window) {
   let onScreen = true;
   const sync = () => hero.classList.toggle("is-paused", !onScreen || document.hidden);

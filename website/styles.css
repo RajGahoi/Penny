@@ -881,8 +881,7 @@ a.feat h3 { color: var(--ink-strong); }
 .home .hero-wall { animation: wall-drift 48s ease-in-out infinite alternate; }
 .motion-off .home .hero-wall, .home .hero.is-paused .hero-wall { animation-play-state: paused; }
 
-/* The demo, in a browser frame. */
-.home #demo .tabs { display: flex; justify-content: center; margin: 0 auto clamp(24px, 4vw, 36px); }
+/* Product captures and the screen chooser. */
 .home .tabs [role="tab"] { min-height: 44px; }
 .home .window { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--raised); box-shadow: var(--lift); }
 .home .window-bar { display: flex; align-items: center; gap: 6px; padding: 10px 13px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 78%, var(--paper)); }
@@ -1049,11 +1048,6 @@ a.feat h3 { color: var(--ink-strong); }
 /* Why + contributors */
 .home .gh-line { margin-top: 26px; }
 .home #contributors .people { margin-top: 8px; }
-
-/* Closing: an isometric table, drawn in CSS. */
-.home .closing { position: relative; overflow: hidden; }
-.home .closing::before { content: ""; position: absolute; inset: -40% -12%; background-image: linear-gradient(30deg, color-mix(in srgb, var(--copper) 18%, transparent) 1px, transparent 1px), linear-gradient(-30deg, color-mix(in srgb, var(--copper) 14%, transparent) 1px, transparent 1px); background-size: 48px 48px; -webkit-mask-image: radial-gradient(ellipse at center, #000, transparent 72%); mask-image: radial-gradient(ellipse at center, #000, transparent 72%); opacity: 0.5; pointer-events: none; }
-.home .closing > .wrap { position: relative; z-index: 1; }
 
 /* Focus and system modes */
 .home :is(.chip, .tabs [role="tab"], .plan-card a, .plate a, .os-download, .proof-tests a, .tests summary):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
@@ -1225,18 +1219,6 @@ a.feat h3 { color: var(--ink-strong); }
 .download-foot span { margin-inline-start: auto; }
 @media (max-width: 760px) { .download-head { padding: 18px 16px 14px; } .download-options { grid-template-columns: 1fr; padding: 14px 16px; } .download-foot { padding-inline: 16px; } .download-foot span { margin-inline-start: 0; width: 100%; } }
 
-.forecast-intro {
-  display: grid;
-  align-items: center;
-}
-.home .forecast-intro .hero-copy { padding: 0; }
-@media (min-width: 960px) {
-  .forecast-intro { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
-  .home .forecast-intro .hero-copy { text-align: start; margin: 0; }
-  .home .forecast-intro h1 { font-size: clamp(3.5rem, 5.6vw, 5rem); }
-  .home .forecast-intro .cta, .home .forecast-intro .hero-trust { justify-content: flex-start; }
-}
-
 .home .forecast-intro .os-icons { border-inline-start: 1px solid currentColor; padding-inline-start: 12px; }
 
 /* Crop desktop captures around the workspace. Each link opens the full capture. */
@@ -1307,8 +1289,6 @@ a.feat h3 { color: var(--ink-strong); }
   .home .proof-tests button { width: auto; }
   .home .head-center { text-align: start; }
   .home .head-center p { margin-inline: 0; }
-  .home #demo .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 16px; }
-  .home #demo .tabs [role="tab"] { border-radius: 12px; }
 }
 @media (max-width: 540px) {
   .home .window:has(picture) {
@@ -1322,15 +1302,6 @@ a.feat h3 { color: var(--ink-strong); }
   }
 }
 
-/* Lead with the product, in a native light or dark capture. */
-.home .forecast-intro h1 { max-inline-size: 16ch; text-wrap: balance; }
-.home .forecast-intro .lead { max-inline-size: 46ch; line-height: 1.55; }
-@media (min-width: 960px) {
-  .forecast-intro { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
-  .home .forecast-intro .hero-copy { margin: 0; text-align: start; }
-  .home .forecast-intro :is(h1, .lead, .hero-trust) { margin-inline: 0; }
-  .home .forecast-intro :is(.cta, .hero-trust) { justify-content: flex-start; }
-}
 /* A platform list with one clear action per row. */
 .download-dialog { width: min(520px, calc(100% - 24px)); }
 .download-dialog::backdrop { backdrop-filter: none; }
@@ -1424,17 +1395,6 @@ a.feat h3 { color: var(--ink-strong); }
   .home .hero-board .hub-chips .chip { min-height: 44px; white-space: normal; }
 }
 
-/* The sample vault sits in the same visual frame as the page introduction. */
-.home .forecast-intro {
-  padding-inline: clamp(16px, 3vw, 44px);
-  margin-block: 14px 28px;
-  border: 1px solid var(--line);
-  border-radius: clamp(18px, 3vw, 34px);
-}
-@media (min-width: 960px) {
-  .home .forecast-intro { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
-}
-
 .hub { --island-accent: light-dark(#145ad6, #80b5ff); }
 .home .hero-board { --home-accent: light-dark(#145ad6, #80b5ff); }
 .home .hero-board .hub .isl.on .isl-top { fill: light-dark(#e9f2ff, #1d3659); }
@@ -1445,7 +1405,6 @@ a.feat h3 { color: var(--ink-strong); }
 .home .hero-board .hub-scene .isl { pointer-events: auto; }
 
 @media (min-width: 960px) {
-  .home .forecast-intro h1 { font-size: clamp(3.3rem, 4.7vw, 4.6rem); max-inline-size: none; }
   .home .forecast-intro .cta :is(.btn-lg, .os-download) { padding-inline: 14px; }
 }
 
@@ -1568,9 +1527,6 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
 .home .forecast-intro .cta a { max-inline-size: 100%; white-space: normal; }
 .home .forecast-intro .cta .os-icons { flex-wrap: wrap; min-inline-size: 0; }
 .home #demo .tabs [role="tab"], .home .hub-chips .chip { min-inline-size: 0; }
-@media (max-width: 959px) {
-  .home .forecast-intro { grid-template-columns: minmax(0, 1fr); }
-}
 
 .hub-source-detail { fill: var(--ink-2); font: 500 11px var(--font); }
 
@@ -2129,13 +2085,27 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
 
 /* Home introduction and interactive product preview */
 .home .forecast-intro {
-  padding-block: clamp(24px, 3.8vw, 55px);
-  background: var(--surface);
-  gap: clamp(22px, 3.6vw, 56px);
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(24px, 3.2vw, 42px);
+  max-inline-size: 1080px;
+  margin: 0 auto clamp(28px, 5vw, 64px);
+  padding: clamp(28px, 3.8vw, 55px) 0 0;
+  border: 0;
+  background: none;
 }
-.home .forecast-intro h1 { margin-block-end: 18px; }
-.home .forecast-intro h1 span { color: light-dark(#174caa, #a7c6ff); }
-.home .forecast-intro .lead { margin-block-end: 22px; }
+.home .forecast-intro .hero-copy { max-inline-size: 880px; margin-inline: auto; padding: 0; text-align: center; }
+.home .forecast-intro h1 {
+  max-inline-size: 19ch;
+  margin: 0 auto 18px;
+  font-size: clamp(3rem, 6.8vw, 6rem);
+  line-height: .95;
+}
+:lang(he) .home .forecast-intro h1 { letter-spacing: -.04em; }
+.home .forecast-intro h1 span { color: light-dark(#164ca5, #a5c6ff); }
+.home .forecast-intro .lead { max-inline-size: 61ch; margin: 0 auto 22px; line-height: 1.55; text-wrap: balance; }
+.home .forecast-intro :is(.cta, .hero-trust) { justify-content: center; }
 .home .forecast-intro .hero-trust { margin-block-start: 17px; }
 .home .forecast-intro .os-download {
   border: 1px solid var(--line-strong);
@@ -2145,40 +2115,14 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
 }
 .home .forecast-intro .os-download:hover { background: var(--accent-soft); }
 .vault-stage {
-  isolation: isolate;
-  position: relative;
-  display: grid;
-  align-items: center;
   min-inline-size: 0;
-  padding: clamp(10px, 2.5vw, 32px);
-  border: 1px solid light-dark(#cbdaf4, #304671);
-  border-radius: clamp(17px, 2.2vw, 28px);
-  background: light-dark(#dbe9fc, #171f34);
-}
-.vault-stage::before, .vault-stage::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.vault-stage::before {
-  background:
-    linear-gradient(light-dark(#436aa921, #8ab4ff24) 1px, transparent 1px) 0 0 / 32px 32px,
-    linear-gradient(90deg, light-dark(#436aa921, #8ab4ff24) 1px, transparent 1px) 0 0 / 32px 32px;
-  mask-image: radial-gradient(ellipse at 68% 24%, #000 10%, transparent 78%);
-}
-.vault-stage::after {
-  background: radial-gradient(ellipse at 62% 28%, light-dark(#fff, #426bb0), transparent 70%);
-  opacity: .6;
-  translate: var(--light-x, 0px) var(--light-y, 0px);
 }
 .home .sample-vault {
   border-color: light-dark(#c2d3ec, #465779);
   background: light-dark(#fff, #15161d);
-  box-shadow: light-dark(0 24px 38px -23px #2a548d61, 0 26px 43px -22px #01040bdd);
+  box-shadow: light-dark(0 28px 54px -40px #183b7099, 0 24px 48px -36px #01040bdd);
 }
+.vault-switcher { min-inline-size: 0; }
 .vault-heading > span { font-size: .84rem; }
 .vault-scenes { position: relative; border: 1px solid light-dark(#dce6f7, #364968); background: light-dark(#f3f7fe, #1f2d44); overflow: clip; }
 .vault-progress {
@@ -2219,16 +2163,25 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
 @media (min-width: 761px) {
   .home .hero .proof > li + li { border-inline-start: 1px solid var(--line); }
 }
-@media (max-width: 680px) {
-  .home .forecast-intro {
-    margin-block-start: 0;
-    padding: 24px 0 0;
-    border: 0;
-    background: none;
+@media (min-width: 900px) {
+  .home .sample-vault {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    gap: 16px 26px;
   }
+  .vault-heading { grid-column: 1 / -1; margin: 0; padding-block-end: 14px; border-block-end: 1px solid var(--line); }
+  .vault-switcher { align-self: start; }
+  .vault-tabs { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; }
+  .vault-tabs button { justify-content: flex-start; min-height: 44px; padding-inline: 12px; }
+  .vault-tabs::before { inset: 4px 4px auto; inline-size: auto; block-size: calc((100% - 16px) / 3); translate: 0 var(--tab-offset); }
+  .vault-panels { padding-inline-start: 26px; border-inline-start: 1px solid var(--line); }
+  .vault-panel { padding-block-start: 0; }
+  .vault-panel [data-cash-chart] { height: 96px; }
+}
+@media (max-width: 680px) {
+  .home .forecast-intro { padding-block-start: 24px; }
   .home .forecast-intro h1 { font-size: clamp(2.55rem, 8.9vw, 3.35rem); }
   .home .forecast-intro .cta { gap: 8px; }
-  .vault-stage { padding: 8px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .home .forecast-intro .hero-copy > * { animation: home-arrive .64s var(--ease) both; }
@@ -2238,13 +2191,11 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
   .home .forecast-intro .hero-copy:focus-within > * { animation: none; }
   .vault-stage { animation: vault-arrive .76s var(--ease) 70ms both; }
   .vault-stage:focus-within { animation: none; }
-  .vault-stage::after { transition: translate .36s var(--ease); }
   .has-scene-timer .vault-progress { animation: vault-tick 5.2s linear infinite; }
   :is(.is-scene-offscreen, .is-paused, .sample-vault:has(:focus-visible)) .vault-progress,
   body:has(#policy-dialog[open]) .vault-progress { animation-play-state: paused; }
   .vault-tabs::before { transition: translate .27s var(--ease); }
   .vault-panel:not([hidden]) { animation: panel-arrive .33s var(--ease); }
-  .home #demo .panel:not([hidden]) > :is(.copy, .window) { animation: panel-arrive .38s var(--ease); }
   .home .hero-board.is-enhanced .hub-card:not([hidden]) { animation: panel-arrive .3s var(--ease); }
   @media (hover: hover) {
     .shot-viewport { transition: scale .32s var(--ease); }
@@ -2257,7 +2208,68 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
 @keyframes vault-tick { to { transform: scaleX(1); } }
 @keyframes panel-arrive { from { opacity: .5; translate: 0 6px; } }
 @media (forced-colors: active) {
-  .vault-stage::before, .vault-stage::after, .vault-tabs::before { display: none; }
+  .vault-tabs::before { display: none; }
   .vault-tabs button[aria-selected="true"] { border-color: Highlight; }
   .home .forecast-intro h1 span { color: CanvasText; }
 }
+
+.home #demo .head-center { margin-inline: 0; text-align: start; }
+.home #demo .head-center p { margin-inline: 0; }
+.product-tour {
+  padding: clamp(12px, 2.5vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: clamp(16px, 2.8vw, 26px);
+  background: var(--surface);
+}
+.home #demo .product-tour .tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 clamp(14px, 2.4vw, 26px);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.home #demo .product-tour .tabs [role="tab"] {
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  line-height: 1.2;
+}
+.home #demo .product-tour .tabs [aria-selected="true"] {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-strong);
+}
+.product-tour .panel {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, .65fr);
+  gap: clamp(18px, 3vw, 42px);
+  margin: 0;
+}
+.home .product-tour .panel .window { margin: 0; width: auto; border-radius: 12px; box-shadow: none; }
+.product-tour .panel .copy { padding-inline-end: clamp(0px, 1vw, 14px); }
+.product-tour .panel .btn { margin-block-start: 14px; }
+@media (max-width: 820px) {
+  .product-tour .panel { grid-template-columns: minmax(0, 1fr); }
+  .home .product-tour .window [data-preview-shot] img { aspect-ratio: 4 / 3; }
+  .product-tour .panel .copy { padding: 4px 6px 8px; }
+}
+@media (max-width: 420px) {
+  .home #demo .product-tour .tabs [role="tab"] { font-size: .86rem; }
+}
+
+.home .closing { color-scheme: dark; background: #121519; }
+.home .closing .btn-ghost { border-color: var(--line-strong); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .product-tour .panel:not([hidden]) .window { animation: product-screen-in .46s var(--ease); }
+  .product-tour .panel:not([hidden]) .copy { animation: panel-arrive .36s var(--ease); }
+  .reveal-ready .plan-grid.is-in .plan-bars i::before { animation: plan-fill .8s var(--ease) var(--bar-delay, 90ms) both; }
+  .plan-bars span:nth-child(2) { --bar-delay: 150ms; }
+  .plan-bars span:nth-child(3) { --bar-delay: 210ms; }
+  .plan-bars span:nth-child(4) { --bar-delay: 270ms; }
+  .reveal-ready .plan-grid.is-in .plan-line .line { animation: plan-line-in .86s var(--ease) 100ms both; }
+  .reveal-ready .plan-grid.is-in .plan-line :is(.area, .dot) { animation: plan-detail-in .4s ease-out .54s both; }
+}
+@keyframes product-screen-in { from { opacity: .35; clip-path: inset(4% 0 round 12px); } to { opacity: 1; clip-path: inset(0 round 12px); } }
+@keyframes plan-fill { from { inline-size: 0; } to { inline-size: var(--w); } }
+@keyframes plan-line-in { from { stroke-dasharray: 100; stroke-dashoffset: 100; } to { stroke-dasharray: 100; stroke-dashoffset: 0; } }
+@keyframes plan-detail-in { from { opacity: 0; } }

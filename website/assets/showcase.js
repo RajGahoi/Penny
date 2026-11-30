@@ -8,6 +8,12 @@ if (navBar && "ResizeObserver" in window) {
 
 const vault = document.getElementById("sample-vault");
 if (vault) {
+  const tabs = vault.querySelector(".vault-tabs");
+  const wide = matchMedia("(min-width: 900px)");
+  const setOrientation = () => tabs.setAttribute("aria-orientation", wide.matches ? "vertical" : "horizontal");
+  wide.addEventListener("change", setOrientation);
+  setOrientation();
+
   document.querySelector(".vault-cta")?.addEventListener("click", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
