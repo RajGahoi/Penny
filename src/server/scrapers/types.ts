@@ -19,6 +19,8 @@ export interface ScrapedAccount {
   accountNumber: string;
   /** Current balance, when the bank reports one (bank accounts, not cards). */
   balance?: number;
+  /** True when the balance came without its transactions, so the balance-gap check cannot run. */
+  balanceOnly?: boolean;
   transactions: ScrapedTransaction[];
 }
 

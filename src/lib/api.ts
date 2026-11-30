@@ -350,6 +350,40 @@ export function testBankConnection(
   });
 }
 
+export interface WiseStatementImportResult {
+  format: "balance" | "history";
+  rows: number;
+  skipped: number;
+  added: number;
+  duplicates: number;
+}
+
+/** Uploads a Wise statement file into a Wise connection. A failure's ApiError message is the server `code` when it has one. */
+export async function importWiseStatement(
+  credentialId: number,
+  file: File,
+): Promise<WiseStatementImportResult> {
+  const body = new FormData();
+  body.set("file", file);
+  const res = await fetch(
+    `${BASE}/api/integrations/${credentialId}/wise-statement`,
+    withWorkspaceHeader({ method: "POST", body }),
+  ).catch(() => {
+    throw new ApiError(friendlyError("network"), "network");
+  });
+  const text = await res.text().catch(() => "");
+  if (!res.ok) {
+    let code = "";
+    try {
+      code = String((JSON.parse(text) as { code?: unknown }).code ?? "");
+    } catch {
+      // Not JSON: fall back to the status text below.
+    }
+    throw new ApiError(code || friendlyError(res.status, text), res.status);
+  }
+  return JSON.parse(text) as WiseStatementImportResult;
+}
+
 export function saveAIConfig(config: {
   provider: AppSettings["aiProvider"];
   apiKey?: string;

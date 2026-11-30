@@ -1221,6 +1221,19 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/integrations/[id]/wise-statement": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/lan": {
     "methods": [
       "GET",

@@ -18,6 +18,7 @@ const BANK_PROVIDERS_SET: ReadonlySet<BankProvider> = new Set<BankProvider>([
   "union",
   "oneZero",
   "openBanking",
+  "wise",
 ]);
 
 const CREDIT_CARD_PAYMENT_PATTERNS: readonly RegExp[] = [

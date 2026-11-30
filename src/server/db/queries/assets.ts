@@ -196,6 +196,8 @@ export function saveAccountBalances(
   accounts: {
     accountNumber: string;
     balance?: number;
+    /** The balance came without its transactions, so the balance-gap check cannot run. */
+    balanceOnly?: boolean;
     transactions?: { date: string; chargedAmount: number; status: string }[];
   }[],
   /** First day the scrape fetched (YYYY-MM-DD); without it the balance isn't checked. */
@@ -239,17 +241,19 @@ export function saveAccountBalances(
           : prevLinked.get(workspaceId, accountId)
       ) as { balance: number; drift: number | null; updatedAt: string } | undefined;
       const prevDay = prev ? israelDay(`${prev.updatedAt.replace(" ", "T")}Z`) : "";
-      const checked = balanceDrift(
-        prev ? { balance: prev.balance, day: prevDay } : null,
-        a.balance,
-        (a.transactions ?? []).map((t) => ({
-          day: israelDay(t.date),
-          amount: t.chargedAmount,
-          status: t.status,
-        })),
-        today,
-        windowStart,
-      );
+      const checked = a.balanceOnly
+        ? null
+        : balanceDrift(
+            prev ? { balance: prev.balance, day: prevDay } : null,
+            a.balance,
+            (a.transactions ?? []).map((t) => ({
+              day: israelDay(t.date),
+              amount: t.chargedAmount,
+              status: t.status,
+            })),
+            today,
+            windowStart,
+          );
       // A second sync the same day can't re-check (no clean day boundary), so it keeps the day's finding.
       const drift = checked ?? (prevDay === today ? (prev?.drift ?? null) : null);
       if (accountId == null) {
