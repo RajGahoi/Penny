@@ -194,6 +194,6 @@ describe("Telegram autopilot cards", () => {
 
   it("formats VAT and deadlines without a database profile", () => {
     expect(vatMessage(1, true)).toContain("•••");
-    expect(deadlinesMessage(1)).toContain("VAT report");
+    expect(deadlinesMessage(1)).toContain("אין מועדי");
   });
 });

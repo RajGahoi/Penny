@@ -158,9 +158,11 @@ export function businessDeadlines(
     year: pack.year,
     checkedAt: pack.checkedAt,
   });
-  const vat = vatDueDates(year, profile.vatFrequency, pack.vatDueDay)
-    .filter((date) => date >= today && date <= limit)
-    .map((date) => deadline(date, "VAT report", "vat"));
+  const vat = profile.vatRegistered
+    ? vatDueDates(year, profile.vatFrequency, pack.vatDueDay)
+        .filter((date) => date >= today && date <= limit)
+        .map((date) => deadline(date, "VAT report", "vat"))
+    : [];
   const tax = pack.taxDeadlines
     .filter((item) => item.date >= today && item.date <= limit)
     .map((item) => deadline(item.date, item.label, item.kind));

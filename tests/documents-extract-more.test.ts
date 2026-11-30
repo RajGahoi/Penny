@@ -1,10 +1,10 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 
-const ai = vi.hoisted(() => ({ completeAI: vi.fn() }));
+const ai = vi.hoisted(() => ({ completeAI: vi.fn(), canSee: true }));
 vi.mock("@/server/ai/ask", () => ({
   completeAI: ai.completeAI,
-  aiSupportsImages: () => true,
+  aiSupportsImages: () => ai.canSee,
 }));
 vi.mock("@/server/db/queries/settings", () => ({ getGlobalSetting: () => "openai" }));
 
@@ -28,6 +28,17 @@ describe("document extraction branches", () => {
     });
     expect(result.receipt).toMatchObject({ merchant: "Cafe", amount: 42 });
     expect(result.usedAI).toBe(false);
+  });
+
+  it("reads a dd/mm/yyyy statement line", async () => {
+    const result = await extractDocument({
+      kind: "statement",
+      name: "statement.txt",
+      mime: "text/plain",
+      bytes: bytes("01/11/2026 Shop -42"),
+      consent: false,
+    });
+    expect(result.transactions?.[0]).toMatchObject({ date: "2026-11-01", amount: 42 });
   });
 
   it("reads dated statement lines from text", async () => {
@@ -60,6 +71,14 @@ describe("document extraction branches", () => {
     });
     expect(other.needsConsent).toBe(false);
     expect(other.manual).toBe(true);
+    const unsupported = await extractDocument({
+      kind: "other",
+      name: "notes.txt",
+      mime: "text/plain",
+      bytes: bytes("notes"),
+      consent: true,
+    });
+    expect(unsupported.warnings).toContain("unsupported_kind");
   });
 
   it("reads an image with the model after consent", async () => {
@@ -79,6 +98,47 @@ describe("document extraction branches", () => {
     });
     expect(result.usedAI).toBe(true);
     expect(result.receipt?.amount).toBe(25);
+  });
+
+  it("does not send an image when vision is unavailable", async () => {
+    ai.canSee = false;
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
+    const result = await extractDocument({
+      kind: "receipt",
+      name: "receipt.png",
+      mime: "image/png",
+      bytes: png,
+      consent: true,
+    });
+    expect(result.warnings).toContain("vision_unavailable");
+    ai.canSee = true;
+  });
+
+  it("parses a receipt and an empty answer from the model", async () => {
+    ai.completeAI.mockResolvedValueOnce(
+      JSON.stringify({
+        confidence: 0.8,
+        receipt: { merchant: "Cafe", date: "2026-11-01", amount: 30 },
+      }),
+    );
+    const receipt = await extractDocument({
+      kind: "receipt",
+      name: "receipt.txt",
+      mime: "text/plain",
+      bytes: bytes("not a receipt"),
+      consent: true,
+    });
+    expect(receipt.receipt?.merchant).toBe("Cafe");
+
+    ai.completeAI.mockResolvedValueOnce(JSON.stringify({ confidence: 0.2 }));
+    const empty = await extractDocument({
+      kind: "insurance_policy",
+      name: "policy.txt",
+      mime: "text/plain",
+      bytes: bytes("policy"),
+      consent: true,
+    });
+    expect(empty.warnings).toContain("could_not_extract");
   });
 
   it("parses a pension report and a tax form from the model", async () => {

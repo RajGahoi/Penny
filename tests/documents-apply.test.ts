@@ -89,6 +89,22 @@ describe("document apply", () => {
     expect(() => apply.approveInbox(1, empty.document.id)).toThrow();
   });
 
+  it("asks for an account when a statement could belong to more than one", async () => {
+    accounts.createAccountResult(1, {
+      provider: "file",
+      label: "Second",
+      number: "456",
+      kind: "bank",
+    });
+    const statement = await inbox("statement", {
+      ...base("statement"),
+      transactions: [
+        { date: "2026-11-01", description: "Shop", amount: 10, kind: "expense", confidence: 0.9 },
+      ],
+    });
+    expect(() => apply.approveInbox(1, statement)).toThrow();
+  });
+
   it("creates an expense for an unmatched receipt", async () => {
     const extraction: DocumentExtraction = {
       ...base("receipt"),

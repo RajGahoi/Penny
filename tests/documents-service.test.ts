@@ -28,6 +28,7 @@ describe("document service", () => {
     const enc = (value: string) => new TextEncoder().encode(value);
     const bytes = enc("date,description,amount\n2026-11-01,Shop,-10\n2026-11-02,Salary,100\n");
     expect(classify.classifyBytes("account.csv", "text/csv", bytes)).toBe("statement");
+    expect(classify.classifyBytes("notes.txt", "text/plain", enc("hello"))).toBe("statement");
     expect(classify.classifyBytes("pension.pdf", "application/pdf", enc("%PDF-1.4"))).toBe(
       "pension_report",
     );
@@ -48,6 +49,9 @@ describe("document service", () => {
     const result = await service.processInboxDocument(1, created.document.id);
     expect(result?.extraction?.transactions).toHaveLength(2);
     expect(repo.getInboxDetail(1, created.document.id)?.status).toBe("needs_review");
+    repo.markInboxApplied(1, created.document.id, { added: 1 });
+    const again = await service.processInboxDocument(1, created.document.id);
+    expect(again?.document.status).toBe("approved");
   });
 
   it("marks a missing file as failed instead of throwing", async () => {

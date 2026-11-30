@@ -51,6 +51,7 @@ describe("business VAT", () => {
   it("renders the business messages", () => {
     expect(bot.vatMessage(1, false)).toContain("מע״מ");
     expect(bot.deadlinesMessage(1)).toContain("VAT report");
+    expect(bot.deadlinesMessage(3)).toContain("אין מועדי");
     expect(bot.businessMonthMessage(1, false)).toContain("עסקי");
     expect(bot.accountantFile(1).buffer.length).toBeGreaterThan(0);
   });
