@@ -684,19 +684,19 @@ const pages = [
         },
         {
           h: "קוד פתוח שאפשר לבדוק",
-          p: "כל שורה בגיטהאב ברישיון MIT, עם יותר מ-1,200 בדיקות אוטומטיות ועדכונים חתומים.",
+          p: "כל שורה בגיטהאב ברישיון MIT, עם יותר מ-1,200 בדיקות אוטומטיות. ב-Windows העדכון האוטומטי מאמת חתימה לפני ההתקנה.",
         },
       ],
       know: [
         "מומלץ להפעיל הצפנת דיסק (BitLocker או FileVault). מפתח ההצפנה יושב ליד מסד הנתונים, והצפנת הדיסק היא ההגנה האחרונה אם המחשב אובד.",
-        "קובצי ההתקנה לא חתומים, ולכן Windows ו-Mac מזהירים בהתקנה הראשונה. העדכונים עצמם חתומים ונבדקים.",
+        "קובצי ההתקנה לא חתומים, ולכן Windows ו-Mac מזהירים בהתקנה הראשונה. ב-Windows העדכון האוטומטי מאמת חתימה ורשימת checksums; ב-Mac מתקינים גרסה חדשה ידנית.",
         "גישה מהטלפון ברשת הביתית כבויה כברירת מחדל, ומוגנת בקוד גישה כשמפעילים אותה.",
         "בדיקת העדכונים שואלת את GitHub אם יש גרסה חדשה. אפשר לכבות אותה.",
       ],
       faq: [
         [
           "לאן הנתונים שלי הולכים?",
-          "לשום מקום. נתונים יוצאים רק אם בחרתם בזה: לספק AI בענן אם בחרתם בו (או בכלל לא, עם Ollama או בלי AI), ולטלגרם אם חיברתם בוט.",
+          "מסד הנתונים נשאר במחשב. מידע יוצא רק דרך חיבורים שהפעלתם: לבנק או לספק בנקאות פתוחה, ל-AI בענן או לטלגרם, ולגיבוי המוצפן שבחרתם.",
         ],
         [
           "מישהו ב-Penny יכול לראות את הנתונים שלי?",
@@ -752,19 +752,19 @@ const pages = [
         },
         {
           h: "Open source you can inspect",
-          p: "Every line is on GitHub under the MIT licence, with more than 1,200 automated tests and signed updates.",
+          p: "Every line is on GitHub under the MIT licence, with more than 1,200 automated tests. Windows verifies a signed checksum list before its automatic update.",
         },
       ],
       know: [
         "Turn on full-disk encryption (BitLocker or FileVault). The encryption key sits next to the database, so disk encryption is the last line of defence if the computer is lost.",
-        "The installers aren't signed, so Windows and Mac warn on first install. Updates themselves are signed and checked.",
+        "The installers aren't signed, so Windows and Mac warn on first install. Windows verifies a signed checksum list before updating automatically; on Mac, install a new version manually.",
         "Phone access on your home network is off by default, and protected by an access code when you turn it on.",
         "The update check asks GitHub whether a new version exists. You can turn it off.",
       ],
       faq: [
         [
           "Where does my data go?",
-          "Nowhere. Data leaves only if you chose it: to a cloud AI provider if you picked one (or not at all, with Ollama or no AI), and to Telegram if you connected the bot.",
+          "Your database stays on your computer. Data leaves only through connections you enable: your bank or open-banking provider, cloud AI or Telegram, and the encrypted backup you chose.",
         ],
         [
           "Can anyone at Penny see my data?",

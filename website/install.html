@@ -157,7 +157,7 @@ npm run setup</pre><button class="copy-btn" type="button" data-copy>העתקה</
         <p>הנפוצות ביותר נמצאות כאן. לכל השאר יש <a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md#troubleshooting">מדריך מלא</a>, ואפשר גם <a href="https://github.com/Sergey-Bar/Penny/issues">לפתוח פנייה בגיטהאב</a>.</p>
       </div>
       <div class="faq">
-        <details><summary>Windows מזהיר שהאפליקציה לא מוכרת</summary><p>קובץ ההתקנה לא חתום, ולכן SmartScreen מזהיר בפעם הראשונה. לוחצים <b>מידע נוסף</b> ואז <b>הפעל בכל זאת</b>. העדכונים עצמם חתומים ונבדקים לפני שהם מותקנים.</p></details>
+        <details><summary>Windows מזהיר שהאפליקציה לא מוכרת</summary><p>קובץ ההתקנה לא חתום, ולכן SmartScreen מזהיר בפעם הראשונה. לוחצים <b>מידע נוסף</b> ואז <b>הפעל בכל זאת</b>. בעדכון האוטומטי Windows מאמתת חתימה ורשימת checksums לפני ההתקנה.</p></details>
         <details><summary>macOS אומר שהאפליקציה פגומה או לא נפתחת</summary><p>נכנסים ל<b>הגדרות המערכת, פרטיות ואבטחה</b> ולוחצים <b>לפתוח בכל זאת</b>. אם כתוב שהאפליקציה פגומה, מריצים בטרמינל <bdi dir="ltr">xattr -cr /Applications/Penny.app</bdi> ופותחים שוב.</p></details>
         <details><summary>סנכרון בנק נכשל עם דף של Cloudflare</summary><p>מייבאים את קובץ התנועות של אותו חודש במקום. בהתקנה מקוד המקור או ב-Docker אפשר לנסות גם את ההגדרה <bdi dir="ltr">PENNY_DISABLE_CHROMIUM_SANDBOX=1</bdi>.</p></details>
         <details><summary>Docker: כתוב ש-Docker לא רץ</summary><p>מפעילים את Docker Desktop ומריצים שוב את הפקודה. בלינוקס: <bdi dir="ltr">sudo systemctl start docker</bdi>, ומוודאים שהמשתמש שלכם בקבוצה <bdi dir="ltr">docker</bdi>.</p></details>

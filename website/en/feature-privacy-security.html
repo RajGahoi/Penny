@@ -28,7 +28,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/feature-privacy-security.html","mainEntity":[{"@type":"Question","name":"Where does my data go?","acceptedAnswer":{"@type":"Answer","text":"Nowhere. Data leaves only if you chose it: to a cloud AI provider if you picked one (or not at all, with Ollama or no AI), and to Telegram if you connected the bot."}},{"@type":"Question","name":"Can anyone at Penny see my data?","acceptedAnswer":{"@type":"Answer","text":"No. There is no server, no user account and no tracking. Everything is stored in a file on your computer."}},{"@type":"Question","name":"What if my computer breaks?","acceptedAnswer":{"@type":"Answer","text":"Set up an automatic encrypted backup to a folder that Google Drive, OneDrive, Dropbox or iCloud syncs. The file opens only with your backup password, and a restore brings all your data back."}},{"@type":"Question","name":"Where can I read about security in depth?","acceptedAnswer":{"@type":"Answer","text":"In the security policy and the full security review on GitHub."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/feature-privacy-security.html","mainEntity":[{"@type":"Question","name":"Where does my data go?","acceptedAnswer":{"@type":"Answer","text":"Your database stays on your computer. Data leaves only through connections you enable: your bank or open-banking provider, cloud AI or Telegram, and the encrypted backup you chose."}},{"@type":"Question","name":"Can anyone at Penny see my data?","acceptedAnswer":{"@type":"Answer","text":"No. There is no server, no user account and no tracking. Everything is stored in a file on your computer."}},{"@type":"Question","name":"What if my computer breaks?","acceptedAnswer":{"@type":"Answer","text":"Set up an automatic encrypted backup to a folder that Google Drive, OneDrive, Dropbox or iCloud syncs. The file opens only with your backup password, and a restore brings all your data back."}},{"@type":"Question","name":"Where can I read about security in depth?","acceptedAnswer":{"@type":"Answer","text":"In the security policy and the full security review on GitHub."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -91,7 +91,7 @@
       </div>
       <ul class="ledger">
         <li><b>Your transactions, budgets and balances</b><span>Stored on your computer, in one database file</span><em class="stay">Stays home</em></li>
-        <li><b>Bank passwords</b><span>Encrypted with AES-256-GCM, sent only to your bank's own site during a sync</span><em class="stay">Stays home</em></li>
+        <li><b>Bank passwords</b><span>Encrypted with AES-256-GCM, sent only to your bank's own site during direct sync</span><em class="opt">Bank only</em></li>
         <li><b>Transactions to sort</b><span>To the cloud AI you chose. With Ollama or no AI, nothing goes out</span><em class="opt">If you choose</em></li>
         <li><b>Summaries and alerts</b><span>To Telegram, if you link the bot</span><em class="opt">If you choose</em></li>
         <li><b>Encrypted backup</b><span>To a folder your Google Drive, OneDrive, Dropbox or iCloud syncs, readable only with your passphrase</span><em class="opt">If you choose</em></li>
@@ -143,7 +143,7 @@
     <div class="wrap narrow">
       <div class="copy">
         <h2>Open source you can inspect</h2>
-        <p>Every line is on GitHub under the MIT licence, with more than 1,200 automated tests and signed updates.</p>
+        <p>Every line is on GitHub under the MIT licence, with more than 1,200 automated tests. Windows verifies a signed checksum list before its automatic update.</p>
       </div>
     </div>
   </section>
@@ -151,7 +151,7 @@
   <section id="know">
     <div class="wrap narrow">
       <h2>Good to know</h2>
-      <ul class="ticks"><li>Turn on full-disk encryption (BitLocker or FileVault). The encryption key sits next to the database, so disk encryption is the last line of defence if the computer is lost.</li><li>The installers aren't signed, so Windows and Mac warn on first install. Updates themselves are signed and checked.</li><li>Phone access on your home network is off by default, and protected by an access code when you turn it on.</li><li>The update check asks GitHub whether a new version exists. You can turn it off.</li></ul>
+      <ul class="ticks"><li>Turn on full-disk encryption (BitLocker or FileVault). The encryption key sits next to the database, so disk encryption is the last line of defence if the computer is lost.</li><li>The installers aren't signed, so Windows and Mac warn on first install. Windows verifies a signed checksum list before updating automatically; on Mac, install a new version manually.</li><li>Phone access on your home network is off by default, and protected by an access code when you turn it on.</li><li>The update check asks GitHub whether a new version exists. You can turn it off.</li></ul>
     </div>
   </section>
 
@@ -159,7 +159,7 @@
     <div class="wrap narrow">
       <h2>Questions and answers</h2>
       <div class="faq">
-        <details><summary>Where does my data go?</summary><p>Nowhere. Data leaves only if you chose it: to a cloud AI provider if you picked one (or not at all, with Ollama or no AI), and to Telegram if you connected the bot.</p></details>
+        <details><summary>Where does my data go?</summary><p>Your database stays on your computer. Data leaves only through connections you enable: your bank or open-banking provider, cloud AI or Telegram, and the encrypted backup you chose.</p></details>
         <details><summary>Can anyone at Penny see my data?</summary><p>No. There is no server, no user account and no tracking. Everything is stored in a file on your computer.</p></details>
         <details><summary>What if my computer breaks?</summary><p>Set up an automatic encrypted backup to a folder that Google Drive, OneDrive, Dropbox or iCloud syncs. The file opens only with your backup password, and a restore brings all your data back.</p></details>
         <details><summary>Where can I read about security in depth?</summary><p>In the <a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">security policy</a> and the <a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/security.md">full security review</a> on GitHub.</p></details>
