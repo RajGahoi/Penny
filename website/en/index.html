@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(localStorage.getItem("penny.site.motion")==="off")d.classList.add("motion-off")}catch(e){}})()</script>
 <script src="../lang.js"></script>
-<link rel="stylesheet" href="../styles.css?v=0.5.0-48">
+<link rel="stylesheet" href="../styles.css?v=0.5.0-49">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.png">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/">
@@ -50,6 +50,10 @@
       </nav>
       <div class="nav-end">
         <div class="nav-prefs hide-md"><details class="pref-menu"><summary title="Language"><span class="sr">Language</span><svg class="pref-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span data-lang-value>English</span><svg class="pref-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="pref-pop"><div class="lang-switch" role="group" aria-label="Language" data-lang-control><button type="button" data-lang="auto" hidden>Auto</button><a data-lang="he" href="../" hreflang="he" lang="he">עברית</a><a data-lang="en" href="./" hreflang="en" lang="en" aria-current="true">English</a></div></div></details><details class="pref-menu"><summary aria-label="Theme" title="Theme"><svg class="pref-appear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg><span class="pref-theme-label">Theme</span><svg class="pref-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="pref-pop"><div class="theme" role="group" aria-label="Theme" data-theme-control><button type="button" data-set="system" aria-pressed="true" aria-label="Match the system" title="Match the system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button type="button" data-set="light" aria-pressed="false" aria-label="Light" title="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button type="button" data-set="dark" aria-pressed="false" aria-label="Dark" title="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.500 10.500z"/></svg></button></div></div></details></div>
+        <div class="nav-shortcuts">
+          <a href="https://penny-finance-demo.vercel.app/">Demo</a>
+          <a class="nav-download" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Download</a>
+        </div>
         <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu"><span class="sr">Menu</span><svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
     </div>
@@ -98,9 +102,9 @@
           <p class="vault-metric">Expected balance after your next card bill<strong dir="ltr" data-scene-value="forecast">₪18,833</strong></p>
           <svg class="vault-chart" data-cash-chart viewBox="0 0 270 58" role="img" aria-label="Balance before and after the card bill">
             <path class="vault-chart-guide" d="M0 20H270M0 48H270"/>
-            <path class="vault-chart-area" d="M0 33H98C117 33 126 49 144 49H270V58H0Z"/>
-            <path class="vault-chart-line" pathLength="100" d="M0 33H98C117 33 126 49 144 49H270"/>
-            <path class="vault-chart-signal" pathLength="100" aria-hidden="true" d="M0 33H98C117 33 126 49 144 49H270"/>
+            <path class="vault-chart-area" d="M0 16H100C119 16 130 40.88 149 40.88H270V58H0Z"/>
+            <path class="vault-chart-line" pathLength="100" d="M0 16H100C119 16 130 40.88 149 40.88H270"/>
+            <path class="vault-chart-signal" pathLength="100" aria-hidden="true" d="M0 16H100C119 16 130 40.88 149 40.88H270"/>
           </svg>
           <dl class="vault-details">
             <div><dt>Current balance</dt><dd dir="ltr" data-scene-value="cash">₪24,680</dd></div>
@@ -203,7 +207,7 @@
           <ul class="ticks"><li><b>A "To review" queue</b> for new transactions, with settle-ups kept apart</li><li><b>Automatic rules</b> for merchants that keep coming back</li><li><b>Why spending changed</b> against last month, by merchant: price, quantity, something new or one-off</li></ul>
           <a class="btn btn-ghost" href="https://penny-finance-demo.vercel.app/transactions">Open this screen in your browser</a>
         </div>
-        <div class="window"><a class="shot" data-preview-shot aria-haspopup="dialog" href="../demo/en/transactions.webp"><picture><source media="(max-width: 540px)" srcset="../assets/shots/en/m-transactions.webp"><img src="../demo/en/transactions.webp" width="1440" height="900" alt="Transactions grouped by week, each with its category" loading="lazy" decoding="async"></picture><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>Enlarge screenshot</span></a></div>
+        <div class="window"><a class="shot" data-preview-shot data-shot-focus="transactions" aria-haspopup="dialog" href="../demo/en/transactions.webp"><span class="shot-viewport"><picture><source media="(max-width: 540px)" srcset="../assets/shots/en/m-transactions.webp"><img src="../demo/en/transactions.webp" width="1440" height="900" alt="Transactions grouped by week, each with its category" loading="lazy" decoding="async"></picture></span><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>Enlarge screenshot</span></a></div>
       </div>
       <div class="spread panel" role="tabpanel" id="p-1" aria-labelledby="t-1" tabindex="0" hidden>
         <div class="copy">
@@ -212,7 +216,7 @@
           <ul class="ticks"><li><b>Pace per category</b>, so you see trouble mid-month</li><li><b>Envelopes and a 50/30/20 view</b></li><li><b>Summaries</b> by month, quarter, half-year and year, with savings rate</li></ul>
           <a class="btn btn-ghost" href="https://penny-finance-demo.vercel.app/budget">Open this screen in your browser</a>
         </div>
-        <div class="window"><a class="shot" data-preview-shot aria-haspopup="dialog" href="../demo/en/budget.webp"><picture><source media="(max-width: 540px)" srcset="../assets/shots/en/m-budget.webp"><img src="../demo/en/budget.webp" width="1440" height="900" alt="Budget by category, with spending pace" loading="lazy" decoding="async"></picture><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>Enlarge screenshot</span></a></div>
+        <div class="window"><a class="shot" data-preview-shot data-shot-focus="budget" aria-haspopup="dialog" href="../demo/en/budget.webp"><span class="shot-viewport"><picture><source media="(max-width: 540px)" srcset="../assets/shots/en/m-budget.webp"><img src="../demo/en/budget.webp" width="1440" height="900" alt="Budget by category, with spending pace" loading="lazy" decoding="async"></picture></span><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>Enlarge screenshot</span></a></div>
       </div>
       <div class="spread panel" role="tabpanel" id="p-2" aria-labelledby="t-2" tabindex="0" hidden>
         <div class="copy">
@@ -221,7 +225,7 @@
           <ul class="ticks"><li><b>Recurring charges and subscriptions</b>, found automatically</li><li><b>Remaining installments</b> and planned expenses</li><li><b>Money on the table:</b> one yearly figure for high pension fees, double insurance, bank fees and a tax refund you may be owed</li></ul>
           <a class="btn btn-ghost" href="https://penny-finance-demo.vercel.app/overview?tab=ahead">Open this screen in your browser</a>
         </div>
-        <div class="window"><a class="shot" data-preview-shot aria-haspopup="dialog" href="../assets/shots/en/ahead.webp"><img src="../assets/shots/en/ahead.webp" width="1440" height="900" alt="What's ahead: upcoming charges on a calendar" loading="lazy" decoding="async"><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>Enlarge screenshot</span></a></div>
+        <div class="window"><a class="shot" data-preview-shot data-shot-focus="ahead" aria-haspopup="dialog" href="../assets/shots/en/ahead.webp"><span class="shot-viewport"><img src="../assets/shots/en/ahead.webp" width="1440" height="900" alt="Cash balance forecast and upcoming payments" loading="lazy" decoding="async"></span><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>Enlarge screenshot</span></a></div>
       </div>
       <div class="spread panel" role="tabpanel" id="p-3" aria-labelledby="t-3" tabindex="0" hidden>
         <div class="copy">
@@ -230,7 +234,7 @@
           <ul class="ticks"><li><b>Family profiles:</b> one shared household, everyone with their own layout</li><li><b>Privacy mode</b> hides every amount in one click</li><li><b>Accessibility menu</b> (Alt+A), aligned with IS 5568 and WCAG 2.2 AA</li></ul>
           <a class="btn btn-ghost" href="https://penny-finance-demo.vercel.app/">Open this screen in your browser</a>
         </div>
-        <div class="window"><a class="shot" data-preview-shot aria-haspopup="dialog" href="../demo/en/home.webp"><picture><source media="(max-width: 540px)" srcset="../assets/shots/en/m-home.webp"><img src="../demo/en/home.webp" width="1440" height="900" alt="The home dashboard" loading="lazy" decoding="async"></picture><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>Enlarge screenshot</span></a></div>
+        <div class="window"><a class="shot" data-preview-shot data-shot-focus="home" aria-haspopup="dialog" href="../demo/en/home.webp"><span class="shot-viewport"><picture><source media="(max-width: 540px)" srcset="../assets/shots/en/m-home.webp"><img src="../demo/en/home.webp" width="1440" height="900" alt="The home dashboard" loading="lazy" decoding="async"></picture></span><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>Enlarge screenshot</span></a></div>
       </div>
     </div>
   </section>
@@ -249,31 +253,31 @@
             <li><button type="button" data-flow-source="web" aria-pressed="false">Automatic website sync</button><p>Penny’s scrapers use a browser on your computer to read supported bank and card websites.</p></li>
             <li><button type="button" data-flow-source="file" aria-pressed="false">Manual file import</button><p>Upload a CSV, XLSX or XLS statement, or paste a table from a spreadsheet.</p></li>
           </ul>
-          <div class="ingest-record">
+          <div class="ingest-record ingest-raw">
             <span>Sample record</span>
-            <div><code dir="ltr" data-flow-raw>GROCERY 043</code><bdi dir="ltr" data-flow-amount>−₪126</bdi></div>
-            <div><code dir="ltr" data-flow-raw-extra>FUEL 021</code><bdi dir="ltr" data-flow-amount-extra>−₪182</bdi></div>
+            <div data-flow-stage="source" data-flow-balance-step="0"><code dir="ltr" data-flow-raw>GROCERY 043</code><bdi dir="ltr" data-flow-amount>−₪126</bdi></div>
+            <div data-flow-stage="source" data-flow-row="second"><code dir="ltr" data-flow-raw-extra>FUEL 021</code><bdi dir="ltr" data-flow-amount-extra>−₪182</bdi></div>
           </div>
         </article>
-        <span class="ingest-rail" aria-hidden="true"><i></i></span>
+        <span class="ingest-rail" aria-hidden="true"><i></i><i data-flow-row="second"></i></span>
         <article class="ingest-card ingest-process">
           <h3>Penny organizes the data</h3>
           <p>It categorizes transactions using your rules, finds recurring charges and matches transfers.</p>
           <span class="sr">Sample source</span><span class="ingest-origin" data-flow-origin>Open banking</span>
-          <div class="ingest-record" data-flow-step>Recognized merchant · Groceries</div>
-          <div class="ingest-record" data-flow-step-extra>Categorized as Transport</div>
+          <div class="ingest-record" data-flow-stage="category" data-flow-step>Recognized merchant · Groceries</div>
+          <div class="ingest-record" data-flow-stage="category" data-flow-row="second" data-flow-step-extra>Categorized as Transport</div>
         </article>
-        <span class="ingest-rail" aria-hidden="true"><i></i></span>
+        <span class="ingest-rail" aria-hidden="true"><i></i><i data-flow-row="second"></i></span>
         <article class="ingest-card ingest-result">
           <h3>See the result</h3>
           <p>Review transactions and see how they affect your budget and expected balance.</p>
-          <span class="ingest-origin">Sample data</span><div class="ingest-example">
+          <span class="ingest-origin">Sample data</span><div class="ingest-example" data-flow-stage="result" data-flow-balance-step="1">
             <div><b data-flow-name>Local grocery</b><span data-flow-category>Groceries</span></div><bdi dir="ltr" data-flow-amount>−₪126</bdi>
           </div>
-          <div class="ingest-example">
+          <div class="ingest-example" data-flow-stage="result" data-flow-row="second" data-flow-balance-step="2">
             <div><b data-flow-name-extra>Fuel</b><span data-flow-category-extra>Transport</span></div><bdi dir="ltr" data-flow-amount-extra>−₪182</bdi>
           </div>
-          <div class="ingest-before"><span>Opening balance</span><bdi dir="ltr">₪24,680</bdi></div><div class="ingest-balance"><span>Balance after both transactions</span><output dir="ltr" data-flow-balance>₪24,372</output></div>
+          <div class="ingest-before"><span>Opening balance</span><bdi dir="ltr">₪24,680</bdi></div><div class="ingest-balance"><span aria-hidden="true">Running balance</span><bdi aria-hidden="true" dir="ltr" data-flow-balance>₪24,372</bdi><div class="sr" aria-live="polite">Balance after both transactions <bdi dir="ltr" data-flow-balance-final>₪24,372</bdi></div></div>
         </article>
       </div>
       <p class="ingest-provider">Paid provider APIs. Open-Finance.ai offers API access on paid Financy plans. Penny has no dedicated Financy API connection. <a href="https://docs-financy.open-finance.ai/docs/getting-started">Financy API documentation</a></p>
@@ -331,7 +335,7 @@
             <ul class="ticks"><li><b>Net worth over time</b> from assets and liabilities</li><li><b>Loans</b> with their progress, and the credit score</li><li><b>Financial independence:</b> when investments cover the spending</li></ul>
             <a class="feat-more" href="feature-net-worth-goals.html">Explore net worth</a>
           </div>
-          <a class="shot" data-preview-shot aria-haspopup="dialog" href="../assets/shots/en/fi.webp"><img src="../assets/shots/en/fi.webp" width="1440" height="900" alt="Net worth and financial independence over time" loading="lazy" decoding="async"><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>Enlarge screenshot</span></a>
+          <a class="shot" data-preview-shot data-shot-focus="fi" aria-haspopup="dialog" href="../assets/shots/en/fi.webp"><span class="shot-viewport"><picture><source media="(max-width: 540px)" srcset="../assets/shots/en/m-future.webp"><img src="../assets/shots/en/fi.webp" width="1440" height="900" alt="Projected savings and expenses over time" loading="lazy" decoding="async"></picture></span><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>Enlarge screenshot</span></a>
         </article>
         <article class="spread story flip" data-reveal>
           <div class="copy">
@@ -340,7 +344,7 @@
             <ul class="ticks"><li><b>Holdings</b> with buys and sells</li><li><b>Allocation</b> by type and currency, against benchmarks</li><li><b>Markets and currencies</b> in one place</li></ul>
             <a class="feat-more" href="feature-investments-markets.html">Explore investments</a>
           </div>
-          <a class="shot" data-preview-shot aria-haspopup="dialog" href="../assets/shots/en/investments.webp"><img src="../assets/shots/en/investments.webp" width="1440" height="900" alt="Investments, allocation and net worth" loading="lazy" decoding="async"><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>Enlarge screenshot</span></a>
+          <a class="shot" data-preview-shot data-shot-focus="investments" aria-haspopup="dialog" href="../assets/shots/en/investments.webp"><span class="shot-viewport"><img src="../assets/shots/en/investments.webp" width="1440" height="900" alt="Asset balances and net worth over time" loading="lazy" decoding="async"></span><span class="shot-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5"/></svg>Enlarge screenshot</span></a>
         </article>
       </div>
       <div class="coverage-methods picture-links"><a href="feature-pension-savings.html"><b>Pension</b><span>Balances, deposits and management fees</span></a><a href="feature-household-profiles.html"><b>Household</b><span>Profiles and shared expenses</span></a><a href="feature-insurance-family-document.html"><b>Insurance</b><span>Policies, renewals and documents</span></a></div>
@@ -603,8 +607,8 @@ Aroma
 <script type="module" src="../assets/hub-map.js?v=0.5.0-43"></script>
 <script type="module" src="../site.js?v=0.5.0-33"></script>
 <script type="module" src="../assets/reveal.js?v=0.5.0-47"></script>
-<script type="module" src="../assets/life-preview.js?v=4"></script>
-<script type="module" src="../assets/showcase.js?v=11"></script>
+<script type="module" src="../assets/life-preview.js?v=5"></script>
+<script type="module" src="../assets/showcase.js?v=12"></script>
 <script type="module" src="../assets/hub-live.js?v=0.5.0-43"></script>
 <script type="module" src="../os-lead.js"></script>
 <script type="module" src="../gh-stats.js"></script>

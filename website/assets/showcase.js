@@ -1,5 +1,13 @@
 const svgNS = "http://www.w3.org/2000/svg";
 const privacyMap = document.querySelector(".boundary-map");
+const navBar = document.querySelector(".nav-bar:has(.nav-shortcuts)");
+if (navBar && "ResizeObserver" in window) {
+  const nav = navBar.closest(".nav");
+  new ResizeObserver(([entry]) => {
+    nav.classList.toggle("has-wrapped-actions", entry.contentRect.height > 64);
+  }).observe(navBar);
+}
+
 const vault = document.getElementById("sample-vault");
 if (vault) {
   document.querySelector(".vault-cta")?.addEventListener("click", (event) => {
@@ -137,11 +145,20 @@ if (importFlow) {
     amounts: importFlow.querySelectorAll(`[data-flow-amount${suffix}]`),
   }));
   const balance = importFlow.querySelector("[data-flow-balance]");
+  const finalBalance = importFlow.querySelector("[data-flow-balance-final]");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const opening = 24680;
+  let balances = [opening - 126, opening - 126 - 182];
+
+  function paintBalance(value) {
+    balance.textContent = "₪" + money.format(value);
+  }
 
   function showSource(source) {
     for (const button of sources) button.setAttribute("aria-pressed", String(button === source));
     origin.textContent = source.textContent;
     const rows = samples[source.dataset.flowSource];
+    balances = [opening + rows[0][1], opening + rows[0][1] + rows[1][1]];
     rows.forEach(([raw, amount, names, categories], index) => {
       const { labels, amounts } = fields[index];
       const category = categories[he ? 0 : 1];
@@ -153,17 +170,37 @@ if (importFlow) {
         label.textContent = (amount < 0 ? "−" : "+") + "₪" + money.format(Math.abs(amount));
       }
     });
-    balance.textContent = "₪" + money.format(rows.reduce((sum, row) => sum + row[1], 24680));
+    finalBalance.textContent = "₪" + money.format(balances[1]);
+    paintBalance(reduced.matches || importFlow.classList.contains("is-quiet") ? balances[1] : opening);
     importFlow.classList.remove("is-flowing");
     importFlow.getBoundingClientRect();
     importFlow.classList.add("is-flowing");
   }
+
+  // Use the same clock for the row highlights and the running balance.
+  function advanceBalance(event) {
+    if (event.animationName !== "ingest-accent" || event.pseudoElement) return;
+    const { flowBalanceStep } = event.target.dataset;
+    if (flowBalanceStep !== undefined) paintBalance([opening, ...balances][Number(flowBalanceStep)]);
+  }
+
+  importFlow.addEventListener("animationstart", advanceBalance);
+  importFlow.addEventListener("animationiteration", advanceBalance);
+  reduced.addEventListener("change", () => paintBalance(balances[1]));
   for (const source of sources) source.addEventListener("click", () => showSource(source));
   if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => {
-      importFlow.classList.toggle("is-quiet", !entry.isIntersecting);
-      if (entry.isIntersecting) importFlow.classList.add("is-flowing");
-    }).observe(importFlow);
+    const stages = [...importFlow.querySelectorAll(".ingest-card")];
+    const inView = new Set();
+    importFlow.classList.add("is-quiet");
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) inView.add(target);
+        else inView.delete(target);
+      }
+      importFlow.classList.toggle("is-quiet", inView.size === 0);
+      if (inView.size) importFlow.classList.add("is-flowing");
+    });
+    for (const stage of stages) observer.observe(stage);
   } else {
     importFlow.classList.add("is-flowing");
   }

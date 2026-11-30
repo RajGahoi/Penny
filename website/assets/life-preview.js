@@ -36,55 +36,86 @@ if (vault) {
   const pensionBar = vault.querySelector("[data-pension-bar]");
   const renewalLine = vault.querySelector("[data-renewal-line]");
   const renewalPoint = vault.querySelector("[data-renewal-point]");
+  const cashLines = cashChart.querySelectorAll(".vault-chart-line, .vault-chart-signal");
+  const cashArea = cashChart.querySelector(".vault-chart-area");
 
-  function paint() {
-    const [heTitle, enTitle, heNote, enNote, cash, bill, pension, fund, days, premium] = scenes[index];
+  function paintTitle([heTitle, enTitle, heNote, enNote]) {
     sceneTitle.textContent = he ? heTitle : enTitle;
     note.textContent = he ? heNote : enNote;
+  }
+
+  function paintValues([cash, bill, pension, fund, days, premium]) {
     const values = { cash, bill, forecast: cash - bill, pension, fund, savings: pension + fund, premium };
-    for (const [key, value] of Object.entries(values)) metrics[key].textContent = "₪" + numbers.format(value);
-    metrics.renewal.textContent = he ? `בעוד ${days} ימים` : `In ${days} days`;
-    const end = Math.min(52, 16 + 105 * bill / cash);
+    for (const [key, value] of Object.entries(values)) metrics[key].textContent = "₪" + numbers.format(Math.round(value));
+    const wholeDays = Math.round(days);
+    metrics.renewal.textContent = he ? `בעוד ${wholeDays} ימים` : `In ${wholeDays} days`;
+    const end = Math.min(52, 16 + 105 * bill / cash).toFixed(2);
     const forecast = `M0 16H100C119 16 130 ${end} 149 ${end}H270`;
-    for (const path of cashChart.querySelectorAll(".vault-chart-line, .vault-chart-signal")) path.setAttribute("d", forecast);
-    cashChart.querySelector(".vault-chart-area").setAttribute("d", forecast + "V58H0Z");
+    for (const path of cashLines) path.setAttribute("d", forecast);
+    cashArea.setAttribute("d", forecast + "V58H0Z");
     pensionBar.setAttribute("width", String(268 * pension / (pension + fund)));
     const renewalX = 6 + 258 * days / 90;
     renewalLine.setAttribute("d", `M6 29H${renewalX}`);
     renewalPoint.setAttribute("cx", String(renewalX));
   }
 
-  function animateScene() {
+  function animateScene(from, to) {
     const outgoing = face.cloneNode(true);
     outgoing.setAttribute("aria-hidden", "true");
     outgoing.classList.add("scene-outgoing");
-    paint();
+    paintTitle(to);
     face.before(outgoing);
-    const timing = { duration: 630, easing: "cubic-bezier(.22,.68,.24,1)" };
-    outgoing.animate([
+    const timing = { duration: 630, easing: "cubic-bezier(.22,.68,.24,1)", fill: "both" };
+    const exit = outgoing.animate([
       { transform: "translateY(0) rotateX(0deg)", opacity: 1 },
       { transform: "translateY(-95%) rotateX(83deg)", opacity: 0 },
-    ], timing).finished.then(() => outgoing.remove(), () => outgoing.remove());
-    face.animate([
+    ], timing);
+    const enter = face.animate([
       { transform: "translateY(90%) rotateX(-83deg)", opacity: 0 },
       { transform: "translateY(0) rotateX(0deg)", opacity: 1 },
     ], timing);
-    const panel = vault.querySelector(".vault-panel:not([hidden])");
-    panel?.querySelector(".vault-metric strong")?.animate([
-      { opacity: .45 }, { opacity: 1 },
-    ], { duration: 460, easing: "ease-out" });
+    const start = from.slice(4);
+    const end = to.slice(4);
+    let frame;
+
+    function finish() {
+      cancelAnimationFrame(frame);
+      exit.cancel();
+      enter.cancel();
+      outgoing.remove();
+      paintValues(end);
+      vault.removeEventListener("focusin", onFocus);
+      reduced.removeEventListener("change", finish);
+    }
+
+    function onFocus(event) {
+      if (event.target.matches(":focus-visible")) finish();
+    }
+
+    function render() {
+      const { progress } = enter.effect.getComputedTiming();
+      paintValues(end.map((value, i) => start[i] + (value - start[i]) * (progress ?? 0)));
+      frame = requestAnimationFrame(render);
+    }
+
+    vault.addEventListener("focusin", onFocus);
+    reduced.addEventListener("change", finish);
+    enter.finished.then(finish, () => {});
+    frame = requestAnimationFrame(render);
   }
 
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }, { threshold: 0.35 }).observe(vault);
   }
-  paint();
+  paintTitle(scenes[index]);
+  paintValues(scenes[index].slice(4));
 
   setInterval(() => {
     if (!visible || reduced.matches || document.hidden ||
-        document.querySelector("#policy-dialog[open]") ||
+        document.querySelector("#policy-dialog[open]") || vault.querySelector(":focus-visible") ||
         document.documentElement.classList.contains("motion-off")) return;
+    const from = scenes[index];
     index = (index + 1) % scenes.length;
-    animateScene();
+    animateScene(from, scenes[index]);
   }, 5200);
 }
