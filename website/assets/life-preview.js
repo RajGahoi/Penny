@@ -24,67 +24,155 @@ if (vault) {
   const he = document.documentElement.lang === "he";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const face = vault.querySelector(".vault-scene-copy");
+  const clock = vault.querySelector(".vault-progress");
   const sceneTitle = vault.querySelector("[data-scene-title]");
   const note = vault.querySelector("[data-scene-note]");
   const numbers = new Intl.NumberFormat(he ? "he-IL" : "en-IL");
-  const metrics = Object.fromEntries([...vault.querySelectorAll("[data-scene-value]")]
-    .map((element) => [element.dataset.sceneValue, element]));
+  const metrics = {};
+  for (const element of vault.querySelectorAll("[data-scene-value]")) {
+    (metrics[element.dataset.sceneValue] ??= []).push(element);
+  }
   let index = 0;
-  let visible = !("IntersectionObserver" in window);
 
   const cashChart = vault.querySelector("[data-cash-chart]");
   const pensionBar = vault.querySelector("[data-pension-bar]");
   const renewalLine = vault.querySelector("[data-renewal-line]");
   const renewalPoint = vault.querySelector("[data-renewal-point]");
+  const cashLine = cashChart.querySelector(".vault-chart-line");
+  const cashArea = cashChart.querySelector(".vault-chart-area");
+  const baseline = cashChart.querySelector("[data-vault-baseline]");
+  const scenario = vault.querySelector("[data-vault-scenario]");
+  const expenseInput = scenario.querySelector("input");
+  const expenseValue = scenario.querySelector("[data-vault-expense-value]");
+  const expenseStatus = scenario.querySelector("[data-vault-expense-status]");
+  let cashValues;
+  let finishScene;
 
-  function paint() {
-    const [heTitle, enTitle, heNote, enNote, cash, bill, pension, fund, days, premium] = scenes[index];
+  function money(value) {
+    const rounded = Math.round(value);
+    return (rounded < 0 ? "−₪" : "₪") + numbers.format(Math.abs(rounded));
+  }
+
+  function paintForecast(cash, bill) {
+    const expense = Number(expenseInput.value);
+    const balance = cash - bill - expense;
+    const value = money(balance);
+    for (const element of metrics.forecast) {
+      element.textContent = value;
+      element.toggleAttribute("data-negative", balance < 0);
+    }
+    const unit = 38 / (bill + Number(expenseInput.max));
+    const afterBill = (16 + unit * bill).toFixed(2);
+    const afterExpense = (16 + unit * (bill + expense)).toFixed(2);
+    const start = `M0 16H76C90 16 99 ${afterBill} 112 ${afterBill}`;
+    const forecast = expense ? `${start}H172C185 ${afterBill} 194 ${afterExpense} 208 ${afterExpense}H270` : start + "H270";
+    baseline.setAttribute("d", start + "H270");
+    baseline.toggleAttribute("data-visible", expense > 0);
+    cashLine.setAttribute("d", forecast);
+    cashArea.setAttribute("d", forecast + "V58H0Z");
+    return value;
+  }
+
+  function paintTitle([heTitle, enTitle, heNote, enNote]) {
     sceneTitle.textContent = he ? heTitle : enTitle;
     note.textContent = he ? heNote : enNote;
-    const values = { cash, bill, forecast: cash - bill, pension, fund, savings: pension + fund, premium };
-    for (const [key, value] of Object.entries(values)) metrics[key].textContent = "₪" + numbers.format(value);
-    metrics.renewal.textContent = he ? `בעוד ${days} ימים` : `In ${days} days`;
-    const end = Math.min(52, 16 + 105 * bill / cash);
-    const forecast = `M0 16H100C119 16 130 ${end} 149 ${end}H270`;
-    for (const path of cashChart.querySelectorAll(".vault-chart-line, .vault-chart-signal")) path.setAttribute("d", forecast);
-    cashChart.querySelector(".vault-chart-area").setAttribute("d", forecast + "V58H0Z");
+  }
+
+  function paintValues([cash, bill, pension, fund, days, premium]) {
+    cashValues = [cash, bill];
+    const values = { cash, bill, pension, fund, savings: pension + fund, premium };
+    for (const [key, value] of Object.entries(values)) {
+      const text = money(value);
+      for (const element of metrics[key]) element.textContent = text;
+    }
+    const wholeDays = Math.round(days);
+    for (const element of metrics.renewal) {
+      element.textContent = he ? `בעוד ${wholeDays} ימים` : `In ${wholeDays} days`;
+    }
+    paintForecast(cash, bill);
     pensionBar.setAttribute("width", String(268 * pension / (pension + fund)));
     const renewalX = 6 + 258 * days / 90;
     renewalLine.setAttribute("d", `M6 29H${renewalX}`);
     renewalPoint.setAttribute("cx", String(renewalX));
   }
 
-  function animateScene() {
+  function animateScene(from, to) {
     const outgoing = face.cloneNode(true);
     outgoing.setAttribute("aria-hidden", "true");
     outgoing.classList.add("scene-outgoing");
-    paint();
+    paintTitle(to);
     face.before(outgoing);
-    const timing = { duration: 630, easing: "cubic-bezier(.22,.68,.24,1)" };
-    outgoing.animate([
+    const timing = { duration: 630, easing: "cubic-bezier(.22,.68,.24,1)", fill: "both" };
+    const exit = outgoing.animate([
       { transform: "translateY(0) rotateX(0deg)", opacity: 1 },
       { transform: "translateY(-95%) rotateX(83deg)", opacity: 0 },
-    ], timing).finished.then(() => outgoing.remove(), () => outgoing.remove());
-    face.animate([
+    ], timing);
+    const enter = face.animate([
       { transform: "translateY(90%) rotateX(-83deg)", opacity: 0 },
       { transform: "translateY(0) rotateX(0deg)", opacity: 1 },
     ], timing);
-    const panel = vault.querySelector(".vault-panel:not([hidden])");
-    panel?.querySelector(".vault-metric strong")?.animate([
-      { opacity: .45 }, { opacity: 1 },
-    ], { duration: 460, easing: "ease-out" });
+    const start = from.slice(4);
+    const end = to.slice(4);
+    let frame;
+
+    function finish() {
+      if (finishScene !== finish) return;
+      finishScene = undefined;
+      cancelAnimationFrame(frame);
+      exit.cancel();
+      enter.cancel();
+      outgoing.remove();
+      paintValues(end);
+      vault.removeEventListener("focusin", onFocus);
+      reduced.removeEventListener("change", finish);
+    }
+
+    function onFocus(event) {
+      if (event.target.matches(":focus-visible")) finish();
+    }
+
+    function render() {
+      const { progress } = enter.effect.getComputedTiming();
+      paintValues(end.map((value, i) => start[i] + (value - start[i]) * (progress ?? 0)));
+      frame = requestAnimationFrame(render);
+    }
+
+    finishScene = finish;
+    vault.addEventListener("focusin", onFocus);
+    reduced.addEventListener("change", finish);
+    enter.finished.then(finish, () => {});
+    frame = requestAnimationFrame(render);
   }
 
   if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }, { threshold: 0.35 }).observe(vault);
+    vault.classList.add("is-scene-offscreen");
+    new IntersectionObserver(([entry]) => {
+      vault.classList.toggle("is-scene-offscreen", entry.intersectionRatio < 0.35);
+    }, { threshold: 0.35 }).observe(vault);
   }
-  paint();
+  paintTitle(scenes[index]);
+  paintValues(scenes[index].slice(4));
+  scenario.hidden = false;
+  expenseInput.addEventListener("input", () => {
+    finishScene?.();
+    const expense = Number(expenseInput.value);
+    const label = money(expense);
+    expenseValue.textContent = label;
+    expenseInput.setAttribute("aria-valuetext", label);
+    vault.classList.toggle("has-vault-scenario", expense > 0);
+    paintForecast(...cashValues);
+  });
+  expenseInput.addEventListener("change", () => {
+    expenseStatus.textContent = expenseStatus.dataset.prefix + " " + paintForecast(...cashValues);
+  });
 
-  setInterval(() => {
-    if (!visible || reduced.matches || document.hidden ||
-        document.querySelector("#policy-dialog[open]") ||
-        document.documentElement.classList.contains("motion-off")) return;
+  clock.addEventListener("animationiteration", (event) => {
+    if (event.animationName !== "vault-tick" || reduced.matches || document.hidden ||
+        document.querySelector("#policy-dialog[open]") || vault.querySelector(":focus-visible") ||
+        vault.classList.contains("is-scene-offscreen") || vault.classList.contains("has-vault-scenario")) return;
+    const from = scenes[index];
     index = (index + 1) % scenes.length;
-    animateScene();
-  }, 5200);
+    animateScene(from, scenes[index]);
+  });
+  vault.classList.add("has-scene-timer");
 }

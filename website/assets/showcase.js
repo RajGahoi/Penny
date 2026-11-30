@@ -1,13 +1,71 @@
-const svgNS = "http://www.w3.org/2000/svg";
-const privacyMap = document.querySelector(".boundary-map");
+const navBar = document.querySelector(".nav-bar:has(.nav-shortcuts)");
+if (navBar && "ResizeObserver" in window) {
+  const nav = navBar.closest(".nav");
+  new ResizeObserver(([{ contentRect, target }]) => {
+    nav.classList.toggle("has-wrapped-actions", contentRect.height > 64);
+    const height = target.offsetHeight + parseFloat(getComputedStyle(nav).paddingTop);
+    document.body.style.setProperty("--home-nav-height", `${height}px`);
+  }).observe(navBar);
+}
+
 const vault = document.getElementById("sample-vault");
 if (vault) {
+  const tabs = vault.querySelector(".vault-tabs");
+  const wide = matchMedia("(min-width: 900px)");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const setOrientation = () => tabs.setAttribute("aria-orientation", wide.matches ? "vertical" : "horizontal");
+  wide.addEventListener("change", setOrientation);
+  setOrientation();
+
+  let activeTab = tabs.querySelector('[aria-selected="true"]');
+  let effects = [];
+  let inView = !("IntersectionObserver" in window);
+  let pending = true;
+
+  function playChart() {
+    effects.forEach((effect) => effect.cancel());
+    effects = [];
+    pending = !inView;
+    if (!inView || reduced.matches) return;
+
+    const panel = document.getElementById(activeTab.getAttribute("aria-controls"));
+    const timing = { duration: 720, easing: "cubic-bezier(.24,.68,.32,1)", fill: "backwards" };
+    const line = panel.querySelector(".vault-chart-line");
+    const bar = panel.querySelector(".vault-bar-primary");
+    const detail = panel.querySelector(".vault-chart-area, .vault-renewal-point");
+    if (line) effects.push(line.animate([
+      { strokeDasharray: "100", strokeDashoffset: "100" },
+      { strokeDasharray: "100", strokeDashoffset: "0" },
+    ], timing));
+    if (bar) effects.push(bar.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], timing));
+    if (detail) effects.push(detail.animate([{ opacity: 0 }, { opacity: 1 }], { ...timing, delay: 300, duration: 350 }));
+  }
+
+  new MutationObserver(() => {
+    const nextTab = tabs.querySelector('[aria-selected="true"]');
+    if (!nextTab || nextTab === activeTab) return;
+    activeTab = nextTab;
+    playChart();
+  }).observe(tabs, { attributes: true, subtree: true, attributeFilter: ["aria-selected"] });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= .35;
+      if (inView && pending) playChart();
+    }, { threshold: .35 }).observe(vault);
+  } else {
+    playChart();
+  }
+  reduced.addEventListener("change", () => effects.forEach((effect) => effect.cancel()));
+
   document.querySelector(".vault-cta")?.addEventListener("click", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     if (location.hash !== "#sample-vault") history.pushState(null, "", "#sample-vault");
-    vault.scrollIntoView({ block: "nearest" });
-    vault.querySelector('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
+    const { top, bottom } = vault.getBoundingClientRect();
+    const navBottom = Math.max(0, navBar?.getBoundingClientRect().bottom ?? 0);
+    if (top < navBottom || bottom > innerHeight) vault.scrollIntoView({ block: "start" });
+    activeTab.focus({ preventScroll: true });
+    playChart();
   });
 }
 
@@ -15,7 +73,7 @@ const policy = document.getElementById("policy-dialog");
 if (policy && vault) {
   vault.querySelector("[data-policy-open]")?.addEventListener("click", () => {
     for (const field of policy.querySelectorAll("[data-policy-value]")) {
-      field.textContent = vault.querySelector(`[data-scene-value="${field.dataset.policyValue}"]`).textContent;
+      field.textContent = vault.querySelector(`.vault-panel [data-scene-value="${field.dataset.policyValue}"]`).textContent;
     }
     policy.showModal();
   });
@@ -24,61 +82,34 @@ if (policy && vault) {
   });
 }
 
-if (privacyMap) {
-  const svg = privacyMap.querySelector(".bm-lines");
-  const core = privacyMap.querySelector(".bm-core");
-  const defs = document.createElementNS(svgNS, "defs");
-  defs.innerHTML = ["in", "out"].map((direction) => `<marker id="route-arrow-${direction}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="bm-arrow ${direction}" d="M0 0 L8 4 L0 8Z"/></marker>`).join("");
-  svg.append(defs);
-
-  const routes = [...privacyMap.querySelectorAll(".bm-node")].flatMap((node) => {
-    const direction = node.dataset.flowDirection;
-    return (direction === "both" ? ["in", "out"] : [direction]).map((direction) => {
-      const line = document.createElementNS(svgNS, "path");
-      line.classList.add("bm-line", direction);
-      line.setAttribute("marker-end", `url(#route-arrow-${direction})`);
-      const pulse = document.createElementNS(svgNS, "path");
-      pulse.classList.add("route-pulse");
-      pulse.setAttribute("pathLength", "100");
-      if (direction === "out") pulse.classList.add("bm-optional");
-      svg.append(line, pulse);
-      return { node, line, pulse, direction };
+const shotDialog = document.getElementById("shot-dialog");
+if (shotDialog && typeof shotDialog.showModal === "function") {
+  const preview = shotDialog.querySelector("img");
+  const title = shotDialog.querySelector("h2");
+  const frame = shotDialog.querySelector(".shot-frame");
+  const size = shotDialog.querySelector("[data-shot-size]");
+  for (const link of document.querySelectorAll("[data-preview-shot]")) {
+    link.addEventListener("click", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      const source = link.querySelector("img");
+      preview.src = source.currentSrc || link.href;
+      preview.alt = source.alt;
+      title.textContent = source.alt;
+      shotDialog.classList.remove("is-actual-size");
+      size.setAttribute("aria-pressed", "false");
+      shotDialog.showModal();
+      frame.scrollTo(0, 0);
     });
+  }
+  size.addEventListener("click", () => {
+    const active = shotDialog.classList.toggle("is-actual-size");
+    size.setAttribute("aria-pressed", String(active));
+    frame.scrollTo(0, 0);
   });
-  routes.forEach(({ pulse }, i) => pulse.style.setProperty("--delay", i * 0.9 + "s"));
-
-  function routePath(start, end, frame, offset) {
-    const dx = end.left + end.width / 2 - start.left - start.width / 2;
-    const dy = end.top + end.height / 2 - start.top - start.height / 2;
-    const bound = (rect) => 1 / Math.max(Math.abs(dx) / (rect.width / 2), Math.abs(dy) / (rect.height / 2));
-    const length = Math.hypot(dx, dy);
-    if (!length) return "";
-    const shiftX = -dy / length * offset;
-    const shiftY = dx / length * offset;
-    const point = (rect, distance) => [
-      rect.left + rect.width / 2 - frame.left + dx * distance + shiftX,
-      rect.top + rect.height / 2 - frame.top + dy * distance + shiftY,
-    ];
-    return `M${point(start, bound(start) + 5 / length).join(" ")} L${point(end, -bound(end) - 7 / length).join(" ")}`;
-  }
-
-  function layoutRoutes() {
-    const frame = svg.getBoundingClientRect();
-    if (!frame.width || !frame.height) return;
-    svg.setAttribute("viewBox", `0 0 ${frame.width} ${frame.height}`);
-    const computer = core.getBoundingClientRect();
-    for (const { node, line, pulse, direction } of routes) {
-      const service = node.getBoundingClientRect();
-      const [start, end] = direction === "in" ? [service, computer] : [computer, service];
-      const path = routePath(start, end, frame, node.dataset.flowDirection === "both" ? 7 : 0);
-      line.setAttribute("d", path);
-      pulse.setAttribute("d", path);
-    }
-  }
-
-  layoutRoutes();
-  if ("ResizeObserver" in window) new ResizeObserver(layoutRoutes).observe(privacyMap);
-  else window.addEventListener("resize", layoutRoutes);
+  shotDialog.addEventListener("click", (event) => {
+    if (event.target === shotDialog) shotDialog.close();
+  });
 }
 
 const importFlow = document.querySelector("[data-import-flow]");
@@ -107,11 +138,20 @@ if (importFlow) {
     amounts: importFlow.querySelectorAll(`[data-flow-amount${suffix}]`),
   }));
   const balance = importFlow.querySelector("[data-flow-balance]");
+  const finalBalance = importFlow.querySelector("[data-flow-balance-final]");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const opening = 24680;
+  let balances = [opening - 126, opening - 126 - 182];
+
+  function paintBalance(value) {
+    balance.textContent = "₪" + money.format(value);
+  }
 
   function showSource(source) {
     for (const button of sources) button.setAttribute("aria-pressed", String(button === source));
-    origin.textContent = source.textContent;
+    origin.textContent = source.querySelector(".ingest-source-label").textContent;
     const rows = samples[source.dataset.flowSource];
+    balances = [opening + rows[0][1], opening + rows[0][1] + rows[1][1]];
     rows.forEach(([raw, amount, names, categories], index) => {
       const { labels, amounts } = fields[index];
       const category = categories[he ? 0 : 1];
@@ -123,17 +163,37 @@ if (importFlow) {
         label.textContent = (amount < 0 ? "−" : "+") + "₪" + money.format(Math.abs(amount));
       }
     });
-    balance.textContent = "₪" + money.format(rows.reduce((sum, row) => sum + row[1], 24680));
+    finalBalance.textContent = "₪" + money.format(balances[1]);
+    paintBalance(reduced.matches || importFlow.classList.contains("is-quiet") ? balances[1] : opening);
     importFlow.classList.remove("is-flowing");
     importFlow.getBoundingClientRect();
     importFlow.classList.add("is-flowing");
   }
+
+  // Use the same clock for the row highlights and the running balance.
+  function advanceBalance(event) {
+    if (event.animationName !== "ingest-accent" || event.pseudoElement) return;
+    const { flowBalanceStep } = event.target.dataset;
+    if (flowBalanceStep !== undefined) paintBalance([opening, ...balances][Number(flowBalanceStep)]);
+  }
+
+  importFlow.addEventListener("animationstart", advanceBalance);
+  importFlow.addEventListener("animationiteration", advanceBalance);
+  reduced.addEventListener("change", () => paintBalance(balances[1]));
   for (const source of sources) source.addEventListener("click", () => showSource(source));
   if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => {
-      importFlow.classList.toggle("is-quiet", !entry.isIntersecting);
-      if (entry.isIntersecting) importFlow.classList.add("is-flowing");
-    }).observe(importFlow);
+    const stages = [...importFlow.querySelectorAll(".ingest-card")];
+    const inView = new Set();
+    importFlow.classList.add("is-quiet");
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) inView.add(target);
+        else inView.delete(target);
+      }
+      importFlow.classList.toggle("is-quiet", inView.size === 0);
+      if (inView.size) importFlow.classList.add("is-flowing");
+    });
+    for (const stage of stages) observer.observe(stage);
   } else {
     importFlow.classList.add("is-flowing");
   }

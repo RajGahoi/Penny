@@ -19,7 +19,6 @@ if (menuBtn && menu) {
 // Tabs: one panel at a time; arrow keys move between tabs (mirrored in RTL), Home and End jump.
 for (const list of document.querySelectorAll('[role="tablist"]')) {
   const tabs = [...list.querySelectorAll('[role="tab"]')];
-  const vertical = list.getAttribute("aria-orientation") === "vertical";
   const pick = (t, focus) => {
     for (const x of tabs) {
       const on = x === t;
@@ -32,6 +31,7 @@ for (const list of document.querySelectorAll('[role="tablist"]')) {
   tabs.forEach((t, i) => {
     t.addEventListener("click", () => pick(t));
     t.addEventListener("keydown", (e) => {
+      const vertical = list.getAttribute("aria-orientation") === "vertical";
       const flip = document.dir === "rtl" ? -1 : 1;
       const dir = { ArrowRight: flip, ArrowLeft: -flip, ...(vertical && { ArrowDown: 1, ArrowUp: -1 }) }[e.key];
       if (e.key === "Home") pick(tabs[0], true);

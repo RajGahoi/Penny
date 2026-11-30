@@ -1,5 +1,5 @@
 // Scroll reveals and pausing ambient motion while it is off screen.
-// Everything here is progressive: without this file the page is complete, and reduced motion wins over the switch.
+// Without this file the page is complete, and reduced motion leaves everything visible.
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const hero = document.querySelector(".hero");
@@ -34,9 +34,10 @@ if (groups.length) {
           io.unobserve(entry.target);
         }
       },
-      { rootMargin: "0px 0px -10% 0px", threshold: 0.08 },
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.06 },
     );
     for (const group of groups) io.observe(group);
+    root.classList.add("reveal-ready");
   }
 }
 
@@ -51,8 +52,10 @@ if (hero && "IntersectionObserver" in window) {
 }
 
 // Pause the decorative data and chat motion while their sections are off screen.
-for (const section of document.querySelectorAll("#privacy, #telegram")) {
-  new IntersectionObserver(([entry]) => section.classList.toggle("is-quiet", !entry.isIntersecting)).observe(section);
+if ("IntersectionObserver" in window) {
+  for (const section of document.querySelectorAll("#privacy, #telegram")) {
+    new IntersectionObserver(([entry]) => section.classList.toggle("is-quiet", !entry.isIntersecting)).observe(section);
+  }
 }
 
 // Open linked disclosures when navigating directly to them.
