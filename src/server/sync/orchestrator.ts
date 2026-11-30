@@ -258,7 +258,7 @@ export function storeScrapeResult(
   // Wise rows can arrive from both the activity feed and a statement file; keep the first one stored.
   const rows =
     provider === "wise"
-      ? withoutKnownIdentifiers(workspaceId, credentialId, allTransactions)
+      ? withoutKnownIdentifiers(workspaceId, credentialId, provider, allTransactions)
       : allTransactions;
 
   const durable = mode !== "inline";
@@ -269,7 +269,10 @@ export function storeScrapeResult(
     provider,
     credentialId,
     syncRunId,
-    options.prunePending === false ? [] : result.accounts.map((a) => a.accountNumber),
+    options.prunePending === false
+      ? []
+      : // An account read without its transactions is no evidence that its pending rows are gone.
+        result.accounts.filter((a) => !a.balanceOnly).map((a) => a.accountNumber),
     {
       enabled: durable,
       shadow,

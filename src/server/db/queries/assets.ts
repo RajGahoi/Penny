@@ -196,8 +196,8 @@ export function saveAccountBalances(
   accounts: {
     accountNumber: string;
     balance?: number;
-    /** The balance came without its transactions, so the balance-gap check cannot run. */
-    balanceOnly?: boolean;
+    /** The balance can't be reconciled from the transactions (revaluation, internal moves). */
+    skipDriftCheck?: boolean;
     transactions?: { date: string; chargedAmount: number; status: string }[];
   }[],
   /** First day the scrape fetched (YYYY-MM-DD); without it the balance isn't checked. */
@@ -241,7 +241,7 @@ export function saveAccountBalances(
           : prevLinked.get(workspaceId, accountId)
       ) as { balance: number; drift: number | null; updatedAt: string } | undefined;
       const prevDay = prev ? israelDay(`${prev.updatedAt.replace(" ", "T")}Z`) : "";
-      const checked = a.balanceOnly
+      const checked = a.skipDriftCheck
         ? null
         : balanceDrift(
             prev ? { balance: prev.balance, day: prevDay } : null,

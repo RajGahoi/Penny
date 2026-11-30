@@ -403,16 +403,15 @@ describe("connectWise", () => {
     return { calls, fetchImpl };
   }
 
-  it("returns one account per non-empty balance with its activity, in shekels", async () => {
+  it("returns every balance, zero included, with its activity in shekels", async () => {
     const { fetchImpl, calls } = fakeWise({ pages: true });
     const result = await connectWise({ apiToken: "tok" }, start, { fetchImpl, now });
     expect(result.success).toBe(true);
-    expect(result.accounts).toHaveLength(1);
-    expect(result.accounts[0]).toMatchObject({
-      accountNumber: "EUR",
-      balance: 200,
-      balanceOnly: undefined,
-    });
+    expect(result.accounts.map((a) => [a.accountNumber, a.balance])).toEqual([
+      ["EUR", 200],
+      ["USD", 0],
+    ]);
+    expect(result.accounts[0]).toMatchObject({ balanceOnly: undefined, skipDriftCheck: true });
     expect(result.accounts[0].transactions.map((t) => [t.description, t.chargedAmount])).toEqual([
       ["Coffee", -20],
       ["Bakery", -20],
@@ -424,9 +423,40 @@ describe("connectWise", () => {
     const { fetchImpl } = fakeWise({ feed: "refused" });
     const result = await connectWise({ apiToken: "tok" }, start, { fetchImpl, now });
     expect(result.success).toBe(true);
-    expect(result.accounts).toEqual([
-      { accountNumber: "EUR", balance: 200, balanceOnly: true, transactions: [] },
-    ]);
+    expect(result.accounts[0]).toEqual({
+      accountNumber: "EUR",
+      balance: 200,
+      balanceOnly: true,
+      skipDriftCheck: true,
+      transactions: [],
+    });
+  });
+
+  it("fails instead of saving part of the history when the feed never ends", async () => {
+    const endless = (async (input: string | URL) => {
+      const path = String(input).replace("https://api.wise.com", "");
+      if (path === "/v2/profiles") return json([{ id: 7, type: "PERSONAL" }]);
+      if (path.startsWith("/v4/")) return json([]);
+      if (path.startsWith("/v1/profiles/7/activities")) {
+        return json({
+          cursor: "next",
+          activities: [
+            {
+              id: "x",
+              type: "CARD_PAYMENT",
+              status: "COMPLETED",
+              title: "t",
+              primaryAmount: "1 ILS",
+              createdOn: "2026-01-05T00:00:00Z",
+            },
+          ],
+        });
+      }
+      return json([]);
+    }) as typeof fetch;
+    const result = await connectWise({ apiToken: "tok" }, start, { fetchImpl: endless, now });
+    expect(result.success).toBe(false);
+    expect(result.errorMessage).toMatch(/more than 100 pages/);
   });
 
   it("fails clearly on a rejected token", async () => {

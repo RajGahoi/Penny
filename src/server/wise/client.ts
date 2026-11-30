@@ -264,8 +264,20 @@ export async function loadRates(
 const isPersonal = (p: WiseProfile) => (p.type ?? "").toUpperCase() === "PERSONAL";
 
 /** The personal profile's accounts are named by currency ("EUR"); a business one carries its id. */
-const accountNamer = (profile: WiseProfile) => (currency: string) =>
+export const accountNamer = (profile: WiseProfile) => (currency: string) =>
   isPersonal(profile) ? currency : `${currency}-${profile.id}`;
+
+/**
+ * The profile a statement file belongs to. A Wise export does not say, so it is the only
+ * profile, else the personal one (a business statement then needs its own token).
+ */
+export async function statementProfile(client: WiseClient): Promise<WiseProfile> {
+  const profiles = await client.get<WiseProfile[]>("/v2/profiles");
+  if (!Array.isArray(profiles) || profiles.length === 0) {
+    throw new Error("Wise returned no profiles for this token.");
+  }
+  return profiles.length === 1 ? profiles[0] : (profiles.find(isPersonal) ?? profiles[0]);
+}
 
 /** Every activity since `since`, oldest pages last. Throws WiseHttpError when Wise refuses the feed. */
 async function loadActivities(
@@ -276,7 +288,8 @@ async function loadActivities(
 ): Promise<WiseActivity[]> {
   const all: WiseActivity[] = [];
   let cursor: string | undefined;
-  for (let page = 0; page < MAX_ACTIVITY_PAGES; page++) {
+  let more = true;
+  for (let page = 0; more && page < MAX_ACTIVITY_PAGES; page++) {
     const qs = new URLSearchParams({
       since: since.toISOString(),
       until: until.toISOString(),
@@ -288,8 +301,14 @@ async function loadActivities(
     );
     const batch = res.activities ?? [];
     all.push(...batch);
-    if (!res.cursor || batch.length === 0) break;
-    cursor = res.cursor;
+    more = Boolean(res.cursor) && batch.length > 0;
+    cursor = res.cursor ?? undefined;
+  }
+  // Saving part of the history as complete would prune pending rows on the pages not read.
+  if (more) {
+    throw new Error(
+      `Wise activity has more than ${MAX_ACTIVITY_PAGES} pages; sync a shorter period or import a statement file.`,
+    );
   }
   return all;
 }
@@ -349,14 +368,16 @@ export async function connectWise(
         const accountNumber = nameOf(currency);
         const transactions = byAccount.get(accountNumber) ?? [];
         byAccount.delete(accountNumber);
+        // Every open balance is reported, zero included, so an emptied one clears its stored balance.
         const value = balance.amount?.value ?? 0;
-        // Wise opens many empty currency balances; skip the ones with nothing in them.
-        if (value === 0 && transactions.length === 0) continue;
         const rate = currency === "ILS" ? 1 : rateOn(rates.get(currency) ?? [], utcDay(end));
         accounts.push({
           accountNumber,
           balance: rate != null && Number.isFinite(value) ? round2(value * rate) : undefined,
           balanceOnly: feedRefused || undefined,
+          // The shekel value moves with the rate, and own-balance conversions are left out, so a
+          // gap between balance and transactions is not a missing row.
+          skipDriftCheck: true,
           transactions,
         });
       }

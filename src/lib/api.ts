@@ -355,6 +355,7 @@ export interface WiseStatementImportResult {
   rows: number;
   skipped: number;
   added: number;
+  updated: number;
   duplicates: number;
 }
 

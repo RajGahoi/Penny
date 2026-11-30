@@ -7,7 +7,13 @@ import { demoBlockedResponse } from "@/server/demo/guard";
 import { redactError } from "@/server/lib/redact";
 import { tryAcquireSync } from "@/server/sync/lock";
 import { storeScrapeResult } from "@/server/sync/orchestrator";
-import { WiseClient, loadRates, rowsToAccounts } from "@/server/wise/client";
+import {
+  WiseClient,
+  accountNamer,
+  loadRates,
+  rowsToAccounts,
+  statementProfile,
+} from "@/server/wise/client";
 import { readStatementTable } from "@/lib/file-import";
 import { parseWiseStatement } from "@/lib/wise-statement";
 
@@ -58,13 +64,16 @@ export const POST = handle(
     const from = new Date(`${days[0]}T00:00:00Z`);
     let syncRunId: number | null = null;
     try {
+      const client = new WiseClient(credentials.apiToken);
+      // Same account names as the sync (a business profile's carry its id), so rows land beside its balance.
+      const profile = await statementProfile(client);
       const rates = await loadRates(
-        new WiseClient(credentials.apiToken),
+        client,
         statement.rows.map((r) => r.currency),
         from,
         new Date(),
       );
-      const byAccount = rowsToAccounts(statement.rows, rates);
+      const byAccount = rowsToAccounts(statement.rows, rates, accountNamer(profile));
       syncRunId = createSyncRun(workspaceId, "wise", credentialId, days[0]);
       const { added, updated } = storeScrapeResult(
         workspaceId,
@@ -86,7 +95,9 @@ export const POST = handle(
         rows: statement.rows.length,
         skipped: statement.skipped,
         added,
-        duplicates: statement.rows.length - added - updated,
+        updated,
+        // Every row not newly added was already stored: matched, refreshed, or seen via the feed.
+        duplicates: statement.rows.length - added,
       });
     } catch (err) {
       const message = redactError(err);

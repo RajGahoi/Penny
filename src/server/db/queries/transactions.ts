@@ -1105,6 +1105,7 @@ export function getNeedsReviewCountByCategory(
 export function withoutKnownIdentifiers<T extends RawTransaction>(
   workspaceId: number,
   credentialId: number,
+  provider: string,
   transactions: T[],
 ): T[] {
   const ids = [
@@ -1128,9 +1129,18 @@ export function withoutKnownIdentifiers<T extends RawTransaction>(
       known.set(row.identifier, (known.get(row.identifier) ?? new Set()).add(row.hash));
     }
   }
+  // A row is stored under the legacy hash or the account-identity one (see insertTransactions);
+  // the same movement under either is this row, not another source's copy.
+  const accountIdStmt = getDb().prepare(
+    "SELECT id FROM accounts WHERE workspace_id = ? AND provider = ? AND number = ? LIMIT 1",
+  );
   return transactions.filter((t) => {
     const hashes = t.identifier == null ? undefined : known.get(String(t.identifier));
-    return !hashes || hashes.has(dedupHashFor(t));
+    if (!hashes || hashes.has(dedupHashFor(t))) return true;
+    const accountId = (
+      accountIdStmt.get(workspaceId, provider, t.accountNumber) as { id: number } | undefined
+    )?.id;
+    return accountId != null && hashes.has(dedupHashFor(t, `${accountId}:${provider}`));
   });
 }
 
