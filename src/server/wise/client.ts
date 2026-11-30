@@ -100,19 +100,23 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 const stripTags = (s: string | undefined) =>
   (s ?? "")
     .replace(/<[^>]*>/g, "")
+    // Tag removal can expose a new tag from nested markup, so no angle bracket survives.
+    .replace(/[<>]/g, "")
     .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ")
     .trim();
 
 /**
  * Reads an activity amount: "12.50 EUR", "1,234 USD", "<positive>+ 100 EUR</positive>".
- * Wise marks money in with <positive> or a plus; everything else is money out.
+ * Wise marks money in with <positive> or a plus; everything else is money out. Wise documents
+ * the tag on the title, but live amounts can carry it too, so check both.
  */
 export function parseActivityAmount(
   raw: string | undefined,
+  title = "",
 ): { amount: number; currency: string } | null {
   if (!raw) return null;
-  const incoming = /<positive>/i.test(raw);
+  const incoming = /<positive>/i.test(raw) || /<positive>/i.test(title);
   const text = stripTags(raw);
   const m = text.match(/([+\-−])?\s*(\d[\d,]*(?:\.\d+)?)\s*([A-Z]{3})\b/);
   if (!m) return null;
@@ -136,7 +140,7 @@ export function activityToRow(a: WiseActivity): WiseRow | null {
         : null;
   if (!mapped || !a.createdOn || SKIPPED_ACTIVITY_TYPES.has((a.type ?? "").toUpperCase()))
     return null;
-  const money = parseActivityAmount(a.primaryAmount);
+  const money = parseActivityAmount(a.primaryAmount, a.title);
   if (!money) return null;
   const description =
     stripTags(a.title) || stripTags(a.description) || a.type || "Wise transaction";

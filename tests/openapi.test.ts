@@ -17,6 +17,7 @@ type Operation = {
     workspaceScoped: boolean;
     bodyLimitBytes: number | null;
   };
+  requestBody?: { content: Record<string, unknown> };
 };
 type Spec = {
   openapi: string;
@@ -50,6 +51,20 @@ describe("OpenAPI document", () => {
         );
         expect(op["x-penny-policy"].workspaceScoped).toBe(policy.workspaceScoped);
         expect(op["x-penny-policy"].bodyLimitBytes).toBe(policy.bodyLimitBytes);
+      }
+    }
+  });
+
+  it("documents file uploads as multipart instead of JSON", () => {
+    for (const [apiPath, policy] of Object.entries(ROUTE_POLICIES)) {
+      if (!policy.requestBodyContentType) continue;
+      const documented = apiPath.replace(/\[([^\]]+)\]/g, "{$1}");
+      for (const method of policy.methods) {
+        if (method === "GET" || method === "DELETE") continue;
+        const op = spec.paths[documented][method.toLowerCase()];
+        expect(Object.keys(op.requestBody?.content ?? {}), `${method} ${apiPath}`).toEqual([
+          policy.requestBodyContentType,
+        ]);
       }
     }
   });

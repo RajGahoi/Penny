@@ -33,6 +33,10 @@ describe("parseActivityAmount", () => {
       currency: "EUR",
     });
     expect(parseActivityAmount("+ 5 ILS")).toEqual({ amount: 5, currency: "ILS" });
+    expect(parseActivityAmount("150 JPY", "<positive>Received</positive>")).toEqual({
+      amount: 150,
+      currency: "JPY",
+    });
   });
   it("rejects empty or zero amounts", () => {
     expect(parseActivityAmount(undefined)).toBeNull();
@@ -61,6 +65,15 @@ describe("activityToRow", () => {
       identifier: "CARD_TRANSACTION-99",
       status: "completed",
     });
+  });
+  it("takes an incoming sign from the title even when the amount has none", () => {
+    expect(
+      activityToRow({
+        ...base,
+        title: "<positive>Received from Dana</positive>",
+        primaryAmount: "150 JPY",
+      }),
+    ).toMatchObject({ amount: 150, currency: "JPY" });
   });
   it("marks in-progress activity pending and skips cancelled, checks and own conversions", () => {
     expect(

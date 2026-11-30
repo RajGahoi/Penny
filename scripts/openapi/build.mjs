@@ -100,9 +100,18 @@ function operation(apiPath, method, policy, roles) {
   };
 
   if (mutating) {
+    const contentType = policy.requestBodyContentType ?? "application/json";
+    const schema =
+      contentType === "multipart/form-data"
+        ? {
+            type: "object",
+            required: ["file"],
+            properties: { file: { type: "string", format: "binary" } },
+          }
+        : { type: "object", additionalProperties: true };
     op.requestBody = {
       required: method !== "delete",
-      content: { "application/json": { schema: { type: "object", additionalProperties: true } } },
+      content: { [contentType]: { schema } },
     };
   }
   return op;

@@ -21,6 +21,8 @@ export interface RoutePolicy {
   readonly workspaceScoped: boolean;
   readonly bodyLimitBytes: number | null;
   readonly rateLimit: { readonly limit: number; readonly windowMs: number } | null;
+  /** A route that uploads a file reads multipart form data, not JSON. */
+  readonly requestBodyContentType?: "multipart/form-data";
 }
 
 export const ROUTE_POLICIES = policies as Readonly<Record<string, RoutePolicy>>;
