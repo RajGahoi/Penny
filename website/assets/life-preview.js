@@ -79,6 +79,9 @@ if (vault) {
 
   function setExpense(value) {
     expenseInput.value = String(value);
+    const min = Number(expenseInput.min) || 0;
+    const max = Number(expenseInput.max) || 100;
+    expenseInput.style.setProperty("--range-progress", `${((value - min) / (max - min)) * 100}%`);
     expenseInput.dispatchEvent(new Event("input", { bubbles: true }));
   }
 
@@ -224,6 +227,9 @@ if (vault) {
   expenseInput.addEventListener("input", () => {
     finishScene?.();
     const expense = Number(expenseInput.value);
+    const min = Number(expenseInput.min) || 0;
+    const max = Number(expenseInput.max) || 100;
+    expenseInput.style.setProperty("--range-progress", `${((expense - min) / (max - min)) * 100}%`);
     const label = money(expense);
     expenseValue.textContent = label;
     expenseInput.setAttribute("aria-valuetext", label);
@@ -242,6 +248,7 @@ if (vault) {
     syncExpenseDemo();
   }, { once: true });
   document.addEventListener("visibilitychange", syncExpenseDemo);
+  document.addEventListener("penny:motion-change", syncExpenseDemo);
   reduced.addEventListener("change", syncExpenseDemo);
   syncExpenseDemo();
 

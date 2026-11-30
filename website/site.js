@@ -149,3 +149,152 @@ if (downloadDialog) {
   for (const option of downloadDialog.querySelectorAll(".download-option"))
     option.addEventListener("click", () => setTimeout(() => downloadDialog.close(), 120));
 }
+
+// Site-wide accessibility controls. The menu is a non-modal dialog so visitors can
+// keep their place and continue browsing while settings are applied immediately.
+const a11yKey = "penny.site.a11y";
+const motionKey = "penny.site.motion";
+const a11yRoot = document.documentElement;
+const reduceMotionQuery = matchMedia("(prefers-reduced-motion: reduce)");
+const accessibilityText = he ? {
+  open: "כלי נגישות", close: "סגירת כלי הנגישות", title: "התאמות נגישות", size: "גודל הטקסט",
+  smaller: "הקטנת הטקסט", larger: "הגדלת הטקסט", reset: "איפוס התאמות", contrast: "ניגודיות גבוהה",
+  underline: "קו תחתון לקישורים", motion: "הפחתת תנועה", motionSystem: "מופעל לפי הגדרות המכשיר",
+  top: "חזרה לראש העמוד", down: "המשך למטה",
+} : {
+  open: "Accessibility tools", close: "Close accessibility tools", title: "Accessibility settings", size: "Text size",
+  smaller: "Decrease text size", larger: "Increase text size", reset: "Reset settings", contrast: "High contrast",
+  underline: "Underline links", motion: "Reduce motion", motionSystem: "Set by your device",
+  top: "Back to top", down: "Continue down",
+};
+let a11y = { size: 0, contrast: false, underline: false };
+try {
+  const saved = JSON.parse(localStorage.getItem(a11yKey) || "{}");
+  a11y = { ...a11y, ...saved, size: Math.max(0, Math.min(3, Number(saved.size) || 0)) };
+} catch {}
+const isMotionOff = () => {
+  try { return localStorage.getItem(motionKey) === "off" || reduceMotionQuery.matches; }
+  catch { return reduceMotionQuery.matches; }
+};
+function applyAccessibility() {
+  a11yRoot.style.setProperty("--a11y-scale", String(1 + a11y.size * 0.125));
+  a11yRoot.style.fontSize = `${100 + a11y.size * 12.5}%`;
+  a11yRoot.classList.toggle("a11y-contrast", a11y.contrast);
+  a11yRoot.classList.toggle("a11y-underline", a11y.underline);
+  a11yRoot.classList.toggle("motion-off", isMotionOff());
+  document.dispatchEvent(new Event("penny:motion-change"));
+  try { localStorage.setItem(a11yKey, JSON.stringify(a11y)); } catch {}
+  const size = panel?.querySelector("[data-a11y-size]");
+  if (size) size.textContent = `${100 + a11y.size * 12.5}%`;
+  const contrast = panel?.querySelector('[data-a11y="contrast"]');
+  const underline = panel?.querySelector('[data-a11y="underline"]');
+  const motion = panel?.querySelector('[data-a11y="motion"]');
+  if (contrast) contrast.checked = a11y.contrast;
+  if (underline) underline.checked = a11y.underline;
+  if (motion) {
+    motion.checked = isMotionOff();
+    motion.disabled = reduceMotionQuery.matches;
+    motion.title = motion.disabled ? accessibilityText.motionSystem : "";
+  }
+}
+const a11yButton = document.createElement("button");
+a11yButton.type = "button";
+a11yButton.className = "a11y-trigger";
+a11yButton.setAttribute("aria-label", accessibilityText.open);
+a11yButton.setAttribute("aria-expanded", "false");
+a11yButton.setAttribute("aria-controls", "site-a11y-panel");
+a11yButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="7" r="1" fill="currentColor" stroke="none"/><path d="M12 10v8m-5-6 5 2 5-2m-8 7 3-4 3 4"/></svg>';
+const panel = document.createElement("section");
+panel.id = "site-a11y-panel";
+panel.className = "a11y-panel";
+panel.setAttribute("role", "dialog");
+panel.setAttribute("aria-labelledby", "site-a11y-title");
+panel.hidden = true;
+panel.innerHTML = `<div class="a11y-panel-head"><h2 id="site-a11y-title">${accessibilityText.title}</h2><button type="button" class="a11y-close" aria-label="${accessibilityText.close}">×</button></div><div class="a11y-size"><span>${accessibilityText.size}</span><div><button type="button" data-a11y-smaller aria-label="A−, ${accessibilityText.smaller}">A−</button><output data-a11y-size aria-live="polite">100%</output><button type="button" data-a11y-larger aria-label="A+, ${accessibilityText.larger}">A+</button></div></div><label class="a11y-option"><input type="checkbox" data-a11y="contrast"><span>${accessibilityText.contrast}</span></label><label class="a11y-option"><input type="checkbox" data-a11y="underline"><span>${accessibilityText.underline}</span></label><label class="a11y-option"><input type="checkbox" data-a11y="motion"><span>${accessibilityText.motion}</span></label><button type="button" class="a11y-reset" data-a11y-reset>${accessibilityText.reset}</button>`;
+document.body.append(a11yButton, panel);
+const setA11yOpen = (open, restoreFocus = false) => {
+  panel.hidden = !open;
+  a11yButton.setAttribute("aria-expanded", String(open));
+  a11yButton.setAttribute("aria-label", open ? accessibilityText.close : accessibilityText.open);
+  if (open) panel.querySelector("button:not(:disabled)")?.focus();
+  else if (restoreFocus) a11yButton.focus();
+};
+a11yButton.addEventListener("click", () => setA11yOpen(panel.hidden));
+panel.querySelector(".a11y-close").addEventListener("click", () => setA11yOpen(false, true));
+document.addEventListener("click", (event) => {
+  if (!panel.hidden && !panel.contains(event.target) && !event.target.closest(".a11y-trigger")) setA11yOpen(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.altKey && event.key.toLowerCase() === "a" && !/input|textarea|select/i.test(event.target.tagName)) {
+    event.preventDefault();
+    setA11yOpen(panel.hidden);
+  } else if (event.key === "Escape" && !panel.hidden) setA11yOpen(false, true);
+});
+panel.querySelector("[data-a11y-smaller]").addEventListener("click", () => { a11y.size = Math.max(0, a11y.size - 1); applyAccessibility(); });
+panel.querySelector("[data-a11y-larger]").addEventListener("click", () => { a11y.size = Math.min(3, a11y.size + 1); applyAccessibility(); });
+panel.querySelector('[data-a11y="contrast"]').addEventListener("change", (event) => { a11y.contrast = event.target.checked; applyAccessibility(); });
+panel.querySelector('[data-a11y="underline"]').addEventListener("change", (event) => { a11y.underline = event.target.checked; applyAccessibility(); });
+panel.querySelector('[data-a11y="motion"]').addEventListener("change", (event) => {
+  try { event.target.checked ? localStorage.setItem(motionKey, "off") : localStorage.removeItem(motionKey); } catch {}
+  applyAccessibility();
+});
+panel.querySelector("[data-a11y-reset]").addEventListener("click", () => {
+  a11y = { size: 0, contrast: false, underline: false };
+  try { localStorage.removeItem(motionKey); } catch {}
+  applyAccessibility();
+});
+reduceMotionQuery.addEventListener("change", applyAccessibility);
+applyAccessibility();
+
+// Count-up figures start only when seen and finish at the real, readable value.
+const counters = [...document.querySelectorAll("[data-count]")];
+const formatCount = new Intl.NumberFormat(he ? "he-IL" : "en-US");
+function countUp(element) {
+  const target = Number(element.dataset.count);
+  const suffix = element.dataset.countSuffix || "";
+  if (reduceMotionQuery.matches || a11yRoot.classList.contains("motion-off")) {
+    element.textContent = `${formatCount.format(target)}${suffix}`;
+    return;
+  }
+  const start = performance.now();
+  const duration = 1050;
+  const tick = (now) => {
+    const progress = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - progress, 4);
+    element.textContent = `${formatCount.format(Math.round(target * eased))}${suffix}`;
+    if (progress < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+if ("IntersectionObserver" in window) {
+  const countObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      countUp(entry.target);
+      countObserver.unobserve(entry.target);
+    }
+  }, { threshold: 0.45 });
+  counters.forEach((counter) => countObserver.observe(counter));
+} else counters.forEach(countUp);
+
+// A predictable way back to the top on long pages.
+const backToTop = document.createElement("button");
+backToTop.type = "button";
+backToTop.className = "back-to-top";
+backToTop.setAttribute("aria-label", accessibilityText.top);
+backToTop.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
+backToTop.hidden = true;
+document.body.append(backToTop);
+const scrollCue = document.querySelector(".scroll-cue");
+let scrollQueued = false;
+addEventListener("scroll", () => {
+  if (scrollQueued) return;
+  scrollQueued = true;
+  requestAnimationFrame(() => {
+    backToTop.hidden = scrollY < 500;
+    if (scrollCue) scrollCue.hidden = scrollY > 360;
+    scrollQueued = false;
+  });
+}, { passive: true });
+backToTop.hidden = scrollY < 500;
+if (scrollCue) scrollCue.hidden = scrollY > 360;
+backToTop.addEventListener("click", () => scrollTo({ top: 0, behavior: a11yRoot.classList.contains("motion-off") ? "auto" : "smooth" }));

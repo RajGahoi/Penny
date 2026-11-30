@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(localStorage.getItem("penny.site.motion")==="off")d.classList.add("motion-off")}catch(e){}})()</script>
 <script src="../lang.js"></script>
-<link rel="stylesheet" href="../styles.css?v=0.5.0-59">
+<link rel="stylesheet" href="../styles.css?v=0.5.0-61">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.png">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/">
@@ -84,7 +84,7 @@
         <div class="hero-copy">
         <h1>Your household’s <span>financial vault</span></h1>
         <p class="lead">Manage your household finances on your computer, with bank accounts, budgets, pensions, insurance, and documents in one place.</p>
-        <div class="cta"><a class="btn btn-primary btn-lg vault-cta" href="#sample-vault"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V6a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 14h6"/></svg>Open a sample vault</a><a class="os-download cta-os" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog"><b>Download</b><span class="os-icons" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4.6l7.6-1v7.3H3zM12.4 3.4L21 2v8.9h-8.6zM3 12.9h7.6v7.3L3 19.2zM12.4 12.9H21V22l-8.6-1.2z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l4 4-4 4M13 15h4"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h4v4H4zM9.5 8h4v4h-4zM15 8h4v4h-4zM9.5 3h4v4h-4zM4 13.5h15v2.2A4.3 4.3 0 0 1 14.7 20H8.3A4.3 4.3 0 0 1 4 15.7z"/></svg></span></a></div>
+        <div class="cta"><a class="btn btn-primary btn-lg vault-cta" href="#sample-vault"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V6a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 14h6"/></svg>Try me</a><a class="os-download cta-os" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog"><b>Download</b><span class="os-icons" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4.6l7.6-1v7.3H3zM12.4 3.4L21 2v8.9h-8.6zM3 12.9h7.6v7.3L3 19.2zM12.4 12.9H21V22l-8.6-1.2z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l4 4-4 4M13 15h4"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h4v4H4zM9.5 8h4v4h-4zM15 8h4v4h-4zM9.5 3h4v4h-4zM4 13.5h15v2.2A4.3 4.3 0 0 0 14.7 20H8.3A4.3 4.3 0 0 1 4 15.7z"/></svg></span></a></div>
         <p class="hero-trust"><span>No account</span><span>Open source</span></p>
       </div>
       <div class="vault-stage">
@@ -157,7 +157,8 @@
       </div>
       </div>
 
-      <ul class="proof" aria-label="Penny in numbers"><li><b>18</b><span>banks and card companies</span></li><li><b>8</b><span>pension and investment houses</span></li><li><b>25+</b><span>Israeli money calculators</span></li><li><b>₪0</b><span>no subscription, ever</span></li><li class="proof-tests"><button type="button" data-tests-open aria-haspopup="dialog" aria-controls="tests-dialog"><b>1,200+</b><span>automated tests</span></button></li></ul>
+      <ul class="proof" aria-label="Penny in numbers"><li><b data-count="18" aria-label="18">18</b><span>banks and card companies</span></li><li><b data-count="8" aria-label="8">8</b><span>pension and investment houses</span></li><li><b data-count="25" data-count-suffix="+" aria-label="More than 25">25+</b><span>Israeli money calculators</span></li><li><b>₪0</b><span>no subscription, ever</span></li><li class="proof-tests"><button type="button" data-tests-open aria-haspopup="dialog" aria-controls="tests-dialog"><b data-count="1200" data-count-suffix="+" aria-label="More than 1,200">1,200+</b><span>automated tests</span></button></li></ul>
+      <a class="scroll-cue" href="#financial-map"><span>Explore the map</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
 
       <div class="hero-board" id="financial-map" data-reveal>
         <h2 class="sr">What you can manage in Penny</h2>
@@ -612,7 +613,7 @@ Aroma
         <li><h3>Connect your money</h3><p>Banks and credit cards with automatic sync, or an Excel or CSV file. A short onboarding walks you through the first time.</p></li>
         <li><h3>See the picture</h3><p>Where the money went, what will be left at the end of the month and what is coming next, updated every day.</p></li>
       </ol>
-      <div class="cta after"><a class="btn btn-ghost" href="install.html">Full install instructions</a><a href="https://penny-finance-demo.vercel.app">Try it in your browser first</a></div>
+      <div class="cta after"><a class="btn btn-ghost" href="install.html">Full install instructions</a></div>
     </div>
   </section>
 
@@ -635,13 +636,6 @@ Aroma
     </div>
   </section>
 
-  <section class="closing">
-    <div class="wrap">
-      <h2>Try Penny in your browser</h2>
-      <p>Explore a household with sample transactions, budgets and pension balances. No account required.</p>
-      <div class="cta"><a class="btn btn-primary" href="https://penny-finance-demo.vercel.app">Try it in your browser</a><a class="btn btn-ghost" href="install.html">Install</a></div>
-    </div>
-  </section>
 <dialog class="shot-dialog" id="shot-dialog" aria-labelledby="shot-title">
   <div class="shot-dialog-bar">
     <h2 id="shot-title">Product screenshot</h2>
@@ -684,19 +678,12 @@ Aroma
 
 <script type="module" src="../theme.js?v=0.5.0-28"></script>
 <script type="module" src="../assets/hub-map.js?v=0.5.0-43"></script>
-<script type="module" src="../site.js?v=0.5.0-52"></script>
-<script type="module" src="../assets/reveal.js?v=0.5.0-52"></script>
-<script type="module" src="../assets/life-preview.js?v=9"></script>
+<script type="module" src="../site.js?v=0.5.0-55"></script>
+<script type="module" src="../assets/reveal.js?v=0.5.0-53"></script>
+<script type="module" src="../assets/life-preview.js?v=10"></script>
 <script type="module" src="../assets/showcase.js?v=19"></script>
 <script type="module" src="../assets/hub-live.js?v=0.5.0-43"></script>
 <script type="module" src="../os-lead.js"></script>
 <script type="module" src="../gh-stats.js"></script>
 </body>
 </html>
-
-
-
-
-
-
-
