@@ -115,9 +115,10 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
+          package-manager-cache: false
       - name: Install Vercel CLI
         if: env.VERCEL_TOKEN != ''
-        run: npm install --global vercel@68.0.0
+        run: npm install --global vercel@68.0.0 # zizmor: ignore[adhoc-packages] Exact Vercel CLI version pinned for the release-only deploy.
       - name: Link and pull production settings
         if: env.VERCEL_TOKEN != ''
         run: |
