@@ -97,14 +97,19 @@ export function rateOn(series: RateSeries, day: string): number | null {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-const stripTags = (s: string | undefined) =>
-  (s ?? "")
-    .replace(/<[^>]*>/g, "")
-    // Tag removal can expose a new tag from nested markup, so no angle bracket survives.
-    .replace(/[<>]/g, "")
+const stripTags = (s: string | undefined) => {
+  let text = "";
+  let inTag = false;
+  for (const ch of s ?? "") {
+    if (ch === "<") inTag = true;
+    else if (ch === ">") inTag = false;
+    else if (!inTag) text += ch;
+  }
+  return text
     .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ")
     .trim();
+};
 
 /**
  * Reads an activity amount: "12.50 EUR", "1,234 USD", "<positive>+ 100 EUR</positive>".
