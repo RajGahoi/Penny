@@ -4,12 +4,13 @@
         <h2>Penny against what's available in Israel.</h2>
         <p>We checked what each product says about itself on its website or in the app store. Where we found nothing we wrote "Not stated", which doesn't mean the feature is missing. Where others do better than us, we said so. "Bank app" was checked at Hapoalim, Leumi and Pepper.</p>
       </div>
-            <div class="compare-summary">
-        <div><b>₪0</b><span>per month, no subscription</span></div>
-        <div><b>On your computer</b><span>not with a company</span></div>
-        <div><b>Open source</b><span>every line can be checked</span></div>
-        <div><b>18 + 8</b><span>banks and pension houses</span></div>
+      <div class="compare-summary">
+        <div class="compare-summary-intro"><b>Before the table</b><p>Penny keeps your data on your computer, has no subscription, and brings accounts, budgeting, pensions and insurance together. Other services may offer licensed open banking, a mobile app or personal guidance. The table compares each product by the same criteria.</p></div>
+        <div><b>Your data</b><span>On your computer, with a provider or at your bank</span></div>
+        <div><b>Connection</b><span>Bank website, open banking or a file</span></div>
+        <div><b>How you use it</b><span>On your own, in an app or with guidance</span></div>
       </div>
+      <label class="compare-mobile-choice">Compare Penny with <select data-compare-product aria-label="Choose a product to compare"></select></label>
       <div class="compare-tools" role="group" aria-label="Filter comparison">
         <button type="button" data-compare-filter="all" aria-pressed="true">All</button>
         <button type="button" data-compare-filter="price" aria-pressed="false">Price</button>
@@ -58,5 +59,5 @@
       </ul>
     </div>
   </section>
-<script type="module" src="../compare.js?v=0.5.0-28"></script>
+<script type="module" src="../compare.js?v=0.5.0-29"></script>
 

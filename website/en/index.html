@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(localStorage.getItem("penny.site.motion")==="off")d.classList.add("motion-off")}catch(e){}})()</script>
 <script src="../lang.js"></script>
-<link rel="stylesheet" href="../styles.css?v=0.5.0-62">
+<link rel="stylesheet" href="../styles.css?v=0.5.0-63">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.png">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/">
@@ -29,7 +29,6 @@
 <meta property="og:image:alt" content="Penny: all your money, organized automatically">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Penny", "applicationCategory": "FinanceApplication", "operatingSystem": "Windows, macOS, Linux", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ILS"}, "license": "https://opensource.org/licenses/MIT", "url": "https://sergey-bar.github.io/Penny/en/", "image": "https://sergey-bar.github.io/Penny/assets/og-en.png", "description": "A local-first money app for Israeli households: bank and card sync, budgets and forecasts, pension and investments, a Telegram bot and AI of your choice. Open source, free, and it runs on your own computer.", "inLanguage": "en", "softwareVersion": "0.7.0", "downloadUrl": "https://github.com/Sergey-Bar/Penny/releases/latest"}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is it safe to give the app my bank password?", "acceptedAnswer": {"@type": "Answer", "text": "The password stays on your computer only, encrypted with AES-256-GCM, and is sent only to your bank's own site during a sync. There is no Penny server it passes through. You can also turn on an app lock, and then the encryption key itself isn't stored on disk without your passphrase. The code is open, so anyone can check what it does."}}, {"@type": "Question", "name": "Where does my data go?", "acceptedAnswer": {"@type": "Answer", "text": "Your transactions, budgets, and balances are stored in a database on your computer. The data that leaves depends on the connections you enable, such as bank sync, cloud AI, or Telegram. The privacy diagram shows what each connection transfers."}}, {"@type": "Question", "name": "What if my computer dies?", "acceptedAnswer": {"@type": "Answer", "text": "Set up the automatic encrypted backup to a folder Google Drive, OneDrive, Dropbox or iCloud syncs. The file opens only with your backup passphrase, and a restore brings everything back, including access to your accounts."}}, {"@type": "Question", "name": "How much does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing. Penny is open source under the MIT license: no subscription, no ads and no paid tier. Cloud AI, if you choose it, is billed separately at the AI provider’s or tool plan’s rates."}}, {"@type": "Question", "name": "Does it work with my bank?", "acceptedAnswer": {"@type": "Answer", "text": "Automatic sync works with 18 Israeli banks and card companies, plus open banking. Pension and investment balances sync from Altshuler Shaham, Phoenix, Excellence Trade, Clal, Harel, Meitav, Menora and Migdal. Anything else comes in from a CSV or Excel file, or by pasting a table."}}, {"@type": "Question", "name": "What does the Telegram bot do?", "acceptedAnswer": {"@type": "Answer", "text": "It sends a summary on Sunday, Tuesday and Thursday mornings, tells you about new expenses after each sync with what's left in their budget, reminds you before charges and warns when a bank stops syncing. You can ask for a snapshot, sort transactions, save a forwarded card-charge SMS or start a sync. It answers only your own chat."}}, {"@type": "Question", "name": "Is this allowed?", "acceptedAnswer": {"@type": "Answer", "text": "Scraping a bank's website may break the bank's terms of service. Penny is for personal use with your own accounts, on your own computer. Don't run it as a service for others."}}, {"@type": "Question", "name": "Is there a phone app?", "acceptedAnswer": {"@type": "Answer", "text": "Not in the app stores, but you can open Penny from your phone on your home network (turned on explicitly, behind the app lock) and install it to the home screen. Away from home, the Telegram bot keeps you up to date."}}, {"@type": "Question", "name": "Do I need to be technical?", "acceptedAnswer": {"@type": "Answer", "text": "No. On Windows and Mac you download an installer and run it, no terminal. On Windows the app also updates itself."}}]}</script>
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -45,7 +44,7 @@
           <li><a href="./#demo">Demo</a></li>
           <li><a href="guides.html">Guides</a></li>
           <li><a href="install.html">Install</a></li>
-          <li><a href="./#faq">FAQ</a></li>
+          <li><a href="faq.html">FAQ</a></li>
         </ul>
       </nav>
       <div class="nav-end">
@@ -67,7 +66,7 @@
         <li><a href="./#privacy">Privacy</a></li>
         <li><a href="compare.html">Compare</a></li>
         <li><a href="install.html">Install</a></li>
-        <li><a href="./#faq">FAQ</a></li>
+        <li><a href="faq.html">FAQ</a></li>
                 <li><a href="help.html">Help</a></li>
       </ul>
       <div class="row pref-row"><details class="pref-menu"><summary title="Language"><span class="sr">Language</span><svg class="pref-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span data-lang-value>English</span><svg class="pref-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="pref-pop"><div class="lang-switch" role="group" aria-label="Language" data-lang-control><button type="button" data-lang="auto" hidden>Auto</button><a data-lang="he" href="../" hreflang="he" lang="he">עברית</a><a data-lang="en" href="./" hreflang="en" lang="en" aria-current="true">English</a></div></div></details><details class="pref-menu"><summary aria-label="Theme" title="Theme"><svg class="pref-appear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg><span class="pref-theme-label">Theme</span><svg class="pref-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="pref-pop"><div class="theme" role="group" aria-label="Theme" data-theme-control><button type="button" data-set="system" aria-pressed="true" aria-label="Match the system" title="Match the system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button type="button" data-set="light" aria-pressed="false" aria-label="Light" title="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button type="button" data-set="dark" aria-pressed="false" aria-label="Dark" title="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.500 10.500z"/></svg></button></div></div></details></div>
@@ -442,16 +441,15 @@ Aroma
         <p>Ask about spending, budgets or upcoming charges. Try a question with sample data.</p>
       </div>
         <div class="ai-panel" data-reveal>
-          <div class="copy">
-            <p>AI on your terms: local Ollama, Claude or OpenAI with your API key, Codex or Gemini CLI, OpenCode, Kilo Code — or no AI. MCP is a separate read-only connection.</p>
-            <ul class="ai-list">
-              <li><b>Local Ollama:</b> nothing leaves the computer</li>
-              <li><b>Claude and OpenAI API:</b> with your own key</li>
-              <li><b>Codex, Gemini, OpenCode and Kilo:</b> use each tool's configured account and model provider</li>
-              <li><b>MCP server:</b> read-only, for questions about the money</li>
-              <li><b>No AI:</b> your dictionary and rules keep working</li>
-            </ul>
-            <a class="btn btn-ghost" href="feature-ai-mcp.html">AI and MCP</a>
+          <div class="ai-overview">
+            <p>Choose how Penny uses AI. You can change this in Settings, and everything else keeps working without AI.</p>
+            <div class="ai-choices">
+              <article><h3>On your computer</h3><p>Ollama runs locally; data is not sent to an external AI provider.</p></article>
+              <article><h3>External service</h3><p>Connect Claude, OpenAI or an AI tool you already use. Relevant information goes to the provider you choose.</p></article>
+              <article><h3>No AI</h3><p>Your merchant dictionary and rules keep sorting transactions.</p></article>
+            </div>
+            <details class="ai-tech"><summary>Providers and technical details</summary><p>Choose Ollama, Claude or OpenAI with your own key, or Codex CLI, Gemini CLI, OpenCode and Kilo Code using the account and model provider configured in each tool.</p></details>
+            <div class="ai-mcp-note"><div><b>A separate MCP connection</b><p>Lets an external agent read Penny data. Access is read-only and not required to use the app.</p></div><a href="feature-ai-mcp.html">About MCP <span aria-hidden="true">→</span></a></div>
           </div>
           <div class="ai-demo" role="group" aria-label="Sample questions and answers">
             <span class="ai-tag">Sample questions and answers</span>
@@ -614,25 +612,6 @@ Aroma
     </div>
   </section>
 
-  <section id="faq">
-    <div class="wrap faq-layout">
-      <div class="head">
-        <h2>Questions before installing</h2>
-      </div>
-      <div class="faq">
-        <details><summary>Is it safe to give the app my bank password?</summary><p>The password stays on your computer only, encrypted with AES-256-GCM, and is sent only to your bank's own site during a sync. There is no Penny server it passes through. You can also turn on an app lock, and then the encryption key itself isn't stored on disk without your passphrase. The code is open, so anyone can check what it does.</p></details>
-        <details><summary>Where does my data go?</summary><p>Your transactions, budgets, and balances are stored in a database on your computer. The data that leaves depends on the connections you enable, such as bank sync, cloud AI, or Telegram. The privacy diagram shows what each connection transfers.</p></details>
-        <details><summary>What if my computer dies?</summary><p>Set up the automatic encrypted backup to a folder Google Drive, OneDrive, Dropbox or iCloud syncs. The file opens only with your backup passphrase, and a restore brings everything back, including access to your accounts.</p></details>
-        <details><summary>How much does it cost?</summary><p>Nothing. Penny is open source under the MIT license: no subscription, no ads and no paid tier. Cloud AI, if you choose it, is billed separately at the AI provider’s or tool plan’s rates.</p></details>
-        <details><summary>Does it work with my bank?</summary><p>Automatic sync works with 18 Israeli banks and card companies, plus open banking. Pension and investment balances sync from Altshuler Shaham, Phoenix, Excellence Trade, Clal, Harel, Meitav, Menora and Migdal. Anything else comes in from a CSV or Excel file, or by pasting a table.</p></details>
-        <details><summary>What does the Telegram bot do?</summary><p>It sends a summary on Sunday, Tuesday and Thursday mornings, tells you about new expenses after each sync with what's left in their budget, reminds you before charges and warns when a bank stops syncing. You can ask for a snapshot, sort transactions, save a forwarded card-charge SMS or start a sync. It answers only your own chat.</p></details>
-        <details><summary>Is this allowed?</summary><p>Scraping a bank's website may break the bank's terms of service. Penny is for personal use with your own accounts, on your own computer. Don't run it as a service for others.</p></details>
-        <details><summary>Is there a phone app?</summary><p>Not in the app stores, but you can open Penny from your phone on your home network (turned on explicitly, behind the app lock) and install it to the home screen. Away from home, the Telegram bot keeps you up to date.</p></details>
-        <details><summary>Do I need to be technical?</summary><p>No. On Windows and Mac you download an installer and run it, no terminal. On Windows the app also updates itself.</p></details>
-      </div>
-    </div>
-  </section>
-
 <dialog class="shot-dialog" id="shot-dialog" aria-labelledby="shot-title">
   <div class="shot-dialog-bar">
     <h2 id="shot-title">Product screenshot</h2>
@@ -664,7 +643,7 @@ Aroma
     <div class="foot-brand"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><span></span><span></span></span>Penny</a><p>All your money, organized automatically. Open source under the MIT licence.</p><a href="../" hreflang="he" lang="he">עברית</a></div>
     <nav class="foot-cols" aria-label="Footer">
       <div><h2>Features</h2><ul><li><a href="feature-bank-sync.html">Bank and card sync</a></li><li><a href="feature-import-files.html">Files and import</a></li><li><a href="feature-budgeting.html">Budgets and trackers</a></li><li><a href="feature-pension-savings.html">Pension and savings</a></li><li><a href="feature-telegram-bot.html">Telegram bot</a></li><li><a href="feature-privacy-security.html">Privacy and security</a></li><li><a href="features.html">All features</a></li></ul></div>
-      <div><h2>Product</h2><ul><li><a href="install.html">Download and install</a></li><li><a href="./#how">How it works</a></li><li><a href="./#demo">Demo</a></li><li><a href="compare.html#limits">What's still missing</a></li><li><a href="./#faq">FAQ</a></li></ul></div>
+      <div><h2>Product</h2><ul><li><a href="install.html">Download and install</a></li><li><a href="./#how">How it works</a></li><li><a href="./#demo">Demo</a></li><li><a href="compare.html#limits">What's still missing</a></li><li><a href="faq.html">FAQ</a></li></ul></div>
       <div><h2>Compare</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">Bank app</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">All comparisons</a></li></ul></div>
       <div><h2>Resources</h2><ul><li><a href="guides.html">Guides</a></li><li><a href="help.html">Help and resources</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">Open source</a></li><li><a href="./#contributors">Contributors</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">Releases and changes</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Full install guide</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">Connect an AI agent (MCP)</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Report a problem</a></li></ul></div>
       <div><h2>Legal</h2><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">Security</a></li></ul></div>

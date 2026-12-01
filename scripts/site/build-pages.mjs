@@ -29,6 +29,7 @@ const features = (
 const guides = await load("guides.mjs");
 const compare = await load("compare.mjs");
 const help = await load("help.mjs");
+const faqPage = await load("faq.mjs");
 
 const LANGS = {
   he: {
@@ -192,7 +193,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
     let bar = chrome.replace(/features\.html" hreflang/g, `${file}" hreflang`);
     if (current === "features") bar = bar.replace("<summary>", '<summary aria-current="page">');
     else if (current)
-      bar = bar.replace(
+      bar = bar.replaceAll(
         `<li><a href="${current}">`,
         `<li><a href="${current}" aria-current="page">`,
       );
@@ -430,6 +431,29 @@ for (const [lang, t] of Object.entries(LANGS)) {
         )
         .join(""),
   });
+
+  // ---- frequently asked questions ----
+  const fq = faqPage[lang];
+  const faqItems = fq.topics.flatMap((topic) => topic.questions);
+  const topicNav = `  <nav class="faq-topics" aria-label="${lang === "he" ? "נושאים" : "Topics"}">\n    ${fq.topics.map((topic) => `<a href="#${topic.id}">${topic.h}</a>`).join("\n    ")}\n  </nav>\n\n`;
+  const faqGroups = fq.topics
+    .map(
+      (topic) =>
+        `  <section class="faq-topic" id="${topic.id}">\n    <div class="wrap faq-topic-wrap">\n      <div class="faq-topic-title"><h2>${topic.h}</h2><span>${String(topic.questions.length).padStart(2, "0")}</span></div>\n      <div class="faq">\n` +
+        topic.questions
+          .map(([q, a]) => `        <details><summary>${q}</summary><p>${a}</p></details>\n`)
+          .join("") +
+        `      </div>\n    </div>\n  </section>\n\n`,
+    )
+    .join("");
+  shell({
+    file: "faq.html",
+    title: fq.title,
+    desc: fq.desc,
+    current: "faq.html",
+    ld: faqLd("faq.html", faqItems),
+    body: pageHead("", fq.h1, fq.lead) + topicNav + faqGroups,
+  });
 }
 
 // ---- sitemap: every generated page, once ----
@@ -443,5 +467,5 @@ for (const file of new Set(built))
   }
 write("sitemap.xml", map);
 console.log(
-  `Built ${new Set(built).size} pages in 2 languages: ${features.length} features, ${guides.length} guides, ${compare.pages.length} comparisons, help.`,
+  `Built ${new Set(built).size} pages in 2 languages: ${features.length} features, ${guides.length} guides, ${compare.pages.length} comparisons, help and FAQ.`,
 );

@@ -18,10 +18,10 @@ const pages = [
         },
         {
           h: "מכינים את החשבון בבנק",
-          p: "הסנכרון האוטומטי נכנס לאתר הבנק עם שם המשתמש והסיסמה שלכם, ולכן צריך שהכניסה לאתר תעבוד בלי אימות דו-שלבי.",
+          p: "סנכרון מאתר הבנק משתמש בפרטי החשבון שלכם. Penny יכולה לבקש קוד חד־פעמי בחיבורים נתמכים, והדרך משתנה בין בנקים.",
           list: [
-            "מכבים אימות דו-שלבי בכניסה לאתר הבנק או חברת האשראי",
-            "וואן זירו הוא היוצא מהכלל: הוא שולח קוד SMS חד-פעמי בסנכרון הראשון",
+            "אל תכבו אימות דו-שלבי כדי לחבר את Penny",
+            "בדקו אם החשבון זמין דרך בנקאות פתוחה, או ייבאו קובץ תנועות במקום",
             "מוודאים ש-Chrome או Edge מותקן במחשב. הסנכרון משתמש בו",
           ],
         },
@@ -81,10 +81,10 @@ const pages = [
         },
         {
           h: "Get the bank account ready",
-          p: "Automatic sync signs in to the bank's website with your username and password, so signing in there has to work without two-factor authentication.",
+          p: "Bank-website sync uses your account details. Penny can request a one-time code on supported connections; the process varies by bank.",
           list: [
-            "Turn off two-factor sign-in on the bank's or card company's website",
-            "One Zero is the exception: it sends a one-time SMS code on the first sync",
+            "Do not turn off two-factor authentication to connect Penny",
+            "Check whether open banking supports your account, or import a statement file instead",
             "Make sure Chrome or Edge is installed. Sync uses it",
           ],
         },

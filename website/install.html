@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="lang.js"></script>
-<link rel="stylesheet" href="styles.css?v=0.5.0-62">
+<link rel="stylesheet" href="styles.css?v=0.5.0-63">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/install.html">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/install.html">
@@ -44,7 +44,7 @@
           <li><a href="./#demo">דמו</a></li>
           <li><a href="guides.html">מדריכים</a></li>
           <li><a href="install.html" aria-current="page">התקנה</a></li>
-          <li><a href="./#faq">שאלות</a></li>
+          <li><a href="faq.html">שאלות</a></li>
         </ul>
       </nav>
       <div class="nav-end">
@@ -63,7 +63,7 @@
         <li><a href="./#privacy">פרטיות</a></li>
         <li><a href="compare.html">השוואה</a></li>
         <li><a href="install.html">התקנה</a></li>
-        <li><a href="./#faq">שאלות</a></li>
+        <li><a href="faq.html">שאלות</a></li>
 
         <li><a href="help.html">עזרה</a></li>
       </ul>
@@ -79,9 +79,9 @@
       <p class="lead">בוחרים מערכת ועוברים על הצעדים לפי הסדר. ב-Windows וב-Mac אין צורך בטרמינל.</p>
       <h2 class="sr">מה צריך לפני שמתחילים</h2>
       <ul class="runs reqs">
-        <li><h3>מחשב</h3><p>Windows 10 או 11, ‏macOS 13 ומעלה, או לינוקס עם Docker.</p></li>
+        <li><h3>מחשב</h3><p>Windows או Mac, או לינוקס עם Docker.</p></li>
         <li><h3>דפדפן</h3><p>Chrome או Edge מותקן. הסנכרון עם הבנק משתמש בו.</p></li>
-        <li><h3>חשבון הבנק</h3><p>לסנכרון אוטומטי צריך לכבות אימות דו-שלבי בכניסה לאתר הבנק (חוץ מוואן זירו). בלי זה, מייבאים קובצי תנועות.</p></li>
+        <li><h3>דרך לחבר חשבון</h3><p>אפשר להשתמש בבנק נתמך, בבנקאות פתוחה או בקובץ תנועות. Penny יכולה לבקש קוד חד־פעמי בחיבורים נתמכים; אם הסנכרון לא עובד עם מנגנון האימות של הבנק, השאירו אותו פעיל ובחרו באחת החלופות.</p></li>
       </ul>
     </div>
   </div>
@@ -91,7 +91,7 @@
       <div class="install">
         <div class="tabs" role="tablist" aria-label="דרכי התקנה" aria-orientation="vertical"><button type="button" role="tab" id="i-0" aria-controls="ip-0" aria-selected="true">Windows<small>הכי פשוט</small></button><button type="button" role="tab" id="i-1" aria-controls="ip-1" aria-selected="false" tabindex="-1">Mac<small>הכי פשוט</small></button><button type="button" role="tab" id="i-2" aria-controls="ip-2" aria-selected="false" tabindex="-1">Docker<small>לינוקס, שרת או נאס</small></button><button type="button" role="tab" id="i-3" aria-controls="ip-3" aria-selected="false" tabindex="-1">מקוד המקור<small>למפתחים</small></button></div>
         <div class="panel" role="tabpanel" id="ip-0" aria-labelledby="i-0" tabindex="0">
-          <h3>Windows 10 ו-11</h3>
+          <h3>Windows</h3>
           <a class="btn btn-primary" href="https://github.com/Sergey-Bar/Penny/releases/download/v0.7.0/Penny-Setup-0.7.0.exe">הורדה ל-Windows</a>
           <ol><li><b>מורידים</b> את <b dir="ltr">Penny-Setup-0.7.0.exe</b> (<bdi dir="ltr">171 MB</bdi>). לא צריך Node.js או שום דבר אחר.</li><li><b>מתקינים:</b> מריצים את הקובץ. אם SmartScreen מזהיר על אפליקציה לא חתומה, לוחצים <b>מידע נוסף</b> ואז <b>הפעל בכל זאת</b>.</li><li><b>מפעילים:</b> פותחים את Penny. בפעם הראשונה, היכרות קצרה מלווה אתכם: פרופיל, בנק או קובץ, יעד חודשי ותקציבים.</li></ol>
           <h4>טוב לדעת</h4>
@@ -100,7 +100,7 @@
           <p>Penny מורידה את העדכון לבד ומבקשת להפעיל מחדש. הנתונים נשארים.</p>
         </div>
         <div class="panel" role="tabpanel" id="ip-1" aria-labelledby="i-1" tabindex="0" hidden>
-          <h3>macOS 13 ומעלה</h3>
+          <h3>Mac</h3>
           <div class="cta"><a class="btn btn-primary" href="https://github.com/Sergey-Bar/Penny/releases/download/v0.7.0/Penny-0.7.0-arm64.dmg">Apple silicon (M1 ומעלה)</a><a class="btn btn-ghost" href="https://github.com/Sergey-Bar/Penny/releases/download/v0.7.0/Penny-0.7.0-x64.dmg">Intel</a></div>
           <ol><li><b>מורידים</b> את קובץ ה-dmg שמתאים למעבד. לא בטוחים? בתפריט התפוח, <b>אודות ה-Mac</b>, כתוב איזה שבב יש לכם.</li><li><b>מתקינים:</b> פותחים את הקובץ וגוררים את Penny ל-Applications.</li><li><b>מפעילים:</b> בפתיחה הראשונה macOS חוסם אפליקציה לא חתומה. נכנסים ל<b>הגדרות המערכת, פרטיות ואבטחה</b>, ולוחצים <b>לפתוח בכל זאת</b>. אחר כך היכרות קצרה מלווה אתכם: פרופיל, בנק או קובץ, יעד חודשי ותקציבים.</li></ol>
           <h4>אם macOS אומר שהאפליקציה פגומה</h4>
@@ -175,7 +175,7 @@ npm run setup</pre><button class="copy-btn" type="button" data-copy>העתקה</
     <div class="foot-brand"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><span></span><span></span></span>Penny</a><p>כל הכסף שלכם, מסודר אוטומטית. קוד פתוח ברישיון MIT.</p><a href="en/install.html" hreflang="en" lang="en">English</a></div>
     <nav class="foot-cols" aria-label="כותרת תחתונה">
       <div><h2>פיצ'רים</h2><ul><li><a href="feature-bank-sync.html">סנכרון בנקים וכרטיסים</a></li><li><a href="feature-import-files.html">קבצים וייבוא</a></li><li><a href="feature-budgeting.html">תקציב ומעקבים</a></li><li><a href="feature-pension-savings.html">פנסיה וחיסכון</a></li><li><a href="feature-telegram-bot.html">בוט טלגרם</a></li><li><a href="feature-privacy-security.html">פרטיות ואבטחה</a></li><li><a href="features.html">כל הפיצ'רים</a></li></ul></div>
-      <div><h2>מוצר</h2><ul><li><a href="install.html">הורדה והתקנה</a></li><li><a href="./#how">איך זה עובד</a></li><li><a href="./#demo">דמו</a></li><li><a href="compare.html#limits">מה עוד חסר</a></li><li><a href="./#faq">שאלות ותשובות</a></li></ul></div>
+      <div><h2>מוצר</h2><ul><li><a href="install.html">הורדה והתקנה</a></li><li><a href="./#how">איך זה עובד</a></li><li><a href="./#demo">דמו</a></li><li><a href="compare.html#limits">מה עוד חסר</a></li><li><a href="faq.html">שאלות ותשובות</a></li></ul></div>
       <div><h2>השוואות</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">אפליקציית הבנק</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">כל ההשוואות</a></li></ul></div>
       <div><h2>משאבים</h2><ul><li><a href="guides.html">מדריכים</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></div>
       <div><h2>משפטי</h2><ul><li><a href="privacy.html">פרטיות</a></li><li><a href="terms.html">תנאי שימוש</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">אבטחה</a></li></ul></div>

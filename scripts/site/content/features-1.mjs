@@ -47,7 +47,7 @@ const pages = [
       ],
       know: [
         "הסנכרון האוטומטי בבטא: בנק יכול לשנות את האתר שלו ולשבור חיבור עד שמתקנים. ייבוא מקובץ עובד תמיד.",
-        "לסנכרון אוטומטי צריך לכבות אימות דו-שלבי בכניסה לאתר הבנק (חוץ מוואן זירו).",
+        "תמיכה באימות דו-שלבי תלויה בבנק ובסוג החיבור. אל תכבו את ההגנה בחשבון: אם הסנכרון לא עובד איתה, אפשר לבדוק בנקאות פתוחה או לייבא קובץ תנועות.",
         "משיכת נתונים אוטומטית מאתר הבנק עלולה להפר את תנאי השימוש שלו. Penny נועדה לחשבונות שלכם בלבד.",
         "הסנכרון משתמש ב-Chrome או ב-Edge שכבר מותקן אצלכם, ורץ רק כשהמחשב דולק.",
       ],
@@ -107,7 +107,7 @@ const pages = [
       ],
       know: [
         "Automatic sync is in beta: a bank can change its site and break a connection until it is fixed. Importing a file always works.",
-        "Automatic sync needs two-factor sign-in turned off on the bank's website (One Zero is the exception).",
+        "Two-factor support depends on the bank and connection type. Do not turn off your account's protection: if sync does not work with it, try open banking or import a statement file.",
         "Pulling data automatically from a bank's site may violate its terms of service. Penny is for your own accounts only.",
         "Sync uses the Chrome or Edge you already have, and runs only while the computer is on.",
       ],
