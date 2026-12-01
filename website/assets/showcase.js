@@ -148,6 +148,7 @@ if (importFlow) {
     story.dataset.flowPhase = phase;
     story.style.setProperty("--flow-progress", phaseIndex(phase) / (phaseOrder.length - 1));
     story.dataset.flowActiveItem = activeItems[phase] || "none";
+    story.dataset.flowFocus = phaseIndex(phase) < phaseIndex("recognizing") ? "input" : phaseIndex(phase) < phaseIndex("transactions") ? "engine" : "output";
     caption.textContent = captions[phase];
     if (detail) {
       const [raw, result] = phaseDetails[phase];

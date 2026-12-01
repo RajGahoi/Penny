@@ -2914,3 +2914,48 @@ dialog { overscroll-behavior: contain; }
 }
 @keyframes nav-firm { to { background: color-mix(in srgb, var(--surface) 96%, transparent); box-shadow: 0 18px 40px -28px rgb(0 0 0 / 55%), var(--lift); } }
 @keyframes screen-unfold { from { opacity: .4; transform: perspective(1400px) rotateX(7deg) scale(.95); } }
+
+/* Hero: the project's live GitHub numbers. The page ships a snapshot, gh-stats.js refreshes it, so nothing shifts. */
+.home .hero-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 4px; margin: 14px auto 0; padding: 0; list-style: none; font-size: .92rem; }
+.home .hero-stats li + li { border-inline-start: 1px solid var(--line); }
+.home .hero-stats a { display: inline-flex; align-items: center; gap: 7px; min-block-size: 36px; padding-inline: 14px; border-radius: 10px; color: var(--ink-2); text-decoration: none; }
+.home .hero-stats svg { inline-size: 16px; block-size: 16px; flex: none; }
+.home .hero-stats b { color: var(--ink-strong); font-weight: 650; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .home .hero-stats a { transition: color 150ms ease-out; } .home .hero-stats a:hover { color: var(--ink-strong); } }
+@media (max-width: 460px) { .home .hero-stats a { padding-inline: 10px; gap: 6px; } .home .hero-stats svg { display: none; } }
+
+/* Import story: one panel holds the focus at a time, the other two step back. Focus is shown by lift and light,
+   never by resizing, so no text reflows. */
+.home .ingest-budget { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; margin-block-start: 10px; color: var(--ink-2); font-size: .74rem; }
+.home .ingest-budget bdi { color: var(--ink-strong); font-weight: 650; }
+.home .ingest-budget i { grid-column: 1 / -1; display: block; block-size: 4px; border-radius: 99px; background: color-mix(in srgb, var(--home-accent) 14%, var(--line)); overflow: hidden; }
+.home .ingest-budget i::before { content: ""; display: block; inline-size: 89%; block-size: 100%; border-radius: inherit; background: #16825d; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .home .ingest-column { transition: opacity 450ms ease-out, scale 600ms var(--ease); }
+  html:not(.motion-off) .home .ingest-story[data-flow-focus="input"] .ingest-column:not(.ingest-input-column),
+  html:not(.motion-off) .home .ingest-story[data-flow-focus="engine"] .ingest-column:not(.ingest-engine-column),
+  html:not(.motion-off) .home .ingest-story[data-flow-focus="output"] .ingest-column:not(.ingest-output-column) { opacity: .5; scale: .985; }
+  html:not(.motion-off) .home .ingest-story[data-flow-focus="input"] .ingest-input-panel,
+  html:not(.motion-off) .home .ingest-story[data-flow-focus="output"] .ingest-output-panel { border-color: color-mix(in oklch, var(--home-accent) 42%, var(--line)); box-shadow: 0 22px 46px -34px color-mix(in oklch, var(--home-accent) 48%, transparent); }
+  html:not(.motion-off) .home .ingest-panel { transition: border-color 450ms ease-out, box-shadow 450ms ease-out, transform 650ms var(--ease); }
+  /* The settled picture builds in order: balance, chart, what changed, then the budget it touched. */
+  html:not(.motion-off) .home .ingest-output-view[data-output-view="accounts"]:not([hidden]) :is(.ingest-net-worth, .ingest-spark, .ingest-account-foot, .ingest-budget) { animation: enter 300ms ease-out both; }
+  html:not(.motion-off) .home .ingest-output-view[data-output-view="accounts"]:not([hidden]) .ingest-spark { animation-delay: 100ms; }
+  html:not(.motion-off) .home .ingest-output-view[data-output-view="accounts"]:not([hidden]) .ingest-account-foot { animation-delay: 400ms; }
+  html:not(.motion-off) .home .ingest-output-view[data-output-view="accounts"]:not([hidden]) .ingest-budget { animation-delay: 600ms; }
+  html:not(.motion-off) .home .ingest-output-view[data-output-view="accounts"]:not([hidden]) .ingest-budget i::before { animation: bar-fill 700ms var(--ease) 750ms both; transform-origin: inline-start; }
+}
+@keyframes bar-fill { from { inline-size: 0; } }
+
+/* Floating round buttons (accessibility, back to top): solid, quiet, the same family as the top bar. */
+.a11y-trigger, .back-to-top { inline-size: 44px; block-size: 44px; width: 44px; height: 44px; border: 1px solid transparent; background: var(--ink-strong); color: var(--paper); box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--ink) 55%, transparent); transition: background-color 150ms ease-out, scale 150ms ease-out; }
+.a11y-trigger svg, .back-to-top svg { width: 22px; height: 22px; }
+.a11y-trigger:hover, .back-to-top:hover { transform: none; border-color: transparent; }
+@media (hover: hover) { .a11y-trigger:hover, .back-to-top:hover { background: var(--home-accent, var(--link)); color: light-dark(#fff, #0c0b0e); } }
+.a11y-trigger:active, .back-to-top:active { scale: .96; }
+.a11y-trigger[aria-expanded="true"] { background: var(--home-accent, var(--link)); color: light-dark(#fff, #0c0b0e); }
+.a11y-panel { border-color: var(--line); border-radius: 20px; overscroll-behavior: contain; }
+@media (prefers-reduced-motion: reduce) { .a11y-trigger:active, .back-to-top:active { scale: 1; } }
+
+/* Breadcrumb links were 23px tall; 24px is the minimum comfortable target. */
+.crumbs a { display: inline-flex; align-items: center; min-block-size: 24px; }

@@ -158,14 +158,14 @@ const a11yRoot = document.documentElement;
 const reduceMotionQuery = matchMedia("(prefers-reduced-motion: reduce)");
 const accessibilityText = he ? {
   open: "תפריט נגישות", close: "סגירת תפריט הנגישות", title: "התאמות נגישות", size: "גודל הטקסט",
-  contrast: "ניגודיות", standard: "רגילה", contrastLight: "גבוהה — בהירה", contrastDark: "גבוהה — כהה",
+  contrast: "ניגודיות", standard: "רגילה", contrastLight: "גבוהה, בהירה", contrastDark: "גבוהה, כהה",
   spacing: "ריווח שורות ואותיות", readableFont: "גופן קריא", links: "הדגשת קישורים", headings: "הדגשת כותרות",
   bigCursor: "סמן גדול", stopMotion: "עצירת אנימציות", focus: "מסגרת מיקוד בולטת",
   hideImages: "הסתרת תמונות וקישוטים", readingGuide: "סרגל קריאה", reset: "איפוס הכול",
   motionSystem: "ההפחתה פעילה לפי הגדרות המכשיר", top: "חזרה לראש העמוד", down: "המשך למטה",
 } : {
   open: "Accessibility menu", close: "Close accessibility menu", title: "Accessibility settings", size: "Text size",
-  contrast: "Contrast", standard: "Standard", contrastLight: "High — light", contrastDark: "High — dark",
+  contrast: "Contrast", standard: "Standard", contrastLight: "High, light", contrastDark: "High, dark",
   spacing: "Wider line and letter spacing", readableFont: "Readable font", links: "Highlight links", headings: "Highlight headings",
   bigCursor: "Big cursor", stopMotion: "Stop animations", focus: "Strong focus outline",
   hideImages: "Hide images and decoration", readingGuide: "Reading guide", reset: "Reset all",
@@ -223,7 +223,7 @@ a11yButton.className = "a11y-trigger";
 a11yButton.setAttribute("aria-label", accessibilityText.open);
 a11yButton.setAttribute("aria-expanded", "false");
 a11yButton.setAttribute("aria-controls", "site-a11y-panel");
-a11yButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="7" r="1" fill="currentColor" stroke="none"/><path d="M12 10v8m-5-6 5 2 5-2m-8 7 3-4 3 4"/></svg>';
+a11yButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.600" r="1.900" fill="currentColor" stroke="none"/><path d="M4.500 9c2.500.700 5 1.050 7.500 1.050S17 9.700 19.500 9M12 10.050V15m0 0-3.200 5.500M12 15l3.200 5.500"/></svg>';
 const panel = document.createElement("section");
 panel.id = "site-a11y-panel";
 panel.className = "a11y-panel";
