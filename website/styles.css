@@ -3381,3 +3381,21 @@ span.brand-badge { background: var(--ink-strong); color: var(--paper); border-co
 .offer-faq details[open] summary::after { content: "−"; }
 .offer-faq details p { margin: 0 0 16px; max-inline-size: 70ch; color: var(--ink-2); line-height: 1.6; }
 .offer-faq summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 8px; }
+
+/* ───────── Offers page, sixth pass: readable secondary text, no decoration for its own sake ───────── */
+/* Secondary text on this page was a mid grey that was hard to read; it now sits close to the body ink. */
+.offers-head, .offers, .offers-notes { --ink-2: color-mix(in srgb, var(--ink-strong) 82%, var(--paper)); }
+.offers-notes p { font-size: .88rem; }
+.partner-terms, .criteria-table td small, .tldr span, .offer-tiles .tile-sub, .plan-cards p { color: var(--ink-2); }
+.criteria-table td small { font-size: max(.84rem, 13px); }
+.partner-terms { font-size: .9rem; }
+/* One light source in the head, flat surfaces everywhere else. */
+.offers-head::before { background: radial-gradient(50% 110% at 50% 0%, color-mix(in oklch, light-dark(#1657ff, #7fb0ff) 14%, transparent), transparent 72%); }
+.offer-tiles button, .offer-card, .tldr > li, .plan-cards > li { background: var(--raised); }
+.offer-tiles button::before { content: none; }
+.offer-tabs { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--surface); }
+/* Each table has a heading above it, so its caption is kept for screen readers only. */
+.criteria-table:not(.marks-table) caption { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; padding: 0; }
+.criteria-table td .plain { color: var(--ink); font-size: .95rem; line-height: 1.4; }
+.offers-head h1 { max-inline-size: none; }
+.offers-head .lead { margin-block-end: 0; }
