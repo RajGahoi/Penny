@@ -40,18 +40,9 @@ if (vault) {
   const renewalPoint = vault.querySelector("[data-renewal-point]");
   const cashLine = cashChart.querySelector(".vault-chart-line");
   const cashArea = cashChart.querySelector(".vault-chart-area");
-  const baseline = cashChart.querySelector("[data-vault-baseline]");
-  const scenario = vault.querySelector("[data-vault-scenario]");
-  const expenseValue = scenario.querySelector("[data-vault-expense-value]");
-  const expenseTrack = scenario.querySelector("[data-expense-track]");
-  const expenseStep = 250;
   const expenseMaximum = 5000;
   let cashValues;
   let finishScene;
-  let sceneVisible = !("IntersectionObserver" in window);
-  let extraExpense = 0;
-  let autoExpenseActive = false;
-  let autoExpenseToken = 0;
 
   function money(value) {
     const rounded = Math.round(value);
@@ -59,86 +50,16 @@ if (vault) {
   }
 
   function paintForecast(cash, bill) {
-    const expense = extraExpense;
-    const balance = cash - bill - expense;
+    const balance = cash - bill;
     const value = money(balance);
     for (const element of metrics.forecast) {
       element.textContent = value;
       element.toggleAttribute("data-negative", balance < 0);
     }
-    const unit = 38 / (bill + expenseMaximum);
-    const afterBill = (16 + unit * bill).toFixed(2);
-    const afterExpense = (16 + unit * (bill + expense)).toFixed(2);
-    const start = `M0 16H76C90 16 99 ${afterBill} 112 ${afterBill}`;
-    const forecast = expense ? `${start}H172C185 ${afterBill} 194 ${afterExpense} 208 ${afterExpense}H270` : start + "H270";
-    baseline.setAttribute("d", start + "H270");
-    baseline.toggleAttribute("data-visible", expense > 0);
+    const afterBill = (16 + 38 / (bill + expenseMaximum) * bill).toFixed(2);
+    const forecast = `M0 16H76C90 16 99 ${afterBill} 112 ${afterBill}H270`;
     cashLine.setAttribute("d", forecast);
     cashArea.setAttribute("d", forecast + "V58H0Z");
-    return value;
-  }
-
-  function setExpense(value) {
-    extraExpense = Math.max(0, Math.min(expenseMaximum, Math.round(value / expenseStep) * expenseStep));
-    expenseValue.textContent = money(extraExpense);
-    expenseTrack.style.setProperty("--expense-progress", `${(extraExpense / expenseMaximum) * 100}%`);
-    vault.classList.toggle("has-vault-scenario", extraExpense > 0);
-    if (cashValues) paintForecast(...cashValues);
-  }
-
-  function canAnimateExpense() {
-    return sceneVisible && !document.hidden && !reduced.matches &&
-      !document.documentElement.classList.contains("motion-off");
-  }
-
-  function waitForExpense(ms, token) {
-    return new Promise((resolve) => window.setTimeout(() => resolve(token === autoExpenseToken), ms));
-  }
-
-  function animateExpense(from, to, duration, token) {
-    return new Promise((resolve) => {
-      const start = performance.now();
-      function frame(now) {
-        if (token !== autoExpenseToken || !canAnimateExpense()) return resolve(false);
-        const progress = Math.min(1, (now - start) / duration);
-        const eased = progress * progress * (3 - 2 * progress);
-        const value = Math.round((from + (to - from) * eased) / expenseStep) * expenseStep;
-        if (value !== extraExpense) setExpense(value);
-        if (progress === 1) return resolve(true);
-        requestAnimationFrame(frame);
-      }
-      requestAnimationFrame(frame);
-    });
-  }
-
-  async function runExpenseDemo(token) {
-    const minimum = 0;
-    const steps = Math.floor((expenseMaximum - minimum) / expenseStep);
-    while (token === autoExpenseToken && canAnimateExpense()) {
-      if (!(await waitForExpense(700 + Math.random() * 500, token))) break;
-      const next = minimum + (1 + Math.floor(Math.random() * steps)) * expenseStep;
-      if (!(await animateExpense(extraExpense, next, 900, token))) break;
-      if (!(await waitForExpense(850 + Math.random() * 450, token))) break;
-      if (!(await animateExpense(next, minimum, 760, token))) break;
-      if (!(await waitForExpense(750 + Math.random() * 650, token))) break;
-    }
-    if (token === autoExpenseToken) autoExpenseActive = false;
-  }
-
-  function syncExpenseDemo() {
-    if (canAnimateExpense()) {
-      if (autoExpenseActive) return;
-      autoExpenseActive = true;
-      vault.classList.add("is-expense-auto");
-      runExpenseDemo(++autoExpenseToken);
-      return;
-    }
-    if (autoExpenseActive) {
-      autoExpenseActive = false;
-      autoExpenseToken++;
-      vault.classList.remove("is-expense-auto");
-      if (extraExpense) setExpense(0);
-    }
   }
 
   function paintTitle([heTitle, enTitle, heNote, enNote]) {
@@ -170,14 +91,14 @@ if (vault) {
     outgoing.classList.add("scene-outgoing");
     paintTitle(to);
     face.before(outgoing);
-    const timing = { duration: 630, easing: "cubic-bezier(.22,.68,.24,1)", fill: "both" };
+    const timing = { duration: 520, easing: "cubic-bezier(.22,1,.36,1)", fill: "both" };
     const exit = outgoing.animate([
-      { transform: "translateY(0) rotateX(0deg)", opacity: 1 },
-      { transform: "translateY(-95%) rotateX(83deg)", opacity: 0 },
-    ], timing);
+      { transform: "translateY(0)", opacity: 1 },
+      { transform: "translateY(-45%)", opacity: 0 },
+    ], { ...timing, duration: 260, easing: "ease-in" });
     const enter = face.animate([
-      { transform: "translateY(90%) rotateX(-83deg)", opacity: 0 },
-      { transform: "translateY(0) rotateX(0deg)", opacity: 1 },
+      { transform: "translateY(45%)", opacity: 0 },
+      { transform: "translateY(0)", opacity: 1 },
     ], timing);
     const start = from.slice(4);
     const end = to.slice(4);
@@ -215,25 +136,16 @@ if (vault) {
   if ("IntersectionObserver" in window) {
     vault.classList.add("is-scene-offscreen");
     new IntersectionObserver(([entry]) => {
-      sceneVisible = entry.intersectionRatio >= 0.35;
-      vault.classList.toggle("is-scene-offscreen", !sceneVisible);
-      syncExpenseDemo();
+      vault.classList.toggle("is-scene-offscreen", entry.intersectionRatio < 0.35);
     }, { threshold: 0.35 }).observe(vault);
   }
   paintTitle(scenes[index]);
   paintValues(scenes[index].slice(4));
-  scenario.hidden = false;
-  setExpense(0);
-  document.addEventListener("visibilitychange", syncExpenseDemo);
-  document.addEventListener("penny:motion-change", syncExpenseDemo);
-  reduced.addEventListener("change", syncExpenseDemo);
-  syncExpenseDemo();
 
   clock.addEventListener("animationiteration", (event) => {
     if (event.animationName !== "vault-tick" || reduced.matches || document.hidden ||
         document.querySelector("#policy-dialog[open]") || vault.querySelector(":focus-visible") ||
-        vault.classList.contains("is-scene-offscreen") ||
-        (vault.classList.contains("has-vault-scenario") && !vault.classList.contains("is-expense-auto"))) return;
+        vault.classList.contains("is-scene-offscreen")) return;
     const from = scenes[index];
     index = (index + 1) % scenes.length;
     animateScene(from, scenes[index]);
