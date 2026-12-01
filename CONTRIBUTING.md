@@ -1,60 +1,65 @@
-# Contributing to Penny
+<div dir="rtl">
 
-Thanks for helping. Penny handles people's bank data, so the bar is: correct, private, and tested.
+# תרומה ל-Penny
 
-## Set up
+[English](CONTRIBUTING.en.md) · [README](README.md)
+
+תודה שאתם רוצים לעזור. Penny היא פרויקט קוד פתוח של מפתח יחיד, וכל אחד מוזמן לשפר אותה ולהוסיף יכולות, בלי לבקש רשות. היא מטפלת בנתוני בנק של אנשים, ולכן הרף הוא: **נכון, פרטי ונבדק.**
+
+## בקצרה
+
+1. עושים Fork, פותחים ענף, משנים, ופותחים Pull Request אל `main`.
+2. דואגים שה-CI ירוק. PR נכנס רק כשכל הבדיקות עוברות.
+3. שומרים על PR קטן ועל נושא אחד, ומתארים בתבנית מה ולמה.
+
+ליכולת גדולה כדאי לפתוח קודם [Issue](https://github.com/Sergey-Bar/Penny/issues), כדי להסכים על הכיוון לפני שמשקיעים זמן. לתיקון קטן אין צורך בדיון.
+
+## הכנת סביבה
+
+<div dir="ltr">
 
 ```bash
-git clone https://github.com/Sergey-Bar/Penny.git
+git clone https://github.com/<you>/Penny.git
 cd Penny
 npm install
 npm run dev        # http://127.0.0.1:3000
 ```
 
-Node.js 22 or newer. Before you open a PR:
+</div>
+
+צריך Node.js 22 ומעלה. כדי לנסות את האפליקציה על משק בית בדוי בלי לגעת בנתונים אמיתיים: `npm run demo`.
+
+## לפני שפותחים PR
+
+מריצים מה שה-CI מריץ:
+
+<div dir="ltr">
 
 ```bash
-npm run qa:all         # typegen, typecheck, lint, format, knip, OpenAPI drift, test focus, security gate, coverage
-npm run test:components  # React Testing Library + happy-dom + axe
-npm run test:fuzz        # property and fuzz tests
-npm run e2e:p0           # the P0 end-to-end gate
-npm run e2e              # full end-to-end, required for a P0 or import change
+npx tsc --noEmit        # טיפוסים
+npm run lint            # אפס אזהרות
+npm run format:check    # Prettier; לתיקון: npm run format
+npm test                # Vitest
+npm run knip            # קבצים, ייצואים ותלויות שלא בשימוש
 ```
 
-The full pyramid, owners, test-data rules and flaky policy are in [docs/testing.md](docs/testing.md).
-A new route must be declared in `tests/fixtures/route-policy.ts`; the manifest test and the
-authorization matrix both fail until it is.
+</div>
 
-## What a PR needs
+כשרלוונטי גם: `npx playwright test` (בדיקות מקצה לקצה, לא חובה לשינוי קטן) ו-`npm run check:anonymity` (ראו בהמשך).
 
-- A focused change and a test that fails without it. Snapshot-only tests are not enough.
-- `npm run qa:all` green. Do not lower a coverage floor or a mutation threshold to make it green.
-- No committed `.only`. A `.skip` or `.todo` needs a reason or `// quarantine: #issue`; the
-  `check:test-focus` gate refuses the rest.
-- A new dependency only with an exact version, a lockfile diff and a note in the PR. The scraper,
-  auth, crypto and database dependencies are CODEOWNER paths.
-- No real bank data, password, account number, token or screenshot with real data.
+ה-CI מריץ גם את הבדיקות על **Windows**, רצפת כיסוי, בדיקת תלויות ובניית Docker. אם הכיסוי יורד כי לקוד החדש אין בדיקות, ה-CI נכשל: מוסיפים בדיקות.
 
-## Review and auto-merge
+## מאיפה כדאי להתחיל
 
-- One maintainer approval for an ordinary change. Sensitive paths need two, one from a CODEOWNER.
-- A contributor cannot enable auto-merge. A maintainer enables it after review, only when every
-  required check is green and the branch is up to date.
-- Auto-merge is never used for `.github/`, the lockfile, migrations, auth, crypto, Docker, the
-  service launchers or test configuration.
-- A PR that weakens a test or a gate is closed, not merged with a promise to fix it later.
+- **בנק:** מוסיפים ל-`BANK_PROVIDERS` ב-`src/lib/types.ts` וממפים ב-`src/server/scrapers/index.ts`.
+- **ספק AI:** ממשים את `AIProvider` מ-`src/server/ai/types.ts` ורושמים ב-`src/server/ai/factory.ts`.
+- **מספרים ישראליים:** מדרגות מס, תקרות ושיעורים נמצאים ב-`src/lib/il-defaults.ts`, כל אחד עם שנה ומקור. עדכון עם מקור רשמי יתקבל בשמחה.
+- **שפה:** מוסיפים `<locale>.json` ב-`src/i18n/messages/` עם המפתחות של `en.json`, ורושמים ב-`src/i18n/routing.ts`.
+- **פורמט קובץ של בנק:** ראו [docs/importing.md](docs/importing.md).
 
-Labels help triage: `security`, `flaky`, `needs-repro`, `breaking`, `automerge`, `deps`. A security
-report goes through [SECURITY.md](SECURITY.md), never a public issue.
+## מפת הקוד
 
-## Good first places
-
-- **A bank:** add it to `BANK_PROVIDERS` in `src/lib/types.ts` and map it in `src/server/scrapers/index.ts`.
-- **An AI provider:** implement `AIProvider` from `src/server/ai/types.ts` and register it in `src/server/ai/factory.ts`.
-- **Israeli numbers:** tax brackets, ceilings and rates live in `src/lib/il-defaults.ts`, each with its year and source. Updates with an official source are especially welcome.
-- **A language:** add `<locale>.json` under `src/i18n/messages/` with the keys of `en.json`, and register it in `src/i18n/routing.ts`.
-
-## Code map
+<div dir="ltr">
 
 ```
 Penny/
@@ -74,41 +79,50 @@ Penny/
 │       ├── scrapers/     Bank and card sync
 │       ├── pension/      Pension and savings sync
 │       └── lib/          Encryption, dedupe, transfer detection, import folder
-├── tests/                Vitest unit tests (and tests/e2e scanners for overlap and contrast)
+├── tests/                Vitest unit tests
 ├── e2e/                  Playwright end-to-end tests
 ├── desktop/              Electron desktop shell and installer
 ├── docker/               Egress-proxy add-on for docker-compose.yml
-├── docs/                 Longer docs: features, install, importing, MCP, security, testing
-├── scripts/              Setup, backup, demo, MCP server, docs/site screenshot capture
-│   ├── docker/           Start and update launchers for the Docker install
-│   └── service/          Always-on service installers
+├── docs/                 Longer docs
+├── scripts/              Setup, backup, demo, MCP server, screenshot capture
 ├── website/              The public site (GitHub Pages)
 └── data/                 Database and key (gitignored)
 ```
 
-## Rules
+</div>
 
-- TypeScript strict. No `any` without a comment saying why.
-- Every new pure function gets a Vitest test.
-- UI text goes in both `he.json` and `en.json`. Hebrew text does not use the product name.
-- Commits follow Conventional Commits: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`.
-- Comments explain *why*, not *what*. No em dashes in code, commits or docs.
-- UI copy never names competitors.
-- Never commit real bank data, passwords, account numbers, or screenshots that show them.
+נתיבי ה-API ב-`src/app/api` נשארים דקים; הלוגיקה יושבת ב-`src/server/` וב-`src/lib/`. שינוי במסד הנתונים הוא קובץ מיגרציה **חדש** ב-`src/server/db/migrations/`, ולעולם לא עורכים מיגרציה שכבר יצאה. גרסת Next.js כאן שונה מהמוכר, ולכן קראו את [AGENTS.md](AGENTS.md) לפני שימוש ב-API של Next מהזיכרון.
 
-## Anonymity
+## כללים
 
-Research notes often come from named products, advisers, forums or paid reports. Do not copy names, prose or proprietary structures into the repository. Write the finding in your own words, cite the source only in the private research log, and keep the product name out of code, tests, comments, docs, UI copy and commit messages.
+- TypeScript במצב strict. בלי `any` בלי הערה שמסבירה למה.
+- כל פונקציה טהורה חדשה מקבלת בדיקת Vitest.
+- טקסט בממשק נכנס גם ל-`he.json` וגם ל-`en.json`. בטקסט העברי לא משתמשים בשם המוצר.
+- הודעות commit לפי Conventional Commits: `feat:`,‏ `fix:`,‏ `docs:`,‏ `refactor:`,‏ `test:`,‏ `chore:`.
+- הערות בקוד מסבירות *למה*, לא *מה*. בלי מקף ארוך (em dash) בקוד, ב-commit ובתיעוד.
+- טקסט בממשק לא מזכיר מתחרים בשמם.
+- לעולם לא מעלים נתוני בנק אמיתיים, סיסמאות, מספרי חשבון או צילומי מסך שמראים אותם.
+- כל דבר ששולח נתונים מחוץ למחשב הוא בהסכמה ומכובה כברירת מחדל.
 
-The check reads hashed terms from `PENNY_ANON_TERM_HASHES` (or the legacy `PENNY_ANON_SOURCE_HASHES`) and optional plaintext terms from `PENNY_ANON_TERMS`. Hashes are SHA-256 of a normalized one-to-four-word phrase. CI can set the secret; without it the check reports that no source hashes are configured and passes.
+## אנונימיות
+
+הערות מחקר מגיעות לא פעם ממוצרים, יועצים, פורומים או דוחות בתשלום בעלי שם. לא מעתיקים לריפוזיטורי שמות, ניסוחים או מבנים קנייניים. כותבים את הממצא במילים שלכם, מציינים את המקור רק ביומן המחקר הפרטי, ומשאירים את שם המוצר מחוץ לקוד, לבדיקות, להערות, לתיעוד, לטקסט הממשק ולהודעות ה-commit.
+
+הבדיקה קוראת ביטויים מגובבים (SHA-256) מ-`PENNY_ANON_TERM_HASHES`, ובאופן אופציונלי ביטויים גלויים מ-`PENNY_ANON_TERMS`. ב-CI הסוד מוגדר; בלעדיו הבדיקה מדווחת שאין ביטויים מוגדרים ועוברת. לכן היא לא תתפוס הכול אצלכם מקומית, אבל ב-CI כן.
+
+<div dir="ltr">
 
 ```bash
-npm run check:anonymity        # scan tracked files, or the tree when git is unavailable
-npm run check:anonymity:diff   # scan only added lines when a git diff exists
+npm run check:anonymity        # scan tracked files
+npm run check:anonymity:diff   # scan only added lines
 ```
 
-If the check finds a match, rewrite the line. Do not add an allowlist entry to silence a real source name.
+</div>
 
-## Security
+אם הבדיקה מוצאת התאמה, מנסחים מחדש את השורה. לא מוסיפים חריג לרשימה כדי להשתיק שם מקור אמיתי.
 
-Found a vulnerability? Report it privately as described in [SECURITY.md](SECURITY.md), not in an issue.
+## אבטחה
+
+מצאתם פרצה? מדווחים בפרטיות לפי [SECURITY.md](SECURITY.md), לא ב-Issue ציבורי.
+
+</div>
