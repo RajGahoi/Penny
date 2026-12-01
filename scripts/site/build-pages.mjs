@@ -82,7 +82,7 @@ const LANGS = {
     jumpToComparison: "View the comparison table",
     vs: "vs",
     guidesIndex: {
-      title: "Guides",
+      title: "Step-by-step guides",
       desc: "Step-by-step guides to Penny: your first bank, moving from Excel, a family budget, the pension report, backup and the Telegram bot.",
       h1: "Guides, step by step.",
       lead: "Each guide answers one question from start to finish, with the steps in order.",
@@ -121,6 +121,13 @@ const plain = (html) =>
     .replace(/‏/g, "");
 // JSON that sits inside a <script> element must not be able to close it.
 const jsonLd = (data) => JSON.stringify(data).replace(/</g, "\\u003c");
+// A search result shows about 160 characters: a longer description ends at its last full sentence that fits.
+const clip = (text, max = 165) => {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf(": "));
+  return end > 60 ? cut.slice(0, end).trimEnd() + "." : cut.slice(0, cut.lastIndexOf(" ")) + "…";
+};
 const featureFile = (p) => `feature-${p.slug}.html`;
 const featureById = Object.fromEntries(features.map((p) => [p.id, p]));
 const built = [];
@@ -186,9 +193,9 @@ for (const [lang, t] of Object.entries(LANGS)) {
   const shell = ({ file, title, desc, body, ld, current }) => {
     const pageHead = head
       .replace(/<title>.*<\/title>/, `<title>${plain(title)} · Penny</title>`)
-      .replace(/(<meta name="description" content=")[^"]*/, `$1${plain(desc)}`)
+      .replace(/(<meta name="description" content=")[^"]*/, `$1${clip(plain(desc))}`)
       .replace(/(<meta property="og:title" content=")[^"]*/, `$1${plain(title)} · Penny`)
-      .replace(/(<meta property="og:description" content=")[^"]*/, `$1${plain(desc)}`)
+      .replace(/(<meta property="og:description" content=")[^"]*/, `$1${clip(plain(desc))}`)
       .replace(/Penny\/((?:en\/)?)features\.html"/g, `Penny/$1${file}"`);
     let bar = chrome.replace(/features\.html" hreflang/g, `${file}" hreflang`);
     if (current === "features") bar = bar.replace("<summary>", '<summary aria-current="page">');
@@ -201,7 +208,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
     write(
       t.dir + file,
       pageHead +
-        (ld ? `<script type="application/ld+json">${jsonLd(ld)}</script>\n` : "") +
+        `<script type="application/ld+json">${jsonLd(ld || pageLd(file, title, desc))}</script>\n` +
         `</head>\n<body>\n${bar}\n${NOTE}<main id="main">\n${body}</main>\n\n${footer}\n` +
         `<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=0.5.0-67"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
     );
@@ -257,6 +264,16 @@ for (const [lang, t] of Object.entries(LANGS)) {
           .join("") +
         `      </div>\n    </div>\n  </section>\n\n`
       : "";
+  // Pages with no questions of their own still say what they are and which site they belong to.
+  const pageLd = (file, title, desc) => ({
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    inLanguage: lang,
+    url: ORIGIN + t.dir + file,
+    name: plain(title),
+    description: clip(plain(desc)),
+    isPartOf: { "@type": "WebSite", name: "Penny", url: ORIGIN + t.dir },
+  });
   const faqLd = (file, items) =>
     items?.length && {
       "@context": "https://schema.org",
