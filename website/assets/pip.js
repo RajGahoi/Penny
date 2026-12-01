@@ -8,6 +8,7 @@ const KEY = "penny.site.pip";
 const he = document.documentElement.lang.startsWith("he");
 const root = document.documentElement;
 const SIZES = { s: 44, m: 56, l: 88 };
+const PHONE = { s: 36, m: 44, l: 64 };
 // The app's swatches (src/lib/pet.ts), with their names in both languages.
 const COLORS = [
   ["#0a84ff", "כחול", "Blue"], ["#30d158", "ירוק", "Green"], ["#ff9f0a", "כתום", "Orange"], ["#ff375f", "ורוד", "Pink"],
@@ -178,7 +179,7 @@ if (store(sessionStorage, HIDE) !== "1") {
   let skinJob = 0;
   /** Puts the saved choices on the face and into the controls. */
   function apply() {
-    const px = Math.min(SIZES[pet.size], innerWidth < 560 ? 64 : 88); // a phone has no room for the large one
+    const px = innerWidth < 560 ? PHONE[pet.size] : SIZES[pet.size]; // a phone has less room, so every size is a step smaller
     const color = pet.color || ink();
     wrap.style.setProperty("--pip", px + "px");
     face.setAttribute("size", String(px));
