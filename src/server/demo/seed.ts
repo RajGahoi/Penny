@@ -173,7 +173,9 @@ function seed(db: Database.Database): void {
   months.forEach((month, index) => {
     const year = Number(month.slice(0, 4));
     const monthNumber = Number(month.slice(5, 7));
-    const day = (d: number) => monthDate(year, monthNumber, d);
+    // Early in the month, future demo days would be skipped; keep the demo complete on any date.
+    const latestDay = index === months.length - 1 ? Number(today.slice(8, 10)) : 31;
+    const day = (d: number) => monthDate(year, monthNumber, Math.min(d, latestDay));
     const next = monthKey(today, -4 + index + 1);
     const statement = monthDate(Number(next.slice(0, 4)), Number(next.slice(5, 7)), 10);
 

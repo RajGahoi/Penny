@@ -77,6 +77,7 @@ function documentOf(row: Row): InsuranceDocument {
     mime: String(row.mime),
     size: Number(row.size),
     kind: row.kind as InsuranceDocument["kind"],
+    claimStatus: (row.claim_status as InsuranceDocument["claimStatus"]) ?? null,
     uploadedAt: String(row.uploaded_at),
   };
 }
@@ -269,6 +270,21 @@ export function setInsuranceDocumentKind(
     getDb()
       .prepare(`UPDATE insurance_documents SET kind = ? WHERE workspace_id = ? AND id = ?`)
       .run(kind, workspaceId, docId).changes > 0
+  );
+}
+
+export function setInsuranceDocumentClaimStatus(
+  workspaceId: number,
+  docId: number,
+  status: NonNullable<InsuranceDocument["claimStatus"]>,
+): boolean {
+  return (
+    getDb()
+      .prepare(
+        `UPDATE insurance_documents SET claim_status = ?
+         WHERE workspace_id = ? AND id = ? AND kind = 'claim'`,
+      )
+      .run(status, workspaceId, docId).changes > 0
   );
 }
 

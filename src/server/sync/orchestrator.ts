@@ -16,6 +16,7 @@ import { getAppSettings } from "@/server/db/queries/settings";
 import { createSyncRun, completeSyncRun, failSyncRun } from "@/server/db/queries/sync-runs";
 import {
   saveSyncTransactions,
+  withoutKnownIdentifiers,
   getUncategorizedIdsByKind,
   getTransactionsForCategorization,
   batchUpdateCategories,
@@ -34,6 +35,7 @@ import { getAllCategories } from "@/server/db/queries/categories";
 import { getRecentCorrections } from "@/server/db/queries/category-corrections";
 import { scrapeBank } from "@/server/scrapers";
 import { connectOpenBanking } from "@/server/open-banking/client";
+import { connectWise } from "@/server/wise/client";
 import { scrapeOneZeroFirstTime, scrapeOneZeroWithToken } from "@/server/scrapers/one-zero";
 import { createAIProvider } from "@/server/ai/factory";
 import { ensureOllamaRunning } from "@/server/ai/ollama-manager";
@@ -209,6 +211,9 @@ async function runScrapeForProvider(args: RunScrapeArgs): Promise<ScrapeResult> 
   if (provider === "openBanking") {
     return connectOpenBanking(credentials, startDate);
   }
+  if (provider === "wise") {
+    return connectWise(credentials, startDate);
+  }
 
   if (manualTwoFactor) {
     send("provider-2fa-manual", {
@@ -221,6 +226,79 @@ async function runScrapeForProvider(args: RunScrapeArgs): Promise<ScrapeResult> 
   return scrapeBank(workspaceId, provider, credentials, startDate, {
     manualTwoFactor,
   });
+}
+
+/**
+ * Saves a successful scrape (or an imported statement shaped like one) under a sync run:
+ * transactions, bank balances and securities, then rules and transfer pairing (inline, or
+ * queued in durable mode), and closes the run.
+ */
+export function storeScrapeResult(
+  workspaceId: number,
+  provider: BankProvider,
+  credentialId: number,
+  syncRunId: number,
+  result: ScrapeResult,
+  startDate: Date,
+  options: {
+    mode?: PostProcessMode;
+    /** A statement file covers only completed rows, so it must not prune the sync's pending ones. */
+    prunePending?: boolean;
+  } = {},
+): { added: number; updated: number; postProcessJobId: number | null } {
+  const mode = options.mode ?? "inline";
+  const allTransactions = result.accounts.flatMap((account) =>
+    account.transactions.map((txn) => ({
+      accountNumber: account.accountNumber,
+      ...txn,
+      installmentNumber: txn.installments?.number,
+      installmentTotal: txn.installments?.total,
+    })),
+  );
+  // Wise rows can arrive from both the activity feed and a statement file; keep the first one stored.
+  const rows =
+    provider === "wise"
+      ? withoutKnownIdentifiers(workspaceId, credentialId, provider, allTransactions)
+      : allTransactions;
+
+  const durable = mode !== "inline";
+  const shadow = mode === "shadow";
+  const saved = saveSyncTransactions(
+    workspaceId,
+    rows,
+    provider,
+    credentialId,
+    syncRunId,
+    options.prunePending === false
+      ? []
+      : // An account read without its transactions is no evidence that its pending rows are gone.
+        result.accounts.filter((a) => !a.balanceOnly).map((a) => a.accountNumber),
+    {
+      enabled: durable,
+      shadow,
+      manualOwner: mode === "manual" ? `manual:${syncRunId}` : null,
+    },
+  );
+  const { added, updated } = saved;
+  // Bank balances feed cash, the emergency fund and net worth without typing them in.
+  if (BANK_PROVIDERS.find((b) => b.id === provider)?.kind === "bank") {
+    saveAccountBalances(workspaceId, provider, result.accounts, toLocalISODate(startDate));
+  }
+  if (result.securities) {
+    saveBankSecurities(workspaceId, provider, result.securities, {
+      credentialId,
+      accountNumbers: result.securitiesAccounts,
+    });
+  }
+  // Off and shadow still run the safe inline steps; the durable path runs them in the job.
+  if (!durable || shadow) {
+    applyMerchantRulesToSyncRun(workspaceId, syncRunId);
+    applyRulesToSyncRun(workspaceId, syncRunId);
+    // Link transfers, refunds and loan repayments before any report reads the new rows.
+    reconcileFlows(workspaceId);
+  }
+  completeSyncRun(syncRunId, added, updated, saved.postProcessJobId ? "pending" : "completed");
+  return { added, updated, postProcessJobId: saved.postProcessJobId };
 }
 
 async function syncOneCredential(
@@ -298,49 +376,10 @@ async function syncOneCredential(
       };
     }
 
-    const allTransactions = result.accounts.flatMap((account) =>
-      account.transactions.map((txn) => ({
-        accountNumber: account.accountNumber,
-        ...txn,
-        installmentNumber: txn.installments?.number,
-        installmentTotal: txn.installments?.total,
-      })),
-    );
-
-    const durable = mode !== "inline";
-    const shadow = mode === "shadow";
-    const saved = saveSyncTransactions(
-      workspaceId,
-      allTransactions,
-      provider,
-      meta.id,
-      syncRunId,
-      result.accounts.map((a) => a.accountNumber),
-      {
-        enabled: durable,
-        shadow,
-        manualOwner: mode === "manual" ? `manual:${syncRunId}` : null,
-      },
-    );
+    const saved = storeScrapeResult(workspaceId, provider, meta.id, syncRunId, result, startDate, {
+      mode,
+    });
     const { added, updated } = saved;
-    // Bank balances feed cash, the emergency fund and net worth without typing them in.
-    if (BANK_PROVIDERS.find((b) => b.id === provider)?.kind === "bank") {
-      saveAccountBalances(workspaceId, provider, result.accounts, toLocalISODate(startDate));
-    }
-    if (result.securities) {
-      saveBankSecurities(workspaceId, provider, result.securities, {
-        credentialId: meta.id,
-        accountNumbers: result.securitiesAccounts,
-      });
-    }
-    // Off and shadow still run the safe inline steps; the durable path runs them in the job.
-    if (!durable || shadow) {
-      applyMerchantRulesToSyncRun(workspaceId, syncRunId);
-      applyRulesToSyncRun(workspaceId, syncRunId);
-      // Link transfers, refunds and loan repayments before any report reads the new rows.
-      reconcileFlows(workspaceId);
-    }
-    completeSyncRun(syncRunId, added, updated, saved.postProcessJobId ? "pending" : "completed");
     recordProviderSuccess(workspaceId, meta.id);
     recordSyncMetric("completed");
 

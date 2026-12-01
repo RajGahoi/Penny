@@ -350,6 +350,41 @@ export function testBankConnection(
   });
 }
 
+export interface WiseStatementImportResult {
+  format: "balance" | "history";
+  rows: number;
+  skipped: number;
+  added: number;
+  updated: number;
+  duplicates: number;
+}
+
+/** Uploads a Wise statement file into a Wise connection. A failure's ApiError message is the server `code` when it has one. */
+export async function importWiseStatement(
+  credentialId: number,
+  file: File,
+): Promise<WiseStatementImportResult> {
+  const body = new FormData();
+  body.set("file", file);
+  const res = await fetch(
+    `${BASE}/api/integrations/${credentialId}/wise-statement`,
+    withWorkspaceHeader({ method: "POST", body }),
+  ).catch(() => {
+    throw new ApiError(friendlyError("network"), "network");
+  });
+  const text = await res.text().catch(() => "");
+  if (!res.ok) {
+    let code = "";
+    try {
+      code = String((JSON.parse(text) as { code?: unknown }).code ?? "");
+    } catch {
+      // Not JSON: fall back to the status text below.
+    }
+    throw new ApiError(code || friendlyError(res.status, text), res.status);
+  }
+  return JSON.parse(text) as WiseStatementImportResult;
+}
+
 export function saveAIConfig(config: {
   provider: AppSettings["aiProvider"];
   apiKey?: string;
@@ -568,9 +603,15 @@ export function getCashAhead() {
   return fetchJSON<import("./cash-ahead").CashAhead>(`/api/cash-ahead`);
 }
 
+export function getToday() {
+  return fetchJSON<import("@/server/coach/digest").CoachDigest>(`/api/today`);
+}
+
 export function getSuggestions() {
   return fetchJSON<{
     suggestions: import("./suggestions").Suggestion[];
+    insights?: import("./insight-evidence").InsightDraft[];
+    coverage?: import("./coverage").CoverageScore;
     dismissed: string[];
     stageHints: import("./stage-detect").StageHint[];
     donations?: { year: number; total: number }[];
@@ -583,6 +624,106 @@ export function dismissSuggestion(key: string) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ key }),
   });
+}
+
+export function snoozeSuggestion(key: string, days = 7) {
+  return fetchJSON<{ success: boolean }>(`/api/suggestions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ key, action: "snoozed", days }),
+  });
+}
+
+export function completeSuggestion(key: string) {
+  return fetchJSON<{ success: boolean }>(`/api/suggestions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ key, action: "done" }),
+  });
+}
+
+export function getInboxAccounts() {
+  return fetchJSON<{
+    accounts: { id: number; label: string; kind: "bank" | "card" | "other" }[];
+  }>(`/api/import/accounts`);
+}
+
+export function getInbox(status?: import("./documents").DocumentStatus) {
+  const query = status ? `?status=${status}` : "";
+  return fetchJSON<{
+    documents: import("./documents").InboxDocument[];
+    pending: number;
+  }>(`/api/inbox${query}`);
+}
+
+export function getInboxDocument(id: number) {
+  return fetchJSON<import("./documents").InboxDetail>(`/api/inbox/${id}`);
+}
+
+export function uploadInbox(
+  file: File,
+  kind?: import("./documents").DocumentKind,
+  consent = false,
+) {
+  const form = new FormData();
+  form.append("file", file);
+  if (kind) form.append("kind", kind);
+  if (consent) form.append("consent", "true");
+  return fetchJSON<{
+    document: import("./documents").InboxDocument;
+    detail?: import("./documents").InboxDetail;
+    duplicate: boolean;
+  }>(`/api/import/inbox`, { method: "POST", body: form });
+}
+
+export function updateInbox(
+  id: number,
+  body: {
+    action: "extract" | "approve" | "reject" | "undo" | "kind";
+    consent?: boolean;
+    kind?: import("./documents").DocumentKind;
+    edits?: Record<string, unknown>;
+  },
+) {
+  return fetchJSON<import("./documents").InboxDetail>(`/api/inbox/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function deleteInboxDocument(id: number) {
+  return fetchJSON<{ success: boolean }>(`/api/inbox/${id}`, { method: "DELETE" });
+}
+
+export function addCalendarReminder(body: {
+  title: string;
+  date: string;
+  endDate?: string | null;
+  kind?: "custom" | "deadline" | "renewal" | "bill" | "goal" | "document";
+  notes?: string | null;
+}) {
+  return fetchJSON<{ success: boolean; id: number }>(`/api/calendar`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function deleteCalendarReminder(id: number) {
+  return fetchJSON<{ success: boolean }>(`/api/calendar?id=${id}`, { method: "DELETE" });
+}
+
+export function getCalendar(from?: string, to?: string) {
+  const params = new URLSearchParams();
+  if (from) params.set("from", from);
+  if (to) params.set("to", to);
+  const query = params.size ? `?${params.toString()}` : "";
+  return fetchJSON<{
+    from: string;
+    to: string;
+    events: import("./calendar").CalendarEvent[];
+  }>(`/api/calendar${query}`);
 }
 
 export function getPlan() {
@@ -674,6 +815,14 @@ export function setInsuranceDocumentKind(docId: number, kind: string) {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ kind }),
+  });
+}
+
+export function setInsuranceClaimStatus(docId: number, claimStatus: string) {
+  return fetchJSON<{ success: boolean }>(`/api/insurance/documents/${docId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ claimStatus }),
   });
 }
 
@@ -1488,6 +1637,8 @@ export function getCashflowHealth() {
     level: import("./cashflow-health").CashflowLevel;
     avgIncome: number;
     avgExpenses: number;
+    savingsVolatility: number;
+    monthsOfHistory: number;
   }>(`/api/cashflow-health`);
 }
 
@@ -1578,6 +1729,37 @@ export function setAccountOwner(accountNumber: string, owner: string | null) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ accountNumber, owner }),
   });
+}
+
+export function getBusinessProfile() {
+  return fetchJSON<{
+    profile: import("@/server/db/queries/business-profile").BusinessProfile;
+    enabled: boolean;
+  }>(`/api/business/profile`);
+}
+
+export function saveBusinessProfile(body: {
+  enabled?: boolean;
+  profile: Partial<import("@/server/db/queries/business-profile").BusinessProfile>;
+}) {
+  return fetchJSON<{
+    profile: import("@/server/db/queries/business-profile").BusinessProfile;
+    enabled: boolean;
+  }>(`/api/business/profile`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function getBusinessVat(from?: string, to?: string) {
+  const params = new URLSearchParams();
+  if (from) params.set("from", from);
+  if (to) params.set("to", to);
+  return fetchJSON<{
+    estimate: import("@/server/business/vat").VatEstimate;
+    deadlines: import("@/server/business/vat").BusinessDeadline[];
+  }>(`/api/business/vat${params.size ? `?${params}` : ""}`);
 }
 
 export function getBusinessReport(from: string, to: string) {

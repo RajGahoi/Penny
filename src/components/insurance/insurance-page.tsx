@@ -43,6 +43,7 @@ import {
   fetchInsuranceDocument,
   getInsurance,
   saveInsurancePolicy,
+  setInsuranceClaimStatus,
   setInsuranceDocumentKind,
   uploadInsuranceDocument,
 } from "@/lib/api";
@@ -407,6 +408,12 @@ function PolicyRow({
     onSuccess: refresh,
     onError: (e: Error) => toast.error(e.message || t("saveFailed")),
   });
+  const changeClaim = useMutation({
+    mutationFn: ({ docId, status }: { docId: number; status: string }) =>
+      setInsuranceClaimStatus(docId, status),
+    onSuccess: refresh,
+    onError: (e: Error) => toast.error(e.message || t("saveFailed")),
+  });
 
   const day = renewalDay(policy);
   const left = day ? daysUntil(day, new Date()) : null;
@@ -530,6 +537,26 @@ function PolicyRow({
                 ))}
               </SelectContent>
             </Select>
+            {doc.kind === "claim" && (
+              <Select
+                value={doc.claimStatus ?? "open"}
+                onValueChange={(v) => v && changeClaim.mutate({ docId: doc.id, status: v })}
+              >
+                <SelectTrigger
+                  className="h-6 w-auto gap-1 border-0 bg-transparent px-1 text-caption"
+                  aria-label={t("claimStatus")}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(["open", "submitted", "approved", "paid", "rejected"] as const).map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {t(`claim_${s}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
             <Button
               variant="ghost"
               size="icon"

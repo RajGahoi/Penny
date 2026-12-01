@@ -1,109 +1,182 @@
-# Testing
+# Testing and QA
 
-Penny is tested in five layers. Each layer has one job, so a failure points at the layer
-that owns it instead of at "something in the app".
+Penny is tested in seven layers. Each layer has one job, so a failure points at the layer that
+owns it instead of at "something in the app". The pipeline order, commands and owners below are
+the contract; a change that skips a layer needs a reason in the PR.
 
 ```
-        e2e/                 real browser, real server, real HTTP   (Playwright)
-      ─────────
-     security sweeps         every API path through the proxy      (Vitest, real DB)
-    ───────────────
-   route integration         real handlers, real SQLite, bad input  (Vitest, real DB)
-  ─────────────────────
-  unit / logic               pure functions, parsers, money maths   (Vitest)
- ───────────────────────
-  static policy              headers, CSP, "no secrets in logs"     (Vitest)
+L6  Security assurance      ASVS/WSTG, DAST, fuzz, authz matrix, supply chain   (Vitest, ZAP)
+L5  Non-functional          load, soak, perf budgets, restore drill             (scripts, nightly)
+L4  Full-stack E2E          Playwright: auth, CRUD, import, backup, lock, a11y  (e2e/)
+L3  Contract / integration  real handlers, real SQLite, OpenAPI, migrations     (Vitest)
+L2  Component               React Testing Library + happy-dom + axe             (Vitest)
+L1  Unit                    pure logic, parsers, money, dates, crypto, redaction (Vitest)
+L0  Static / policy         tsc, ESLint, Prettier, knip, allowlist, headers     (CI)
 ```
 
-## Layers
+## Commands
 
-| Layer             | Files                                                                                                                                                                                                       | Proves                                                                                                                                                                  |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit              | most of `tests/*.test.ts`                                                                                                                                                                                   | Budget maths, tax and pension rules, CSV/OFX parsing, dedupe, redaction helpers                                                                                         |
-| Route integration | `tests/api-contract.test.ts`, `*-route.test.ts`, `api-boundaries.test.ts`                                                                                                                                   | A real handler against a real SQLite database answers 4xx (never 5xx) to bad input                                                                                      |
-| Security sweeps   | `tests/security-policy.test.ts`, `tests/security-headers.test.ts`, `tests/proxy.test.ts`, `tests/host-guard.test.ts`, `tests/lan-access.test.ts`, `tests/user-access.test.ts`, `tests/access-route.test.ts`, `tests/dependency-allowlist.test.ts` | Every API path is 401 signed out, 403 for a foreign workspace, and only the documented routes are member-reachable; CSP and browser headers cannot be weakened silently |
-| Privacy           | `tests/privacy.test.ts`, `tests/backup*.test.ts`, `tests/portable-backup.test.ts`                                                                                                                           | Diagnostics, connected-account lists and exports never carry a secret; backups stay encrypted                                                                           |
-| End to end        | `e2e/app.spec.ts`, `e2e/api-security.spec.ts`                                                                                                                                                               | Real production server: headers on real responses, CSRF rejection, 4xx-not-500, and the screens people actually use                                                     |
+| Command | Layer | What it proves |
+|---|---|---|
+| `npm run typegen && npm run typecheck` | L0 | Next route types and the TypeScript program compile. |
+| `npm run lint`, `npm run format:check`, `npm run knip` | L0 | No warnings, formatting drift or dead exports. |
+| `npm run security:gate` | L0/L6 | Reviewed dependency allowlist, registry signatures, no critical advisories. |
+| `npm run test:unit` | L1/L3/L6 | Everything in `tests/` except components and fuzz. |
+| `npm run test:components` | L2 | `tests/components/**/*.test.tsx` in happy-dom. |
+| `npm run test:fuzz` | L6 | Property tests in `tests/fuzz/` with a fixed seed. |
+| `npm run test:coverage` | L0-L3 | All projects with the coverage floors in `vitest.config.ts`. |
+| `npm run check:diff-coverage` | L0-L3 | Every changed source file stays at 90% line coverage (needs `--base` in CI). |
+| `npm run test:changed` | L1-L3 | Tests related to the files you changed (`vitest related`). |
+| `npm run test:a11y` | L4 | axe on every main route, light and dark. |
+| `npm run e2e` | L4 | Full Playwright suite against a production build. |
+| `npm run test:load`, `npm run test:soak` | L5 | p95 budget and mixed-load error rate (needs a running server, see `qa/README.md`). |
+| `npm run check:perf` | L5 | Compares the latest load report with `qa/perf-baseline.json`. |
+| `npm run restore:drill` | L5 | A backup restores into a fresh folder. |
+| `npm run check:openapi` | L3 | `docs/api/openapi.json` matches the route manifest. |
+| `npm run qa:all` | L0-L3 | The local blocking gate: typegen, typecheck, lint, format, knip, OpenAPI drift, security gate, coverage. |
+| `npm run qa:full` | L0-L5 | `qa:all`, then E2E, load and the perf comparison. |
 
-## Security sweep
+`qa:all` is the one command a contributor runs before a PR. `qa:full` needs a built app and a
+running server, so CI runs those tiers in separate jobs.
 
-`tests/security-policy.test.ts` walks **every** `route.ts` under `src/app/api` through
-`src/proxy.ts` three times:
+## Layers in detail
 
-1. **Signed out** - every non-public path is `401`, so a new route cannot be born public
-   by accident. Public on purpose: `/api/access` (sign-in), `/api/health` (service and
-   Docker probe), `/api/lock/unlock` (lock screen).
-2. **Household member** - reads only from the member-safe list, writes only to household
-   money data (budgets, transactions, categories, planned), never to settings, backup,
-   setup, integrations or the wipe route.
-3. **Foreign workspace** - an `x-workspace-id` the member does not belong to is `403` on
-   every route that reads workspace data. Admin-owned and workspace-free routes are named
-   in the test, not silently skipped.
+### L0 static and policy
 
-The contract sweep (`tests/api-contract.test.ts`) calls every route module with an absent
-body, broken JSON, `null`, `[]` and `{}`, and fails on any 5xx. It covers 102 of the 118
-route modules; the other 16 are the ones that leave the machine or need a Next request
-scope (`SKIP` lists each with its reason). Routes that leave the
-machine (bank scrapers, AI providers, market quotes) or need a real Next request scope are
-listed with the reason in the test's `SKIP` table.
+`next typegen` must run before `tsc --noEmit`; Next 16 generates the `PageProps` types into
+`.next/types`. ESLint runs with `--max-warnings 0`. Prettier owns formatting of `src`, `tests`,
+`e2e` and `scripts`. knip refuses an unused export or dependency.
 
-## Pip and remote access
+Policy is code and is tested like code: `tests/security-headers.test.ts` and
+`tests/security/headers.test.ts` read `next.config.ts`, and `tests/dependency-allowlist.test.ts`
+checks the reviewed pins in `security/dependency-allowlist.json`.
+
+### L1 unit
+
+Pure logic lives in `src/lib` and `src/server`, and its tests sit in `tests/*.test.ts`. Money,
+dates, parsers, allocation, dedupe, crypto and redaction are the priority: a regression there
+costs data or money. Use `vi.setSystemTime` for dates (never `new Date()` in an assertion) and
+`fast-check` with a fixed seed for invariants.
+
+### L2 component
+
+Component tests render client components in happy-dom through
+`tests/components/helpers.tsx`:
 
 ```bash
-npm run test:pip
-npm run check:anonymity
+npm run test:components
+npm run test:coverage:components   # measurement only, not a blocking floor yet
 ```
 
-The Pip suite has eleven files:
+- `next-intl` and `next/navigation` are replaced by the deterministic doubles in `tests/mocks/`.
+  Copy assertions use `namespace.key`, so a copy edit does not break a test.
+- `renderWithQuery` wraps the tree in a fresh QueryClient with retries off.
+- `stubFetch` returns a real promise, like `fetch`.
+- Every component test covers render, the main interaction, the error or empty state, keyboard
+  where the control supports it, and `expectNoSeriousA11yViolations` (axe, serious or critical).
 
-- `pip-migration.test.ts` applies 083 to a real database and checks every table, foreign key, cascade and the briefing uniqueness.
-- `pip-calculators.test.ts` compares each whitelisted calculator with the shared library helper.
-- `pip-planner.test.ts` runs the bilingual golden set and the red-team prompts; a planned write fails the suite.
-- `pip-verifier.test.ts` proves that an invented amount or percentage is rejected and that dates and years are not mistaken for amounts.
-- `pip-tools.test.ts` checks the read/memory tool boundary, input/output schemas and citations.
-- `pip-answers.test.ts` checks the deterministic bilingual answer and briefing text.
-- `pip-remote-access.test.ts` generates an RSA key pair, builds JWTs and verifies issuer, audience, expiry and signature, plus config normalization.
-- `pip-messages.test.ts` checks Hebrew and English key parity.
-- `pip-integration.test.ts` runs a real agent turn against a real SQLite database, then checks memory, feedback, briefing, export, wipe and every read tool.
-- `pip-agent-provider.test.ts` mocks the provider: an invented amount is rejected and the deterministic answer is used; a verified amount is recorded with the provider.
-- `pip-route.test.ts` calls the chat handler with a real request and checks the SSE events, the thread list and the kill switch.
+Do not test Server Components here. Test the client component that receives their data.
 
-The remote-access proxy path is also exercised by `tests/proxy.test.ts` and `tests/security-policy.test.ts`. The JWT verifier fails closed when its JWKS cache is empty.
+### L3 contract and integration
 
-## Running
+- `tests/api-contract.test.ts` calls every route module with malformed input and fails any 5xx.
+- `tests/response-contract.test.ts` checks the shared error shape and refuses credential fields
+  in any JSON response.
+- `tests/route-manifest.test.ts` requires every `route.ts` to be declared in
+  `tests/fixtures/route-policy.ts` with its exact methods.
+- `tests/openapi.test.ts` builds the OpenAPI document from that manifest, compares it with
+  `docs/api/openapi.json`, and checks the client (`src/lib/api.ts`) only calls declared paths.
+- Migration tests apply every SQL file to a real database and verify the schema and data moves.
 
-```bash
-npx vitest run                      # unit + integration + security + privacy
-npx vitest run tests/security-policy.test.ts tests/privacy.test.ts
-npx vitest run tests/api-contract.test.ts
-npx playwright test                 # end to end, builds and serves on port 3100
-npm run test:coverage               # same suites + coverage floors, writes coverage/lcov.info
-npm run lint && npx tsc --noEmit && npm run format:check
-npm run security:gate              # allowlist + registry signatures + critical advisories
-```
+### L4 end to end
 
-The Vitest suites use a temporary `PENNY_DATA_DIR` per file, so they never read or write
-the database in `data/`. Playwright uses `e2e/.data`, which it deletes and recreates.
+Playwright builds the app and serves it on port 3100 with an isolated `e2e/.data` folder. Projects:
+`desktop`, `mobile`, `a11y`, `lock`, `profiles`. The lock and profile specs run last because they
+change the app state; everything else is stateless.
+
+`e2e/a11y.spec.ts` runs axe on the main routes in light and dark. Colour contrast is covered by
+`tests/theme-contrast.test.ts` against the token pairs, so axe skips that one rule.
+
+### L5 non-functional
+
+`scripts/load-test.mjs` uses autocannon against a running server and fails above the p95 budget
+in `qa/perf-baseline.json`. `scripts/soak-test.mjs` runs mixed reads for the configured window and
+fails on any error or a p95 breach. `scripts/check-perf.mjs` compares the latest report with the
+recorded baseline and fails a regression above 10%. A budget is never raised to green a build.
+
+`npm run restore:drill` proves an encrypted backup restores into a new data folder.
+
+### L6 security assurance
+
+- `tests/security/authz.test.ts` runs the real proxy for every route, method and role from the
+  manifest: anon, viewer, editor, admin, foreign workspace, plus the device-token path.
+- `tests/security/csrf.test.ts` covers missing, null, cross-site and same-origin Origin/Referer
+  and Sec-Fetch-Site.
+- `tests/security/host.test.ts` covers DNS rebinding, lookalikes, userinfo, trailing dots and
+  missing Host headers.
+- `tests/security/remote-jwt.test.ts` covers alg=none, kid confusion, bad signature, expiry,
+  audience and issuer, an empty JWKS and a stale cache.
+- `tests/security/injection.test.ts`, `paths.test.ts`, `crypto.test.ts`, `redaction.test.ts` and
+  `ratelimit.test.ts` cover formula injection, log injection, restore traversal, AES-GCM tamper,
+  audit redaction and brute-force lockout.
+- `tests/fuzz/` covers statement parsers, zip workbooks, bounded bodies, URLs, backup tamper,
+  Zod schemas and regex worst cases.
+
+## Test data
+
+- Every Vitest file gets its own `PENNY_DATA_DIR` from `tests/setup-data-dir.ts`. A test that
+  needs a specific folder sets it before importing `@/server/db`.
+- Builders belong in `tests/factories/`; reusable fixtures in `tests/fixtures/`.
+- Bank statements are synthetic. Never commit a real statement, account number, password, token
+  or screenshot with real data. `npm run check:anonymity` guards the repository.
+- Time-dependent code is tested with `vi.setSystemTime` or Playwright's clock, in
+  `Asia/Jerusalem`, including DST, 29 February, year boundaries and Friday evenings.
+- Randomness is seeded. A fuzz failure prints its seed; add it to the test before fixing.
+
+## Flaky policy
+
+- A retry never hides a failure. CI allows one retry only for E2E infrastructure, and every flake
+  gets a `flaky` issue and a quarantine entry.
+- A test in quarantine is skipped with a link to its issue and an owner. It is not deleted, and it
+  is not allowed to sit there for more than two weeks.
+- A flake above 1% of nightly runs blocks the release gate.
+
+## Adding tests
+
+**A new route**
+
+1. Add `src/app/api/.../route.ts` with `export const METHOD = handle(...)`.
+2. Add the path, methods, roles, workspace scoping, body limit and rate limit to
+   `tests/fixtures/route-policy.ts`. `tests/route-manifest.test.ts` fails until you do.
+3. Add a focused integration test with real SQLite for the success path and the main failure.
+4. Run `npm run docs:openapi` to update `docs/api/openapi.json`.
+5. If the route touches money, files, auth or the proxy, add a negative security test.
+
+**A new component**
+
+1. Put it under `src/components/<area>/` (not `ui/`, which is vendored).
+2. Add `tests/components/<name>.test.tsx` with render, interaction, error or empty, keyboard and
+   axe.
+3. If it fetches, stub `fetch` with `stubFetch`; if it uses react-query, use `renderWithQuery`.
+
+**A new migration**
+
+1. Add the SQL file with the next number.
+2. Extend a migration test that applies the previous schema, seeds a row and applies the new file.
+3. Check that a backup made before the migration still restores.
+
+**A new dependency**
+
+1. Pin an exact version in `package.json`.
+2. Update `security/dependency-allowlist.json` only when it is part of the sensitive scraper or
+   browser stack.
+3. Run `npm run security:gate` and review the lockfile diff.
 
 ## What is not covered
 
-Be honest about the edges:
-
-- No component-render tests. The UI is covered by `e2e/app.spec.ts` and screenshots, not by
-  unit tests of React components.
-- Bank and pension scraping is not tested against real institutions; the scrapers are
-  third-party libraries and network access is stubbed out or skipped.
-- Routes that talk to a model provider, Telegram, market data or Chromium are contract-
-  exempt for the same reason.
-- Coverage is a floor, not a target. `npm run test:coverage` measures `src/lib`, `src/server`
-  and `src/proxy.ts` (the layers this suite owns) and fails below 76% statements / 67%
-  branches / 74% functions / 78% lines. React components and pages are measured by `e2e/`
-  instead, so counting them here would only dilute the number.
-
-## Adding a route
-
-1. Add the handler under `src/app/api/...`; the contract sweep picks it up automatically.
-2. If it reads workspace data, `tests/security-policy.test.ts` will already require it to be
-   denied for a foreign workspace. If it must be reachable without a workspace, add it to
-   the documented `workspaceFree` list with a reason.
-3. If it mutates data, add a focused test next to the existing `*-route.test.ts` files.
+- Bank and pension scraping is not tested against real institutions. The scrapers are third-party
+  libraries; their network access is stubbed or skipped.
+- Routes that talk to a model provider, Telegram, market data or Chromium are exempt from the
+  route sweep for that reason, each with its reason in the `SKIP` table.
+- A qualified external penetration test is out of scope. The target is OWASP ASVS Level 2 plus a
+  repeatable internal WSTG playbook, not a claim of immunity.

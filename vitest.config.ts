@@ -1,30 +1,87 @@
-import { defineConfig } from "vitest/config";
+import react from "@vitejs/plugin-react";
 import path from "path";
+import { defineConfig } from "vitest/config";
+
+// Shared timeouts: migration and import tests run every SQL file against a real DB, and shared CI
+// runners (Windows) need well over the 5s default.
+const testTimeout = 60_000;
+const hookTimeout = 60_000;
+
+const alias = [
+  { find: "@", replacement: path.resolve(__dirname, "src") },
+  { find: /^server-only$/, replacement: path.resolve(__dirname, "tests/server-only-stub.ts") },
+  // Client components read copy and routing through these modules. Component tests use the
+  // deterministic doubles in tests/mocks so they exercise the component, not the framework.
+  // Anchored regexes so subpaths such as next-intl/plugin still resolve to the real package.
+  { find: /^next-intl$/, replacement: path.resolve(__dirname, "tests/mocks/next-intl.tsx") },
+  {
+    find: /^next\/navigation$/,
+    replacement: path.resolve(__dirname, "tests/mocks/next-navigation.ts"),
+  },
+];
 
 export default defineConfig({
   test: {
-    include: ["tests/**/*.test.ts"],
-    setupFiles: ["tests/setup-data-dir.ts"],
-    // Migration tests run every SQL file against a real DB; shared CI runners (Windows) need well over the 5s default.
-    testTimeout: 60_000,
-    hookTimeout: 60_000,
+    // L2 Component tests run in happy-dom, L1 unit and fuzz tests stay in node, so a stray DOM
+    // dependency in server code fails loudly instead of working by accident.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          include: ["tests/**/*.test.ts"],
+          exclude: ["tests/components/**", "tests/fuzz/**"],
+          environment: "node",
+          setupFiles: ["tests/setup-data-dir.ts"],
+          testTimeout,
+          hookTimeout,
+        },
+      },
+      {
+        extends: true,
+        plugins: [react()],
+        test: {
+          name: "components",
+          include: ["tests/components/**/*.test.tsx"],
+          environment: "happy-dom",
+          setupFiles: ["tests/setup-data-dir.ts", "tests/setup-components.ts"],
+          testTimeout,
+          hookTimeout,
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "fuzz",
+          include: ["tests/fuzz/**/*.test.ts"],
+          environment: "node",
+          setupFiles: ["tests/setup-data-dir.ts"],
+          testTimeout,
+          hookTimeout,
+        },
+      },
+    ],
     coverage: {
       provider: "v8",
       // lcov feeds SonarQube (sonar.javascript.lcov.reportPaths); text-summary prints the gate result.
       reporter: ["text-summary", "lcov", "json-summary"],
       reportsDirectory: "coverage",
-      // The gate covers the layers this suite owns: pure logic and every server module
-      // (routes, queries, scrapers, sync). React components are covered by e2e/, not here,
-      // so counting them would only dilute the number.
+      // The blocking gate covers the layers this suite owns: pure logic and every server module
+      // (routes, queries, scrapers, sync). Component coverage is tracked separately by
+      // vitest.components-coverage.config.ts until the business components reach the 90/85 floor;
+      // moving it into this gate before then would only mean lowering the existing floors.
       include: ["src/lib/**/*.{ts,tsx}", "src/server/**/*.{ts,tsx}", "src/proxy.ts"],
       exclude: ["src/**/*.d.ts"],
       // Floors that lock in the current suite. They sit just under the measured numbers:
       // raise them when coverage rises, never lower them to green a build.
       thresholds: {
-        statements: 76,
-        branches: 67,
-        functions: 74,
-        lines: 78,
+        // Measured after the QA pyramid round: 83.98 / 73.64 / 85.57 / 86.32. The floors are the
+        // measured values rounded down. The 90/85 target is tracked in docs/qa/scorecard.md; the
+        // remaining gap is the browser scrapers, the Telegram bot and component coverage.
+        statements: 83,
+        branches: 73,
+        functions: 85,
+        lines: 86,
         // The core that must not lose money or data gets its own floor per file, set to the
         // measured value rounded down (a ratchet). The target is 90 lines / 85 branches.
         "src/lib/money.ts": { statements: 100, branches: 100, functions: 100, lines: 100 },
@@ -125,10 +182,5 @@ export default defineConfig({
       },
     },
   },
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "src"),
-      "server-only": path.resolve(__dirname, "tests/server-only-stub.ts"),
-    },
-  },
+  resolve: { alias },
 });

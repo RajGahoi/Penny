@@ -89,7 +89,7 @@ async function runJob(
       errorCode: "unknown_type",
       error: `No handler registered for ${job.type}`,
       retryDelaysMs: [],
-      maxAttempts: job.max_attempts,
+      maxAttempts: 0,
     });
     return;
   }

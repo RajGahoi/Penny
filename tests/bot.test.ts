@@ -196,9 +196,9 @@ describe("spend feedback after sync", () => {
 
 describe("inline menu", () => {
   it("has every tab mapped to a command the bot answers, under Telegram's 64-byte limit", async () => {
-    const rows = cmd.menuMarkup("/month").inline_keyboard.flat();
+    const rows = cmd.menuMarkup("/today").inline_keyboard.flat();
     expect(rows).toHaveLength(cmd.MENU_TABS.length);
-    expect(rows.find((b) => b.callback_data === "m:/month")!.text).toContain("·");
+    expect(rows.find((b) => b.callback_data === "m:/today")!.text).toContain("·");
     for (const b of rows) expect(Buffer.byteLength(b.callback_data)).toBeLessThanOrEqual(64);
     for (const c of ["/menu", "/start", cmd.MENU_LABEL])
       expect(await cmd.handleCommand(c, 42, cfg, deps())).toBe(

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "comment": "Budgets for scripts/load-test.mjs and scripts/soak-test.mjs. `endpoints` starts empty; after a stable run on the reference machine, copy the p95 values from qa/reports/load.json here so check-perf can catch a regression. Never raise a budget to green a build: fix the query or the test data.",
+  "measuredAt": null,
+  "measuredOn": null,
+  "rows": 36000,
+  "budgets": {
+    "p95Ms": 500,
+    "maxErrorRate": 0,
+    "maxRegressionPercent": 10
+  },
+  "endpoints": {}
+}

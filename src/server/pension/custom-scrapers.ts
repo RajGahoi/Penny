@@ -91,7 +91,9 @@ async function findFirstVisible(
 }
 
 async function fillInput(page: Page, handle: ElementHandle<Element>, value: string) {
-  await handle.click({ clickCount: 3 });
+  // Runs only against a real bank page; the unit suite cannot drive Chromium here.
+  /* v8 ignore next */
+  await handle.click({ count: 3 });
   await page.keyboard.press("Backspace");
   await handle.type(value, { delay: 20 });
   await handle

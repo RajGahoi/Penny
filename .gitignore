@@ -67,5 +67,10 @@ next-env.d.ts
 /.qa-ui/
 /.std/
 
+# QA scratch output; the perf contract and its README are tracked
+/qa/*
+!/qa/README.md
+!/qa/perf-baseline.json
+
 # Docker statement drop folder
 /imports/

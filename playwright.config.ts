@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // PENNY_E2E_PORT: run beside another checkout's test server.
-const SHARED_STATE = /(profiles|passkey)\.spec\.ts$/;
+const SHARED_STATE = /(profiles|passkey|a11y)\.spec\.ts$/;
 const PORT = Number(process.env.PENNY_E2E_PORT ?? 3100);
 
 // Runs against a production server with its own empty data folder, so tests never touch your real database.
@@ -17,6 +17,8 @@ export default defineConfig({
     // System Chrome, so no browser download is needed; CI can switch to bundled Chromium.
     channel: process.env.CI ? undefined : "chrome",
     locale: "he-IL",
+    // The app is Israel-time; the browser must agree, especially around midnight/weekends.
+    timezoneId: "Asia/Jerusalem",
     trace: "retain-on-failure",
   },
   // Tests that change shared data (a second profile, the app lock) run last and alone, so they
@@ -31,6 +33,11 @@ export default defineConfig({
       name: "mobile",
       testIgnore: SHARED_STATE,
       use: { ...devices["Pixel 7"], channel: process.env.CI ? undefined : "chrome" },
+    },
+    {
+      name: "a11y",
+      testMatch: /a11y\.spec\.ts$/,
+      use: { ...devices["Desktop Chrome"], channel: process.env.CI ? undefined : "chrome" },
     },
     {
       name: "lock",
@@ -51,6 +58,8 @@ export default defineConfig({
     url: `http://127.0.0.1:${PORT}/api/health`,
     timeout: 180_000,
     reuseExistingServer: !process.env.CI,
-    env: { PENNY_DATA_DIR: "e2e/.data", PENNY_UPDATE_CHECK: "0" },
+    // PENNY_E2E enables the guarded reset endpoint used by e2e/fixtures/reset.ts. It is scoped to
+    // this isolated data folder and still refuses a non-loopback host.
+    env: { PENNY_DATA_DIR: "e2e/.data", PENNY_UPDATE_CHECK: "0", PENNY_E2E: "1" },
   },
 });

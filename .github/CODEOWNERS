@@ -1,0 +1,23 @@
+# Owners for the areas where a quiet change can cost money, data or access.
+# A change needs the listed owner plus the ordinary review in GOVERNANCE.md.
+
+/docs/qa/                @Sergey-Bar
+/docs/testing.md         @Sergey-Bar
+
+/src/proxy.ts            @Sergey-Bar
+/src/server/lib/user-access.ts @Sergey-Bar
+/src/server/lib/encryption.ts  @Sergey-Bar
+/src/server/lib/app-lock.ts    @Sergey-Bar
+/src/server/lib/portable-backup.ts @Sergey-Bar
+/src/server/remote-access/     @Sergey-Bar
+/src/server/lib/mcp-token.ts   @Sergey-Bar
+
+/tests/security/         @Sergey-Bar
+/tests/fuzz/             @Sergey-Bar
+/tests/fixtures/route-policy.ts @Sergey-Bar
+/e2e/                    @Sergey-Bar
+
+/security/               @Sergey-Bar
+/.github/workflows/      @Sergey-Bar
+/SECURITY.md             @Sergey-Bar
+

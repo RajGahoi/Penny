@@ -638,11 +638,13 @@ function CredentialForm({
             );
           })}
 
-          <TwoFactorSection
-            info={info}
-            requiresManualTwoFactor={requiresManualTwoFactor}
-            onChangeManualFlag={setRequiresManualTwoFactor}
-          />
+          {!info.usesApi && (
+            <TwoFactorSection
+              info={info}
+              requiresManualTwoFactor={requiresManualTwoFactor}
+              onChangeManualFlag={setRequiresManualTwoFactor}
+            />
+          )}
 
           <AnimatePresence>
             {status === "testing-ok" && (

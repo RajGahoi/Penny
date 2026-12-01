@@ -3,15 +3,15 @@
   "entry": [
     "scripts/**/*.{mjs,cjs,js,ts}",
     "desktop/**/*.{cjs,mjs,js}",
-    "tests/**/*.ts",
-    "e2e/**/*.ts"
+    "tests/**/*.{ts,tsx}",
+    "e2e/**/*.{ts,tsx}"
   ],
   "project": [
     "src/**/*.{ts,tsx}",
     "scripts/**/*.{mjs,cjs,js,ts}",
     "desktop/**/*.{cjs,mjs,js}",
-    "tests/**/*.ts",
-    "e2e/**/*.ts"
+    "tests/**/*.{ts,tsx}",
+    "e2e/**/*.{ts,tsx}"
   ],
   "ignoreDependencies": [
     "tailwindcss",
@@ -19,7 +19,8 @@
     "shadcn",
     "electron-builder",
     "@electron/rebuild",
-    "sharp"
+    "sharp",
+    "@lhci/cli"
   ],
   "ignoreFiles": [
     "src/components/dashboard/hero-card.tsx",

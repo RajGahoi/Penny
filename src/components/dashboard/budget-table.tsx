@@ -26,6 +26,8 @@ function AssignedCell({ c, money }: { c: CategoryWithData; money: (n: number) =>
       ),
     onError: () => toast.error(t("saveFailed")),
   });
+  // The accessible name must contain the visible amount (axe label-content-name-mismatch).
+  const shown = save.isPending ? money(save.variables ?? c.budget) : money(c.budget);
   const commit = (raw: string) => {
     setEditing(false);
     const n = Number(raw);
@@ -56,10 +58,10 @@ function AssignedCell({ c, money }: { c: CategoryWithData; money: (n: number) =>
       type="button"
       onClick={() => setEditing(true)}
       disabled={save.isPending}
-      aria-label={label}
+      aria-label={`${label}, ${shown}`}
       className="rounded-md px-1.5 py-0.5 tabular-nums hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60"
     >
-      <bdi data-money>{save.isPending ? money(save.variables ?? c.budget) : money(c.budget)}</bdi>
+      <bdi data-money>{shown}</bdi>
     </button>
   );
 }

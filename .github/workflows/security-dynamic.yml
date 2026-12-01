@@ -1,0 +1,62 @@
+name: Security dynamic
+
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-dynamic
+  cancel-in-progress: true
+
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "1"
+      - run: npx next typegen
+      - run: npx next build
+        env:
+          PENNY_DATA_DIR: .zap-data
+          PENNY_UPDATE_CHECK: "0"
+      - name: Start a disposable server
+        run: |
+          PENNY_DATA_DIR=.zap-data PENNY_UPDATE_CHECK=0 npx next start -H 127.0.0.1 -p 3100 > /tmp/penny.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3100/api/health > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/penny.log
+          exit 1
+      - name: ZAP baseline (passive)
+        uses: zaproxy/action-baseline@7c4deb10e6261301961c86d65d54a516394f9aed # v0.14.0
+        with:
+          target: "http://127.0.0.1:3100"
+          rules_file_name: "security/zap/rules.tsv"
+          cmd_options: "-c security/zap/baseline.conf"
+          allow_issue_writing: false
+          fail_action: true
+          artifact_name: zap-baseline
+      - name: ZAP API scan
+        uses: zaproxy/action-api-scan@77dfa9a647bb0f583e39d4df8531634d6ddd8df4 # v0.9.0
+        with:
+          target: "docs/api/openapi.json"
+          format: openapi
+          cmd_options: "-c security/zap/api.conf"
+          allow_issue_writing: false
+          fail_action: true
+          artifact_name: zap-api
+
+

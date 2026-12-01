@@ -3,7 +3,8 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { getSuggestions } from "@/lib/api";
+import { getSettings, getSuggestions } from "@/lib/api";
+import { isWithinQuietHours } from "@/lib/quiet-hours";
 
 const SEEN_KEY = "penny-notified-suggestions";
 
@@ -18,9 +19,15 @@ export function AlertNotifier() {
     queryFn: getSuggestions,
     refetchInterval: 30 * 60 * 1000,
   });
+  const settings = useQuery({ queryKey: ["settings"], queryFn: getSettings });
 
   useEffect(() => {
-    if (!data || typeof Notification === "undefined" || Notification.permission !== "granted")
+    if (!data || !settings.data) return;
+    if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+    if (
+      settings.data.notifyQuietEnabled &&
+      isWithinQuietHours(new Date(), settings.data.notifyQuietStart, settings.data.notifyQuietEnd)
+    )
       return;
     let seen: string[] = [];
     try {
@@ -43,7 +50,7 @@ export function AlertNotifier() {
     } catch {
       // Storage is blocked or full: only a remembered preference is lost.
     }
-  }, [data, t]);
+  }, [data, settings.data, t]);
 
   return null;
 }

@@ -58,21 +58,30 @@ async function loadPeople() {
 
 if (people) {
   const he = document.documentElement.lang.startsWith("he");
+  const snapshot = new Map(
+    [...people.querySelectorAll("a")].flatMap((a) => {
+      const login = decodeURIComponent(a.href.split("/").pop() || "");
+      const li = a.closest("li");
+      return login && li ? [[login.toLowerCase(), li]] : [];
+    }),
+  );
   loadPeople()
     .then((list) => {
       if (!list.length) return;
-      people.replaceChildren(
-        ...list.map((c) => {
-          const li = document.createElement("li");
-          const a = Object.assign(document.createElement("a"), { href: `https://github.com/${encodeURIComponent(c.login)}` });
-          const img = Object.assign(document.createElement("img"), { src: `${c.avatar}&s=128`, width: 64, height: 64, alt: "", loading: "lazy", decoding: "async" });
-          const name = Object.assign(document.createElement("b"), { textContent: c.login });
-          const n = Object.assign(document.createElement("small"), { textContent: `${c.count.toLocaleString(he ? "he" : "en")} ${he ? "תרומות" : "contributions"}` });
-          a.append(img, name, n);
-          li.append(a);
-          return li;
-        }),
-      );
+      const seen = new Set(list.map((c) => c.login.toLowerCase()));
+      const items = list.map((c) => {
+        const li = document.createElement("li");
+        const a = Object.assign(document.createElement("a"), { href: `https://github.com/${encodeURIComponent(c.login)}` });
+        const img = Object.assign(document.createElement("img"), { src: `${c.avatar}&s=128`, width: 64, height: 64, alt: "", loading: "lazy", decoding: "async" });
+        const name = Object.assign(document.createElement("b"), { textContent: c.login });
+        const n = Object.assign(document.createElement("small"), { textContent: `${c.count.toLocaleString(he ? "he" : "en")} ${he ? "תרומות" : "contributions"}` });
+        a.append(img, name, n);
+        li.append(a);
+        return li;
+      });
+      // Keep a snapshot entry until GitHub's cached contributors API catches up with the merge.
+      for (const [login, li] of snapshot) if (!seen.has(login)) items.push(li);
+      people.replaceChildren(...items);
     })
     .catch(() => {}); // the snapshot in the page stays
 }

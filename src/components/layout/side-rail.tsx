@@ -70,24 +70,25 @@ export function SideRail() {
             type="button"
             onClick={() => setSideRail(true)}
             aria-expanded={false}
-            aria-label={total ? t("openCount", { count: total }) : t("open")}
             title={t("open")}
             className="flex flex-col items-center gap-3 rounded-xl px-1 py-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             <ChevronsLeft className="size-4 ltr:rotate-0 rtl:rotate-180" aria-hidden />
-            {pip && <span className="relative grid size-9 place-items-center">{pip.face(32)}</span>}
+            {pip && (
+              <span aria-hidden className="relative grid size-9 place-items-center">
+                {pip.face(32)}
+              </span>
+            )}
             <span className="relative grid size-8 place-items-center">
               <Bell className="size-4" aria-hidden />
               {total > 0 && (
-                <span
-                  aria-hidden
-                  className="absolute -end-1 -top-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-4 text-primary-foreground tabular-nums"
-                >
+                <span className="absolute -end-1 -top-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-4 text-primary-foreground tabular-nums">
                   {total > 9 ? "9+" : total}
                 </span>
               )}
             </span>
             <span className="text-[11px] font-medium [writing-mode:vertical-rl]">{t("title")}</span>
+            <span className="sr-only">{total ? t("openCount", { count: total }) : t("open")}</span>
           </button>
         </div>
       ) : (

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -7,7 +7,7 @@ import { Pencil, Plus, SlidersHorizontal, Trash2 } from "lucide-react";
 import { getCashflowHealth, getPlan, savePlanItem } from "@/lib/api";
 import { shekels } from "@/lib/money";
 import { GOAL_COLORS, goalMonthly, goalReachMonth, type GoalColor } from "@/lib/plan";
-import { goalsFit } from "@/lib/goal-feasibility";
+import { goalSuccessProbability, goalsFit, monthsBetween } from "@/lib/goal-feasibility";
 import { useUndoableDelete } from "@/hooks/use-undoable-delete";
 import { CardShell } from "@/components/home/card-shell";
 import { Button } from "@/components/ui/button";
@@ -80,6 +80,20 @@ export function CustomGoals() {
     .filter((g) => g.dated !== false && g.savedAmount < g.targetAmount)
     .reduce((sum, g) => sum + goalMonthly(g.targetAmount, g.savedAmount, g.targetDate, now), 0);
   const fit = saving !== null ? goalsFit(goals, saving, now) : [];
+  const volatility = health.data?.savingsVolatility ?? 0;
+  const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const chanceFor = (g: Goal): number | null => {
+    if (g.dated === false || g.savedAmount >= g.targetAmount) return null;
+    const months = monthsBetween(currentMonth, g.targetDate);
+    if (months <= 0) return null;
+    const monthly = g.monthly ?? fit.find((f) => f.id === g.id)?.allocated ?? 0;
+    return goalSuccessProbability({
+      gap: g.targetAmount - g.savedAmount,
+      monthlySaving: monthly,
+      monthlyVolatility: volatility,
+      months,
+    }).probability;
+  };
   const slipping = fit.filter((f) => f.slipMonths !== 0);
   // What-if on one goal: a monthly amount or a date to try, never saved.
   const [trial, setTrial] = useState<{ id: number; monthly: string; date: string } | null>(null);
@@ -343,6 +357,7 @@ export function CustomGoals() {
                   {list.map((g) => {
                     const color = COLOR_VAR[g.color ?? "indigo"];
                     const pct = Math.min(100, Math.max(0, (g.savedAmount / g.targetAmount) * 100));
+                    const chance = chanceFor(g);
                     return (
                       <li key={g.id} className="rounded-xl bg-muted/50 p-4">
                         <div className="flex flex-wrap items-start justify-end gap-3">
@@ -437,6 +452,14 @@ export function CustomGoals() {
                             {isBehind(g) && (
                               <span className="rounded-full bg-[var(--status-heads-up)]/15 px-2 py-0.5 text-xs font-medium text-[var(--status-heads-up)]">
                                 {t("behindBadge")}
+                              </span>
+                            )}
+                            {chance !== null && (
+                              <span
+                                className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
+                                title={t("successChanceHint")}
+                              >
+                                {t("successChance", { pct: Math.round(chance * 100) })}
                               </span>
                             )}
                             <bdi className="font-semibold tabular-nums">{Math.round(pct)}%</bdi>

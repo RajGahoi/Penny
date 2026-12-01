@@ -159,15 +159,18 @@ export function spendingFact(
 ): SpendingFact {
   const filter = category ? " AND (c.name LIKE ? OR p.name LIKE ?)" : "";
   const merchantFilter = merchant ? " AND lower(t.description) LIKE ?" : "";
+  // v_spend_rows has no description column; the merchant filter joins the base transaction.
+  const viewMerchantFilter = merchant ? " AND lower(tx.description) LIKE ?" : "";
   const filterParams = category ? [`%${category}%`, `%${category}%`] : [];
   const merchantParams = merchant ? [`%${merchant.toLowerCase()}%`] : [];
   const catRows = getDb()
     .prepare(
       `SELECT COALESCE(p.name, c.name, 'Uncategorized') AS category_name, SUM(t.spend) AS amount
        FROM v_spend_rows t
+       JOIN transactions tx ON tx.id = t.transaction_id
        LEFT JOIN categories c ON c.id = t.category_id
        LEFT JOIN categories p ON p.id = c.parent_id
-       WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ?${filter}${merchantFilter}
+       WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ?${filter}${viewMerchantFilter}
        GROUP BY category_name ORDER BY amount DESC LIMIT 12`,
     )
     .all(workspaceId, from, to, ...filterParams, ...merchantParams) as {

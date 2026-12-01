@@ -52,6 +52,9 @@ export function setWorkspaceSetting(workspaceId: number, key: string, value: str
 
 const AUTO_SYNC_TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
+const validTime = (value: string | null, fallback: string): string =>
+  value && AUTO_SYNC_TIME_RE.test(value) ? value : fallback;
+
 /** Days before an expected bill to remind; 2 until the user picks, 0 = off. */
 export function getBillReminderDays(workspaceId: number): number {
   const n = Number(getWorkspaceSetting(workspaceId, "bill_reminder_days") ?? "2");
@@ -75,6 +78,9 @@ export function getAppSettings(workspaceId: number, profileName?: string): AppSe
     autoSyncEnabled: getGlobalSetting("auto_sync_enabled") !== "false",
     autoSyncTime: storedTime && AUTO_SYNC_TIME_RE.test(storedTime) ? storedTime : "06:00",
     billReminderDays: getBillReminderDays(workspaceId),
+    notifyQuietEnabled: getWorkspaceSetting(workspaceId, "notify_quiet_enabled") === "true",
+    notifyQuietStart: validTime(getWorkspaceSetting(workspaceId, "notify_quiet_start"), "22:00"),
+    notifyQuietEnd: validTime(getWorkspaceSetting(workspaceId, "notify_quiet_end"), "07:00"),
     language: storedLang === "en" ? "en" : "he",
     displayName:
       profileName && profileName !== "Default" ? profileName : profileDisplayName(workspaceId),
@@ -146,6 +152,25 @@ export function updateAppSettings(
         throw new Error("billReminderDays must be 0-14");
       }
       setWorkspaceSetting(workspaceId, "bill_reminder_days", String(d));
+    }
+    if (settings.notifyQuietEnabled !== undefined) {
+      setWorkspaceSetting(
+        workspaceId,
+        "notify_quiet_enabled",
+        settings.notifyQuietEnabled ? "true" : "false",
+      );
+    }
+    if (settings.notifyQuietStart !== undefined) {
+      if (!AUTO_SYNC_TIME_RE.test(settings.notifyQuietStart)) {
+        throw new Error("notifyQuietStart must be HH:MM 24-hour");
+      }
+      setWorkspaceSetting(workspaceId, "notify_quiet_start", settings.notifyQuietStart);
+    }
+    if (settings.notifyQuietEnd !== undefined) {
+      if (!AUTO_SYNC_TIME_RE.test(settings.notifyQuietEnd)) {
+        throw new Error("notifyQuietEnd must be HH:MM 24-hour");
+      }
+      setWorkspaceSetting(workspaceId, "notify_quiet_end", settings.notifyQuietEnd);
     }
     if (settings.paydayDay !== undefined) {
       if (typeof settings.paydayDay !== "number" || !Number.isFinite(settings.paydayDay)) {
