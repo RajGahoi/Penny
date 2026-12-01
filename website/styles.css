@@ -3474,3 +3474,10 @@ span.brand-badge { background: var(--ink-strong); color: var(--paper); border-co
 .tech-open li { position: relative; padding-inline-start: 18px; color: var(--ink); line-height: 1.7; }
 .tech-open li::before { content: ""; position: absolute; inset-inline-start: 0; inset-block-start: .7em; inline-size: 7px; block-size: 7px; border: 1.5px solid var(--ink-2); border-radius: 50%; }
 @media (max-width: 760px) { .tech-steps > li { grid-template-columns: 1.8rem minmax(0, 1fr); padding: 14px 16px; } .tech-steps p { grid-column: 1 / -1; } .tech-facts { grid-template-columns: 1fr; } }
+/* Offers, trading tab: ten accounts, one per row; the two with an offer lead and are marked. */
+.criteria-table.accounts-table table { min-inline-size: 1040px; table-layout: auto; }
+.criteria-table.accounts-table tbody th { inline-size: auto; min-inline-size: 170px; white-space: nowrap; }
+.criteria-table.accounts-table thead th { white-space: nowrap; vertical-align: bottom; }
+.criteria-table.accounts-table tbody tr:nth-child(-n+2) :is(th, td) { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.criteria-table.accounts-table tbody tr:nth-child(2) :is(th, td), .criteria-table.accounts-table tbody tr:nth-child(6) :is(th, td) { border-block-end: 2px solid var(--line-strong); }
+.criteria-table.accounts-table tbody .row-logo, .criteria-table.accounts-table tbody .row-logo.mono { inline-size: 28px; block-size: 28px; border-radius: 8px; }
