@@ -3366,3 +3366,18 @@ span.brand-badge { background: var(--ink-strong); color: var(--paper); border-co
 .partners-table tbody th, .partners-table thead th { font-weight: 600; }
 @media (max-width: 560px) { .offer-tiles b { font-size: 1.2rem; } .offers-head h1 { font-size: 1.85rem; } }
 .row-logo.mono, span.brand-badge { font-weight: 600; }
+
+/* ───────── Offers page, fifth pass: disclosure and date up top, who each plan is for, questions ───────── */
+.offer-meta { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px 0; margin: 16px auto 0; padding: 5px 4px; border: 1px solid var(--line); border-radius: 99px; background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--ink-2); font-size: .84rem; }
+.offer-meta span { padding-inline: 12px; }
+.offer-meta span + span { border-inline-start: 1px solid var(--line); }
+.plan-cards .plan-fit { margin-block-start: 10px; padding-block-start: 10px; border-block-start: 1px solid var(--line); color: var(--ink); font-size: .88rem; }
+.offer-faq { padding-block: clamp(28px, 4vw, 48px); border-block-start: 1px solid var(--line); }
+.offer-faq h2 { margin: 0 0 12px; font-size: clamp(1.15rem, 1.7vw, 1.4rem); font-weight: 600; }
+.offer-faq details { max-inline-size: 860px; border-block-end: 1px solid var(--line); }
+.offer-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding-block: 10px; color: var(--ink-strong); font-weight: 500; cursor: pointer; }
+.offer-faq summary::-webkit-details-marker { display: none; }
+.offer-faq summary::after { content: "+"; flex: none; color: var(--ink-2); font-size: 1.2rem; }
+.offer-faq details[open] summary::after { content: "−"; }
+.offer-faq details p { margin: 0 0 16px; max-inline-size: 70ch; color: var(--ink-2); line-height: 1.6; }
+.offer-faq summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 8px; }

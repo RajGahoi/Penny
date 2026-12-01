@@ -29,7 +29,11 @@ for (const list of document.querySelectorAll('[role="tablist"]')) {
     if (focus) t.focus();
   };
   tabs.forEach((t, i) => {
-    t.addEventListener("click", () => pick(t));
+    t.addEventListener("click", () => {
+      pick(t);
+      // A tab that names a hash can be linked to and shared.
+      if (t.dataset.tabHash) history.replaceState(null, "", `#${t.dataset.tabHash}`);
+    });
     t.addEventListener("keydown", (e) => {
       const vertical = list.getAttribute("aria-orientation") === "vertical";
       const flip = document.dir === "rtl" ? -1 : 1;
@@ -41,6 +45,12 @@ for (const list of document.querySelectorAll('[role="tablist"]')) {
       e.preventDefault();
     });
   });
+  const openFromHash = () => {
+    const linked = tabs.find((x) => x.dataset.tabHash && `#${x.dataset.tabHash}` === location.hash);
+    if (linked) pick(linked);
+  };
+  addEventListener("hashchange", openFromHash);
+  openFromHash();
 }
 
 // A control elsewhere on the page can open a tab (the offer tiles do).
