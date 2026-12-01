@@ -41,7 +41,6 @@ if (vault) {
   const cashLine = cashChart.querySelector(".vault-chart-line");
   const cashArea = cashChart.querySelector(".vault-chart-area");
   const expenseMaximum = 5000;
-  let cashValues;
   let finishScene;
 
   function money(value) {
@@ -68,7 +67,6 @@ if (vault) {
   }
 
   function paintValues([cash, bill, pension, fund, days, premium]) {
-    cashValues = [cash, bill];
     const values = { cash, bill, pension, fund, savings: pension + fund, premium };
     for (const [key, value] of Object.entries(values)) {
       const text = money(value);
