@@ -3144,3 +3144,17 @@ a { text-decoration-color: color-mix(in srgb, currentColor 38%, transparent); te
   html:not(.motion-off) body:not(.home) .page-head .wrap > :nth-child(n+4) { animation-delay: 300ms; }
   html:not(.motion-off) body:not(.home) .page-head:focus-within .wrap > * { animation: none; }
 }
+
+/* Affiliate cards and their comparison table. */
+.partner-kind { margin: 0; color: var(--ink-2); font-size: .86rem; }
+.partners ol { margin: 0 0 4px; padding-inline-start: 1.2em; color: var(--ink); font-size: .95rem; }
+.partners ol li + li { margin-block-start: 4px; }
+.partner-terms { color: var(--ink-2); font-size: .86rem; }
+.partners-table { margin-block-start: 18px; overflow-x: auto; overscroll-behavior-x: contain; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--paper); }
+.partners-table table { inline-size: 100%; min-inline-size: 480px; border-collapse: collapse; font-size: .95rem; }
+.partners-table caption { padding: 16px 18px 6px; color: var(--ink-strong); font-weight: 650; font-size: 1.05rem; text-align: start; }
+.partners-table :is(th, td) { padding: 12px 18px; text-align: start; vertical-align: top; border-block-start: 1px solid var(--line); }
+.partners-table thead th { border-block-start: 0; color: var(--ink-2); font-weight: 600; font-size: .86rem; white-space: nowrap; }
+.partners-table tbody th { color: var(--ink-strong); font-weight: 650; white-space: nowrap; }
+.partners-table td { color: var(--ink); font-variant-numeric: tabular-nums; }
+.partners-table:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
