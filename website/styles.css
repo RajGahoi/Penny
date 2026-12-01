@@ -3316,3 +3316,53 @@ span.brand-badge { background: var(--ink-strong); color: var(--paper); border-co
 
 @media (max-width: 900px) { .offer-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .offer-tiles button { padding: 14px; border-radius: 16px; } .offer-tiles img { inline-size: 36px; block-size: 36px; } .offer-tiles b { font-size: 1.35rem; } .offer-tabs [role="tab"] { min-height: 46px; font-size: .9rem; } }
+
+/* ───────── Offers page, fourth pass: lighter type ─────────
+   Presence comes from space, contrast and detail rather than from weight and size. Nothing here is heavier than 600. */
+.offers-head { padding-block: clamp(40px, 6vw, 84px) 30px; }
+.offers-head h1 { max-inline-size: 22ch; font-size: clamp(2rem, 4.2vw, 3.1rem); font-weight: 600; line-height: 1.14; letter-spacing: -.02em; }
+:lang(he) .offers-head h1 { letter-spacing: 0; line-height: 1.2; }
+.offers-head .lead { font-size: clamp(1rem, 1.3vw, 1.12rem); line-height: 1.6; }
+
+.offer-tiles { gap: 14px; }
+.offer-tiles button { position: relative; overflow: clip; padding: 20px; border-radius: 22px; background: linear-gradient(180deg, var(--raised), var(--surface)); }
+.offer-tiles button::before { content: ""; position: absolute; inset: 0 0 auto; block-size: 2px; background: linear-gradient(90deg, transparent, light-dark(#1657ff, #7fb0ff), transparent); opacity: .55; }
+.offer-tiles img { inline-size: 40px; block-size: 40px; border-radius: 11px; }
+.offer-tiles .tile-name { font-size: .92rem; font-weight: 500; }
+.offer-tiles b { margin-block-start: 12px; font-size: clamp(1.3rem, 1.9vw, 1.6rem); font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+.offer-tiles .tile-sub { font-size: .9rem; }
+
+.offer-tabs { padding: 5px; border-radius: 18px; }
+.offer-tabs [role="tab"] { min-height: 46px; font-size: .98rem; font-weight: 500; }
+.offer-tabs [role="tab"][aria-selected="true"] { font-weight: 600; }
+
+.tldr > li { padding: 16px 18px; border-radius: 18px; }
+.tldr b { font-size: clamp(1.2rem, 1.9vw, 1.5rem); font-weight: 600; letter-spacing: -.01em; }
+.tldr span { font-size: .9rem; }
+
+.offer-card { gap: 14px; border-radius: 24px; background: linear-gradient(180deg, var(--raised), var(--surface)); }
+.offer-card .brand-badge { inline-size: 48px; block-size: 48px; border-radius: 13px; }
+.offer-card h3 { font-size: clamp(1.2rem, 1.7vw, 1.4rem); font-weight: 600; letter-spacing: 0; }
+.partner-kind { font-size: .84rem; }
+.offer-points { gap: 10px; }
+.offer-points li { font-size: .98rem; color: var(--ink); }
+.offer-points svg { inline-size: 32px; block-size: 32px; padding: 7px; margin: 0; border-radius: 10px; background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink-strong); }
+.offer-points b { font-size: 1.02rem; font-weight: 600; }
+.offer-points li:first-child b { padding: 1px 8px; border-radius: 7px; }
+.offer-points li:first-child svg { background: light-dark(#e3f4ec, #12382b); color: light-dark(#0f6b4a, #7fe0b6); }
+.offer-card .btn { min-height: 48px; font-size: 1rem; font-weight: 600; }
+.partner-terms { line-height: 1.5; }
+
+.offer-h, .offer-compare h2 { font-size: clamp(1.15rem, 1.7vw, 1.4rem); font-weight: 600; letter-spacing: 0; }
+.plan-cards h4 { font-size: 1.08rem; font-weight: 600; }
+.plan-cards .plan-price { font-weight: 500; }
+.criteria-table caption { font-size: 1rem; font-weight: 600; }
+.criteria-table thead th { font-size: .92rem; font-weight: 600; }
+.criteria-table tbody th { font-weight: 500; }
+.criteria-table td b { font-size: 1rem; font-weight: 600; }
+.criteria-table td small { font-size: max(.8rem, 12px); }
+.crit svg { inline-size: 28px; block-size: 28px; padding: 6px; margin: -3px 0 0; border-radius: 9px; background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink-2); }
+.criteria-table td .best { font-weight: 500; }
+.partners-table tbody th, .partners-table thead th { font-weight: 600; }
+@media (max-width: 560px) { .offer-tiles b { font-size: 1.2rem; } .offers-head h1 { font-size: 1.85rem; } }
+.row-logo.mono, span.brand-badge { font-weight: 600; }
