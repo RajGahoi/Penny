@@ -3158,3 +3158,22 @@ a { text-decoration-color: color-mix(in srgb, currentColor 38%, transparent); te
 .partners-table tbody th { color: var(--ink-strong); font-weight: 650; white-space: nowrap; }
 .partners-table td { color: var(--ink); font-variant-numeric: tabular-nums; }
 .partners-table:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* Offers page: the offer beside the field it belongs to. */
+.offer { display: grid; grid-template-columns: minmax(260px, .42fr) minmax(0, 1fr); align-items: start; gap: clamp(20px, 4vw, 48px); }
+.offer-card { position: sticky; inset-block-start: 96px; display: flex; flex-direction: column; gap: 8px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--raised); box-shadow: var(--lift); }
+.offer-card h3 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
+.offer-card p { margin: 0; }
+.offer-card ol { margin: 4px 0; padding-inline-start: 1.2em; }
+.offer-card ol li + li { margin-block-start: 4px; }
+.offer-card .btn { align-self: flex-start; margin-block-start: 10px; }
+.offer-compare h2 { margin: 0 0 8px; font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.2; }
+.offer-compare > p { margin: 0; color: var(--ink-2); max-inline-size: 62ch; }
+.offer-note { margin: 14px 0 0; padding: 10px 14px; max-inline-size: 70ch; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink-2); font-size: .92rem; }
+.offer-more { margin: 14px 0 0; }
+.partners-table tr.is-offer :is(th, td) { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.row-logo { display: inline-block; inline-size: 22px; block-size: 22px; margin-inline-end: 10px; vertical-align: middle; border-radius: 6px; object-fit: contain; background: #fff; }
+span.row-logo { background: transparent; }
+@media (max-width: 820px) { .offer { grid-template-columns: 1fr; } .offer-card { position: static; } }
+.offer > * { min-inline-size: 0; }
+@media (max-width: 820px) { .offer { grid-template-columns: minmax(0, 1fr); } }
