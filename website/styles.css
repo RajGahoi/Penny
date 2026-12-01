@@ -3565,3 +3565,16 @@ span.brand-badge { background: var(--ink-strong); color: var(--paper); border-co
 @media (min-width: 761px) { .criteria-table.facts-table thead th:first-child { inline-size: 20rem; } }
 .criteria-table.facts-table td > .mark { margin-inline: 0; }
 .criteria-table.facts-table table { min-inline-size: 0; min-width: 0; inline-size: 100%; width: 100%; }
+
+/* Plain criteria tables (e.g. cash-flow tools): a wider label column and readable cell text. */
+.criteria-table:not(.marks-table):not(.fees-table):not(.accounts-table):not(.facts-table) table { min-inline-size: 1100px; }
+.criteria-table:not(.marks-table):not(.fees-table):not(.accounts-table):not(.facts-table) :is(thead th:first-child, tbody th) { inline-size: 12rem; }
+.criteria-table:not(.marks-table):not(.fees-table):not(.accounts-table):not(.facts-table) td { font-size: .95rem; line-height: 1.45; }
+.criteria-table:not(.marks-table):not(.fees-table):not(.accounts-table):not(.facts-table) td small { font-size: .85rem; }
+/* Cash-flow table: everything centred, compact rows. The label column keeps its start edge but sits mid-row. */
+.criteria-table:not(.marks-table):not(.fees-table):not(.accounts-table):not(.facts-table) table { min-inline-size: 900px; }
+.criteria-table:not(.marks-table):not(.fees-table):not(.accounts-table):not(.facts-table) :is(th, td) { padding: 10px 14px; vertical-align: middle; }
+.criteria-table:not(.marks-table):not(.fees-table):not(.accounts-table):not(.facts-table) :is(thead th:not(:first-child), td) { text-align: center; }
+.criteria-table:not(.marks-table):not(.fees-table):not(.accounts-table):not(.facts-table) thead th .row-logo { margin-inline: auto; }
+.criteria-table:not(.marks-table):not(.fees-table):not(.accounts-table):not(.facts-table) td > .mark { margin-inline: auto; }
+.criteria-table:not(.marks-table):not(.fees-table):not(.accounts-table):not(.facts-table) td small { margin-block-start: 1px; }

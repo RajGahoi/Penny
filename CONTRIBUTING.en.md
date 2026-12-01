@@ -37,7 +37,7 @@ npm run knip            # unused files, exports and dependencies
 
 Also needed when relevant: `npx playwright test` (end to end, optional for small changes) and `npm run check:anonymity` (see below).
 
-CI also runs the suite on **Windows**, a coverage floor, a dependency audit and a Docker build. If coverage drops because your new code has no tests, CI fails: add the tests.
+CI also runs the suite on **Windows**, a coverage floor (and 90% coverage of the lines you change, `npm run check:diff-coverage`), a dependency audit and a Docker build. If coverage drops because your new code has no tests, CI fails: add the tests.
 
 ## Good first places
 

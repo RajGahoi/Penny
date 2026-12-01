@@ -115,8 +115,8 @@ TRADE = {
  ],
 }
 STAND = {
- 'he': ('במה בולט', [('ליווי אנושי', 'מומחי תזרים בוואטסאפ'), ('מחיר', 'המנוי בתשלום הזול ביותר'), ('חינם', 'מסלול בסיסי ידני, ו-API לכלי AI'), ('רוחב', 'פנסיה, ביטוחים ומשכנתא'), ('חיבור', '15 גופים בבנקאות פתוחה')]),
- 'en': ('Where it stands out', [('Human guidance', 'Cash-flow experts on WhatsApp'), ('Price', 'The cheapest paid plan'), ('Free', 'A manual basic plan, and an API for AI tools'), ('Breadth', 'Pension, insurance and mortgage'), ('Connection', '15 institutions through open banking')]),
+ 'he': ('במה בולט', [('ליווי אנושי', 'מומחי תזרים'), ('מחיר', 'המנוי הזול ביותר'), ('חינם', 'מסלול ידני ו-API'), ('רוחב', 'פנסיה, ביטוחים ומשכנתא'), ('חיבור', '15 גופים')]),
+ 'en': ('Where it stands out', [('Human guidance', 'Cash-flow experts'), ('Price', 'Cheapest paid plan'), ('Free', 'Manual plan and API'), ('Breadth', 'Pension, insurance and mortgage'), ('Connection', '15 institutions')]),
 }
 ACCOUNTS = {
  'he': dict(cols=['חשבון', 'דמי טיפול ומשמרת', 'קנייה ומכירה בישראל', 'קנייה ומכירה בארה״ב', 'הפקדה ראשונית', 'כדאי לדעת'], low='הנמוך בעמודה', rows=[
@@ -145,6 +145,48 @@ ACCOUNTS = {
 
 PLAT_BADGE = {'RiseUp': 'R', 'Shavve': 'S', 'Moneytor': 'M', 'FamilyBiz': 'F', 'Cover': 'C', 'MyFinanda': 'MF'}
 PLAT_LOGO = {'RiseUp': 'riseup.co.il.png', 'Shavve': 'shavve.io.png', 'Moneytor': 'moneytor.co.il.png', 'FamilyBiz': 'familybiz.co.il.png', 'Cover': 'cover.co.il.png'}
+# Short forms for the cash-flow table: one bold value and at most a few words under it.
+SHORT = {
+ 'he': {
+  '44–55 ₪ (שנתי/חודשי), אחרי חודש חינם': ('44–55 ₪', 'חודש ראשון חינם'),
+  '19 ₪ (Pro), אחרי 30 יום חינם': ('19 ₪', '30 יום חינם'),
+  '49 ₪ (פרימיום, אחרי 7 ימי ניסיון). בסיסי ידני: 0 ₪': ('49 ₪', '7 ימי ניסיון'),
+  '29.2 ₪ (פרימיום, בתשלום שנתי). בסיסי: 0 ₪': ('29.2 ₪', 'בתשלום שנתי'),
+  'המחירון לא זמין כרגע': ('לא זמין', ''),
+  'בנקאות פתוחה מורשית, בלי סיסמה': ('בנקאות פתוחה', ''),
+  'בנקאות פתוחה מורשית, קריאה בלבד': ('בנקאות פתוחה', 'קריאה בלבד'),
+  'בן או בת זוג בחינם': ('בן/בת זוג', 'בחינם'),
+  'מומחי תזרים, בוואטסאפ': ('מומחי תזרים', ''),
+  'הפניה למומחים בתשלום': ('הפניה למומחים', 'בתשלום'),
+  'ביטוח ופנסיה דרך סוכנות מורשית': ('סוכנות ביטוח', ''),
+  'חיבור ה-AI שלכם': ('AI משלכם', ''),
+  'API ו-MCP בפרימיום': ('API ו-MCP', 'בפרימיום'),
+  'iOS, אנדרואיד ודפדפן': ('iOS, Android', 'ודפדפן'),
+  'iOS ודפדפן': ('iOS', 'ודפדפן'),
+  'בחבילות בתשלום': ('בתשלום', ''),
+ },
+ 'en': {
+  '₪44–55 (yearly/monthly), after a free month': ('₪44–55', 'first month free'),
+  '₪19 (Pro), after 30 free days': ('₪19', '30 days free'),
+  '₪49 (Premium, after a 7-day trial). Manual basic: ₪0': ('₪49', '7-day trial'),
+  '₪29.2 (Premium, billed yearly). Basic: ₪0': ('₪29.2', 'billed yearly'),
+  'Price list not available right now': ('Not available', ''),
+  'Licensed open banking, no password': ('Open banking', ''),
+  'Licensed open banking, read only': ('Open banking', 'read only'),
+  'partner free': ('Partner', 'free'),
+  'cash-flow experts, on WhatsApp': ('Cash-flow experts', ''),
+  'Referral to paid experts': ('Expert referral', 'paid'),
+  'Insurance and pension through a licensed agency': ('Insurance agency', ''),
+  'connect your own AI': ('Your own AI', ''),
+  'API and MCP in Premium': ('API and MCP', 'in Premium'),
+  'iOS, Android and web': ('iOS, Android', 'and web'),
+  'iOS and web': ('iOS', 'and web'),
+  'in paid packages': ('Paid plans', ''),
+ },
+}
+
+LABEL = {'he': {'כל הבנקים והכרטיסים במקום אחד': 'הכול במקום אחד', 'מפוקח כנותן שירות מידע פיננסי': 'מפוקח'},
+         'en': {'All banks and cards in one place': 'Everything in one place', 'Licensed as a financial information service': 'Licensed'}}
 PLATFORMS = ['RiseUp', 'Shavve', 'Moneytor', 'FamilyBiz', 'MyFinanda']
 PLAT_ROWS = [(0, 'fee'), (1, 'calendar'), (3, 'bank'), (4, 'link'), (6, 'shield'), (7, 'flow'), (8, 'pension'), (9, 'umbrella'), (11, 'family'), (12, 'person'), (13, 'ai'), (14, 'phone')]
 
@@ -161,15 +203,17 @@ def platform_table(lang):
         if v.startswith(na): return I['na'] + '<small>%s</small>' % na
         if v == yes or v.startswith(yes + ' ') or v.startswith(yes + ','):
             rest = v[len(yes):].lstrip(' ,')
+            if rest in SHORT[lang]: rest = ' '.join(x for x in SHORT[lang][rest] if x)
             return I['yes'] + ('<small>%s</small>' % rest if rest else '<span class="sr">%s</span>' % yes)
         if v == no:
             return I['no'] + '<span class="sr">%s</span>' % no
+        if v in SHORT[lang]: return val(*SHORT[lang][v])
         head = re.split(r'\s\(|\.\s|,\s', v, maxsplit=1)[0]
         return val(head.strip(), v[len(head):].lstrip(' (.,').replace(')', '').strip())
     out = []
     for idx, icon in PLAT_ROWS:
         r = rows[idx]
-        out.append([rowhead(icon, r[0])] + [cell(r[c]) for c in cols])
+        out.append([rowhead(icon, LABEL[lang].get(r[0], r[0]))] + [cell(r[c]) for c in cols])
     return out
 
 T = {
