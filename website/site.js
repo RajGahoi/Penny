@@ -342,3 +342,25 @@ addEventListener("scroll", () => {
 backToTop.hidden = scrollY < 500;
 if (scrollCue) scrollCue.hidden = scrollY > 360;
 backToTop.addEventListener("click", () => scrollTo({ top: 0, behavior: a11yRoot.classList.contains("motion-off") ? "auto" : "smooth" }));
+
+// Reading progress along the top edge, and the flag that retires the hero's scroll invitation.
+const progress = Object.assign(document.createElement("div"), { className: "scroll-progress" });
+progress.setAttribute("aria-hidden", "true");
+document.body.append(progress);
+let progressQueued = false;
+const paintProgress = () => {
+  progressQueued = false;
+  const max = document.documentElement.scrollHeight - innerHeight;
+  progress.style.setProperty("--scroll", String(max > 0 ? Math.min(1, scrollY / max) : 0));
+  document.documentElement.classList.toggle("has-scrolled", scrollY > 80);
+};
+addEventListener(
+  "scroll",
+  () => {
+    if (progressQueued) return;
+    progressQueued = true;
+    requestAnimationFrame(paintProgress);
+  },
+  { passive: true },
+);
+paintProgress();

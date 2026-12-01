@@ -3444,3 +3444,33 @@ span.brand-badge { background: var(--ink-strong); color: var(--paper); border-co
 .more-links a { display: inline-flex; align-items: center; min-block-size: 24px; }
 .home .demo-pause, .demo-pause { box-sizing: border-box; inline-size: 28px; block-size: 28px; min-inline-size: 28px; min-block-size: 28px; padding: 0; }
 @media (max-width: 760px) { .tech-path { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .tech-path > li + li::before, .tech-path > li + li::after { content: none; } .tech-path > li { counter-increment: step; } .tech-path > li span::before { content: counter(step) ". "; } }
+
+/* ───────── Scroll: an invitation in the hero, and a progress line while reading ───────── */
+.scroll-progress { position: fixed; z-index: 95; inset: 0 0 auto; block-size: 3px; pointer-events: none; background: linear-gradient(90deg, light-dark(#1657ff, #7fb0ff), light-dark(#0e7490, #67e8f9)); transform-origin: 0 50%; scale: var(--scroll, 0) 1; }
+:dir(rtl) .scroll-progress { transform-origin: 100% 50%; }
+@media (forced-colors: active) { .scroll-progress { background: Highlight; } }
+
+.scroll-cue, .home .scroll-cue { display: inline-flex; align-items: center; gap: 8px; position: fixed; z-index: 30; inset: auto auto max(18px, env(safe-area-inset-bottom)) 50%; translate: -50% 0; inline-size: auto; width: auto; block-size: auto; height: auto; min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 99px; background: var(--raised); color: var(--ink-strong); font-size: .95rem; font-weight: 500; text-decoration: none; box-shadow: 0 14px 34px -18px color-mix(in srgb, var(--ink) 60%, transparent); transition: opacity 200ms ease-out, translate 200ms ease-out; }
+.scroll-cue span { position: static; inline-size: auto; width: auto; block-size: auto; height: auto; overflow: visible; clip-path: none; white-space: nowrap; }
+.scroll-cue svg { inline-size: 18px; block-size: 18px; color: currentColor; }
+.has-scrolled .scroll-cue { opacity: 0; translate: -50% 12px; pointer-events: none; visibility: hidden; transition: opacity 200ms ease-out, translate 200ms ease-out, visibility 0s 200ms; }
+@media (max-width: 760px) { .scroll-cue, .home .scroll-cue { display: inline-flex; min-height: 40px; padding: 0 14px; font-size: .88rem; } }
+@media (prefers-reduced-motion: reduce) { .scroll-cue, .has-scrolled .scroll-cue { transition: none; } }
+
+/* Legal pages: links beside the brand, preferences at the far end. */
+.nav > .wrap:has(> .brand) .nav-links.legal-links { margin-inline-start: 18px; gap: 4px 18px; flex-wrap: wrap; }
+.nav > .wrap:has(> .brand) .legal-prefs { margin-inline-start: auto; }
+
+/* Technical section: the sync steps, the boundary, and what is still open. */
+.tech-steps { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; counter-reset: step; border: 1px solid var(--line); border-radius: var(--radius-m); overflow: clip; background: var(--surface); }
+.tech-steps > li { counter-increment: step; display: grid; grid-template-columns: 2.2rem minmax(9rem, .24fr) minmax(0, 1fr); align-items: baseline; gap: 4px 16px; padding: 14px 24px; }
+.tech-steps > li + li { border-block-start: 1px solid var(--line); }
+.tech-steps > li::before { content: counter(step); font: 600 .82rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--ink-2); }
+.tech-steps h4, .tech-facts h4 { margin: 0; font-size: 1rem; font-weight: 600; color: var(--ink-strong); }
+.tech-steps p, .tech-facts p { margin: 0; color: var(--ink); line-height: 1.7; }
+.tech-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.tech-facts > li { display: grid; gap: 6px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.tech-open { display: grid; gap: 10px; margin: 0; padding: 16px 20px; list-style: none; border: 1px dashed var(--line-strong); border-radius: 16px; }
+.tech-open li { position: relative; padding-inline-start: 18px; color: var(--ink); line-height: 1.7; }
+.tech-open li::before { content: ""; position: absolute; inset-inline-start: 0; inset-block-start: .7em; inline-size: 7px; block-size: 7px; border: 1.5px solid var(--ink-2); border-radius: 50%; }
+@media (max-width: 760px) { .tech-steps > li { grid-template-columns: 1.8rem minmax(0, 1fr); padding: 14px 16px; } .tech-steps p { grid-column: 1 / -1; } .tech-facts { grid-template-columns: 1fr; } }
