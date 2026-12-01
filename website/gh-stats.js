@@ -1,4 +1,4 @@
-// Live GitHub numbers (stars, total installer downloads, latest version) for every [data-gh-stats] box on the page.
+// Live GitHub numbers (stars, total release downloads, counted like the README badge, latest version) for every [data-gh-stats] box on the page.
 // Cached for an hour per visitor (GitHub allows 60 unauthenticated calls an hour); hidden if GitHub can't be reached.
 const REPO = "Sergey-Bar/Penny";
 const KEY = "penny-gh-stats";
@@ -16,7 +16,7 @@ async function load() {
   const stats = {
     at: Date.now(),
     stars: repo.stargazers_count,
-    downloads: releases.reduce((s, r) => s + r.assets.filter((a) => !/sha256sums/i.test(a.name)).reduce((t, a) => t + a.download_count, 0), 0),
+    downloads: releases.reduce((s, r) => s + r.assets.reduce((t, a) => t + a.download_count, 0), 0),
     version: releases.find((r) => !r.draft && !r.prerelease)?.tag_name ?? null,
   };
   try { sessionStorage.setItem(KEY, JSON.stringify(stats)); } catch {}
