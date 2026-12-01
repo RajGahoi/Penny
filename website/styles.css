@@ -3517,7 +3517,7 @@ span.brand-badge { background: var(--ink-strong); color: var(--paper); border-co
 .pip-field input[type="range"] { inline-size: 100%; accent-color: var(--accent); }
 .pip-ends { display: flex; justify-content: space-between; }
 .pip-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
-.pip-swatch { inline-size: 28px; block-size: 28px; padding: 0; border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 50%; background: var(--accent); cursor: pointer; }
+.pip-swatch { inline-size: 28px; block-size: 28px; padding: 0; border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 50%; background: var(--link); cursor: pointer; }
 .pip-swatch[aria-checked="true"] { outline: 2px solid var(--ink-strong); outline-offset: 2px; }
 .pip-other { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 400; color: var(--ink); }
 .pip-color { inline-size: 32px; block-size: 32px; padding: 0; border: 1px solid var(--line-strong); border-radius: 8px; background: none; cursor: pointer; }
@@ -3532,3 +3532,11 @@ span.brand-badge { background: var(--ink-strong); color: var(--paper); border-co
 .pref-pop .lang-switch :is(a, button), .pref-pop .theme button { min-height: 40px; height: auto; color: var(--ink); font-size: 0.95rem; font-weight: 500; }
 .pref-pop .theme button::after { font-size: inherit; font-weight: inherit; }
 .pref-pop .lang-switch :is(a, button)[aria-current]::after { font-weight: 500; }
+
+/* The scroll invitation is a bare arrow that dips; its words stay for screen readers. It leaves on the first scroll. */
+.scroll-cue, .home .scroll-cue { justify-content: center; inline-size: 44px; block-size: 44px; min-height: 44px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--ink-strong); }
+.scroll-cue span { position: absolute; inline-size: 1px; block-size: 1px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.scroll-cue svg { inline-size: 30px; block-size: 30px; animation: none; }
+@keyframes scroll-dip { 0%, 100% { translate: 0 -4px; opacity: .55; } 50% { translate: 0 6px; opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) { :root:not(.motion-off) .scroll-cue svg { animation: scroll-dip 1.6s ease-in-out infinite; } }
+@media (max-width: 760px) { .scroll-cue, .home .scroll-cue { min-height: 44px; padding: 0; } }

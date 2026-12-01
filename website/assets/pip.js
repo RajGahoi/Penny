@@ -55,7 +55,7 @@ if (store(sessionStorage, HIDE) !== "1") {
   const T = he
     ? {
         fallback: "פיפ", label: (n) => `${n}, חיית המחמד של האפליקציה. לחיצה פותחת אותו`, hide: "להסתיר", custom: "להתאים אישית",
-        title: (n) => `להתאים את ${n}`, close: "סגירה", name: "שם", color: "צבע", theme: "צבע האתר", other: "צבע אחר", size: "גודל",
+        title: (n) => `להתאים את ${n}`, close: "סגירה", name: "שם", color: "צבע", theme: "כחול, ברירת המחדל", other: "צבע אחר", size: "גודל",
         sizes: { s: "קטן", m: "בינוני", l: "גדול" }, look: "מראה", plain: "חלק", lookHint: "מראה מיוחד נטען בפעם הראשונה שבוחרים בו.",
         head: "צורת הראש", square: "מרובע", round: "עגול", reset: "איפוס",
         play: "לחיצה כפולה מסובבת לו את העיניים, לחיצה ארוכה במרכז מכווצת אותו, ואפשר למשוך לו באנטנה.",
@@ -68,7 +68,7 @@ if (store(sessionStorage, HIDE) !== "1") {
       }
     : {
         fallback: "Pip", label: (n) => `${n}, the app's pet. Click to open`, hide: "Hide", custom: "Customize",
-        title: (n) => `Customize ${n}`, close: "Close", name: "Name", color: "Color", theme: "Site color", other: "Other color", size: "Size",
+        title: (n) => `Customize ${n}`, close: "Close", name: "Name", color: "Color", theme: "Blue, the default", other: "Other color", size: "Size",
         sizes: { s: "Small", m: "Medium", l: "Large" }, look: "Look", plain: "Plain", lookHint: "A special look loads the first time you pick one.",
         head: "Head shape", square: "Square", round: "Round", reset: "Reset",
         play: "Double-click to spin its eyes, press and hold its middle to squeeze it, and pull its antenna.",
@@ -83,15 +83,10 @@ if (store(sessionStorage, HIDE) !== "1") {
   let pet = load();
   const name = () => pet.name || T.fallback;
   const still = () => root.classList.contains("motion-off") || matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // The face paints its colour as an SVG fill, so it needs a resolved colour, not a CSS variable.
-  // Black on a light page and white on a dark one, like the site's own buttons.
-  const ink = () => {
-    const probe = Object.assign(document.createElement("i"), { style: "color: var(--accent)" });
-    document.body.append(probe);
-    const [r, g, b] = getComputedStyle(probe).color.match(/[\d.]+/g).map(Number);
-    probe.remove();
-    return "#" + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
-  };
+  // Pip's own blue unless another colour is picked: it reads on the light page and on the dark one.
+  // A fixed value, not a CSS variable: the face paints its colour as an SVG fill, and the home page turns --link to ink.
+  const BLUE = "#2f6bff";
+  const ink = () => BLUE;
   const el = (tag, props, ...kids) => {
     const node = Object.assign(document.createElement(tag), props);
     node.append(...kids);
@@ -125,7 +120,7 @@ if (store(sessionStorage, HIDE) !== "1") {
     b.dataset.color = value;
     b.setAttribute("role", "radio");
     b.setAttribute("aria-label", label);
-    if (value) b.style.background = value;
+    b.style.background = value || BLUE;
     return b;
   };
   swatches.append(swatch("", T.theme), ...COLORS.map(([hex, h, e]) => swatch(hex, he ? h : e)));
@@ -192,7 +187,7 @@ if (store(sessionStorage, HIDE) !== "1") {
     btn.setAttribute("aria-label", T.label(name()));
     heading.textContent = T.title(name());
     if (document.activeElement !== nameInput) nameInput.value = pet.name;
-    custom.value = pet.color || "#0a84ff";
+    custom.value = pet.color || BLUE;
     look.value = pet.skin;
     head.value = String(pet.roundness ?? 50);
     for (const b of swatches.children) b.setAttribute("aria-checked", String(b.dataset.color === pet.color));
@@ -318,6 +313,26 @@ if (store(sessionStorage, HIDE) !== "1") {
       void face.input?.(false);
     }, 1500);
   });
+  // Scrolling: a new mood for every screenful read, in turn, and a happy one at the end of the page.
+  const MOODS = ["inspect", "affirm", "surprise", "love", "wary", "random", "success"];
+  let lastY = scrollY;
+  let travelled = 0;
+  let mood = 0;
+  let atEnd = false;
+  window.addEventListener(
+    "scroll",
+    () => {
+      travelled += Math.abs(scrollY - lastY);
+      lastY = scrollY;
+      const end = scrollY + innerHeight >= root.scrollHeight - 40;
+      if (end && !atEnd) react("success", 3200);
+      else if (travelled > innerHeight * 0.8 && !end) react(MOODS[mood++ % MOODS.length]);
+      else return void (atEnd = end);
+      atEnd = end;
+      travelled = 0;
+    },
+    { passive: true },
+  );
   // A minute with no pointer, key or scroll: bored glances, until something happens again.
   let idle;
   const arm = () => {
