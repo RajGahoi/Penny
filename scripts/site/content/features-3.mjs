@@ -33,7 +33,7 @@ const pages = [
         },
         {
           h: "קורא דפי חשבון",
-          p: `מדביקים דף חשבון, קבלה או הודעה, או מעלים PDF או צילום, וספק ה-AI שבחרתם מוציא מהם את התנועות. <a href="feature-import-files.html">עוד על ייבוא</a>.`,
+          p: `מדביקים טקסט של דף חשבון, קבלה או הודעה. ב-PDF Penny מחלצת מקומית שכבת טקסט ושולחת אותה ל-AI; קריאת תמונה זמינה רק ב-Claude או OpenAI, ו-PDF סרוק ללא שכבת טקסט אינו נתמך. <a href="feature-import-files.html">עוד על ייבוא</a>.`,
         },
         {
           h: "שרת MCP לסוכני AI",
@@ -96,7 +96,7 @@ const pages = [
         },
         {
           h: "It reads statements",
-          p: `Paste a statement, a receipt or a message, or upload a PDF or a photo, and the AI provider you chose pulls out the transactions. <a href="feature-import-files.html">More on importing</a>.`,
+          p: `Paste statement, receipt or message text. Penny extracts text locally from text-based PDFs and sends that text to AI; direct image reading is available only with Claude or OpenAI, and scanned PDFs without a text layer are not supported. <a href="feature-import-files.html">More on importing</a>.`,
         },
         {
           h: "An MCP server for AI assistants",
@@ -443,7 +443,7 @@ const pages = [
       know: [
         "פרופילים הם לבני אותו בית ורואים את אותם נתונים. להפרדה עם כניסה והרשאות יש סביבות עבודה.",
         "האפליקציה בעברית ובאנגלית, עם פריסה מלאה מימין לשמאל.",
-        'הצהרת הנגישות נכתבה בהתאם לת"י 5568 ו-WCAG 2.2 AA.',
+        "הצהרת הנגישות מפרטת את מה שנבדק, את המגבלות הידועות ואת היעד שלנו ל-WCAG 2.2 AA.",
       ],
       faq: [
         [
@@ -504,7 +504,7 @@ const pages = [
       know: [
         "Profiles are for people in the same home and see the same data. For separation with sign-in and permissions there are workspaces.",
         "The app is in Hebrew and English, with a full right-to-left layout.",
-        "The accessibility statement is written in line with IS 5568 and WCAG 2.2 AA.",
+        "The accessibility statement explains what has been checked, known limits, and our WCAG 2.2 AA target.",
       ],
       faq: [
         [

@@ -2,6 +2,10 @@
 // Without this file the page is complete, and reduced motion leaves everything visible.
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const storedMotionOff = () => {
+  try { return localStorage.getItem("penny.site.motion") === "off"; }
+  catch { return false; }
+};
 const hero = document.querySelector(".hero");
 const groups = [...document.querySelectorAll("[data-reveal]")];
 
@@ -16,8 +20,9 @@ const showAll = () => {
 };
 
 const paint = () => {
-  root.classList.toggle("motion-off", reduced.matches);
-  if (reduced.matches) showAll();
+  const motionOff = reduced.matches || storedMotionOff();
+  root.classList.toggle("motion-off", motionOff);
+  if (motionOff) showAll();
 };
 
 paint();

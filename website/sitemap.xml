@@ -368,4 +368,14 @@
     <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/help.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/help.html"/>
   </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/faq.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/faq.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/faq.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/faq.html"/>
+  </url>
 </urlset>

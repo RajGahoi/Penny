@@ -42,13 +42,14 @@ if (vault) {
   const cashArea = cashChart.querySelector(".vault-chart-area");
   const baseline = cashChart.querySelector("[data-vault-baseline]");
   const scenario = vault.querySelector("[data-vault-scenario]");
-  const expenseInput = scenario.querySelector("input");
   const expenseValue = scenario.querySelector("[data-vault-expense-value]");
-  const expenseStatus = scenario.querySelector("[data-vault-expense-status]");
+  const expenseTrack = scenario.querySelector("[data-expense-track]");
+  const expenseStep = 250;
+  const expenseMaximum = 5000;
   let cashValues;
   let finishScene;
   let sceneVisible = !("IntersectionObserver" in window);
-  let expenseTouched = false;
+  let extraExpense = 0;
   let autoExpenseActive = false;
   let autoExpenseToken = 0;
 
@@ -58,14 +59,14 @@ if (vault) {
   }
 
   function paintForecast(cash, bill) {
-    const expense = Number(expenseInput.value);
+    const expense = extraExpense;
     const balance = cash - bill - expense;
     const value = money(balance);
     for (const element of metrics.forecast) {
       element.textContent = value;
       element.toggleAttribute("data-negative", balance < 0);
     }
-    const unit = 38 / (bill + Number(expenseInput.max));
+    const unit = 38 / (bill + expenseMaximum);
     const afterBill = (16 + unit * bill).toFixed(2);
     const afterExpense = (16 + unit * (bill + expense)).toFixed(2);
     const start = `M0 16H76C90 16 99 ${afterBill} 112 ${afterBill}`;
@@ -78,12 +79,15 @@ if (vault) {
   }
 
   function setExpense(value) {
-    expenseInput.value = String(value);
-    expenseInput.dispatchEvent(new Event("input", { bubbles: true }));
+    extraExpense = Math.max(0, Math.min(expenseMaximum, Math.round(value / expenseStep) * expenseStep));
+    expenseValue.textContent = money(extraExpense);
+    expenseTrack.style.setProperty("--expense-progress", `${(extraExpense / expenseMaximum) * 100}%`);
+    vault.classList.toggle("has-vault-scenario", extraExpense > 0);
+    if (cashValues) paintForecast(...cashValues);
   }
 
   function canAnimateExpense() {
-    return sceneVisible && !document.hidden && !reduced.matches && !expenseTouched &&
+    return sceneVisible && !document.hidden && !reduced.matches &&
       !document.documentElement.classList.contains("motion-off");
   }
 
@@ -94,13 +98,12 @@ if (vault) {
   function animateExpense(from, to, duration, token) {
     return new Promise((resolve) => {
       const start = performance.now();
-      const step = Number(expenseInput.step) || 250;
       function frame(now) {
         if (token !== autoExpenseToken || !canAnimateExpense()) return resolve(false);
         const progress = Math.min(1, (now - start) / duration);
         const eased = progress * progress * (3 - 2 * progress);
-        const value = Math.round((from + (to - from) * eased) / step) * step;
-        if (value !== Number(expenseInput.value)) setExpense(value);
+        const value = Math.round((from + (to - from) * eased) / expenseStep) * expenseStep;
+        if (value !== extraExpense) setExpense(value);
         if (progress === 1) return resolve(true);
         requestAnimationFrame(frame);
       }
@@ -109,13 +112,12 @@ if (vault) {
   }
 
   async function runExpenseDemo(token) {
-    const minimum = Number(expenseInput.min) || 0;
-    const step = Number(expenseInput.step) || 250;
-    const steps = Math.floor((Number(expenseInput.max) - minimum) / step);
+    const minimum = 0;
+    const steps = Math.floor((expenseMaximum - minimum) / expenseStep);
     while (token === autoExpenseToken && canAnimateExpense()) {
       if (!(await waitForExpense(700 + Math.random() * 500, token))) break;
-      const next = minimum + (1 + Math.floor(Math.random() * steps)) * step;
-      if (!(await animateExpense(Number(expenseInput.value), next, 900, token))) break;
+      const next = minimum + (1 + Math.floor(Math.random() * steps)) * expenseStep;
+      if (!(await animateExpense(extraExpense, next, 900, token))) break;
       if (!(await waitForExpense(850 + Math.random() * 450, token))) break;
       if (!(await animateExpense(next, minimum, 760, token))) break;
       if (!(await waitForExpense(750 + Math.random() * 650, token))) break;
@@ -135,7 +137,7 @@ if (vault) {
       autoExpenseActive = false;
       autoExpenseToken++;
       vault.classList.remove("is-expense-auto");
-      if (!expenseTouched && Number(expenseInput.value)) setExpense(0);
+      if (extraExpense) setExpense(0);
     }
   }
 
@@ -221,27 +223,9 @@ if (vault) {
   paintTitle(scenes[index]);
   paintValues(scenes[index].slice(4));
   scenario.hidden = false;
-  expenseInput.addEventListener("input", () => {
-    finishScene?.();
-    const expense = Number(expenseInput.value);
-    const label = money(expense);
-    expenseValue.textContent = label;
-    expenseInput.setAttribute("aria-valuetext", label);
-    vault.classList.toggle("has-vault-scenario", expense > 0);
-    paintForecast(...cashValues);
-  });
-  expenseInput.addEventListener("change", () => {
-    expenseStatus.textContent = expenseStatus.dataset.prefix + " " + paintForecast(...cashValues);
-  });
-  expenseInput.addEventListener("focus", () => {
-    expenseTouched = true;
-    syncExpenseDemo();
-  }, { once: true });
-  expenseInput.addEventListener("pointerdown", () => {
-    expenseTouched = true;
-    syncExpenseDemo();
-  }, { once: true });
+  setExpense(0);
   document.addEventListener("visibilitychange", syncExpenseDemo);
+  document.addEventListener("penny:motion-change", syncExpenseDemo);
   reduced.addEventListener("change", syncExpenseDemo);
   syncExpenseDemo();
 

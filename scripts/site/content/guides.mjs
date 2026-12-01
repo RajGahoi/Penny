@@ -18,10 +18,10 @@ const pages = [
         },
         {
           h: "מכינים את החשבון בבנק",
-          p: "הסנכרון האוטומטי נכנס לאתר הבנק עם שם המשתמש והסיסמה שלכם, ולכן צריך שהכניסה לאתר תעבוד בלי אימות דו-שלבי.",
+          p: "סנכרון מאתר הבנק משתמש בפרטי החשבון שלכם. Penny יכולה לבקש קוד חד־פעמי בחיבורים נתמכים, והדרך משתנה בין בנקים.",
           list: [
-            "מכבים אימות דו-שלבי בכניסה לאתר הבנק או חברת האשראי",
-            "וואן זירו הוא היוצא מהכלל: הוא שולח קוד SMS חד-פעמי בסנכרון הראשון",
+            "אל תכבו אימות דו-שלבי כדי לחבר את Penny",
+            "בדקו אם החשבון זמין דרך בנקאות פתוחה, או ייבאו קובץ תנועות במקום",
             "מוודאים ש-Chrome או Edge מותקן במחשב. הסנכרון משתמש בו",
           ],
         },
@@ -81,10 +81,10 @@ const pages = [
         },
         {
           h: "Get the bank account ready",
-          p: "Automatic sync signs in to the bank's website with your username and password, so signing in there has to work without two-factor authentication.",
+          p: "Bank-website sync uses your account details. Penny can request a one-time code on supported connections; the process varies by bank.",
           list: [
-            "Turn off two-factor sign-in on the bank's or card company's website",
-            "One Zero is the exception: it sends a one-time SMS code on the first sync",
+            "Do not turn off two-factor authentication to connect Penny",
+            "Check whether open banking supports your account, or import a statement file instead",
             "Make sure Chrome or Edge is installed. Sync uses it",
           ],
         },
@@ -402,7 +402,7 @@ const pages = [
       sections: [
         {
           h: "משיגים את הדוח התקופתי",
-          p: "מבקשים מסוכן הביטוח או מהיועץ את הדוח התקופתי: פנסיה, קרן השתלמות, קופת גמל והביטוחים שבהם. זה לא דוח המסלקה הפנסיונית, ש-Penny עדיין לא קוראת.",
+          p: "מבקשים מסוכן הביטוח או מהיועץ את הדוח התקופתי: פנסיה, קרן השתלמות, קופת גמל והביטוחים שבהם. זה דוח שונה מדוח המסלקה: Penny מייבאת דוח סוכן כ-JSON ולא קוראת ישירות את דוח המסלקה.",
         },
         {
           h: "ממירים אותו ל-JSON",
@@ -437,7 +437,7 @@ const pages = [
       ],
       know: [
         "הייבוא נבדק מול הסיכום של הדוח עצמו: אם סכום המוצרים לא מתאים לסך החיסכון, הקובץ נדחה ושום דבר לא נכנס.",
-        "קריאה אוטומטית של דוח המסלקה הפנסיונית עדיין בתוכנית העבודה. בינתיים יש במחשבונים מדריך לקריאת הדוח.",
+        "Penny לא מייבאת ישירות דוח מהמסלקה הפנסיונית. אפשר לייבא דוח סוכן כקובץ JSON; יש מדריך נפרד לקריאת דוח המסלקה.",
         "ההשוואה לשוק היא הערכה, לא ייעוץ פנסיוני.",
         "הקובץ נקרא ונשמר על המחשב שלכם, ושום דבר ממנו לא יוצא החוצה.",
       ],
@@ -465,7 +465,7 @@ const pages = [
       sections: [
         {
           h: "Get the periodic report",
-          p: "Ask your insurance agent or advisor for the periodic report: pension, study fund, provident fund and the insurance in them. This is not the pension clearing-house report, which Penny doesn't read yet.",
+          p: "Ask your insurance agent or advisor for the periodic report: pension, study fund, provident fund and the insurance in them. This differs from the pension clearing-house report: Penny imports an agent's report as JSON, but does not read clearing-house reports directly.",
         },
         {
           h: "Turn it into JSON",
@@ -500,7 +500,7 @@ const pages = [
       ],
       know: [
         "The import is checked against the report's own summary: if the products don't add up to the total savings, the file is refused and nothing is imported.",
-        "Reading the pension clearing-house report automatically is still on the roadmap. For now the calculators include a guide to reading it.",
+        "Penny does not import pension clearing-house reports directly. You can import an agent's report as JSON; a separate guide explains how to read a clearing-house report.",
         "The comparison with the market is an estimate, not pension advice.",
         "The file is read and stored on your computer, and none of it leaves.",
       ],

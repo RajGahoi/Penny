@@ -38,7 +38,7 @@ const pages = [
         },
         {
           h: "בנקאות פתוחה במקום סיסמה",
-          p: "אפשר לקרוא את החשבונות דרך ממשק הבנקאות הפתוחה (XS2A) של הבנק או של צובר מידע, עם אסימון גישה במקום סיסמת הבנק. החיבור יושב באותה רשימה עם כל השאר.",
+          p: "אם קיבלתם מהבנק או מצובר המידע שלכם פרטי XS2A — כתובת API ואסימון גישה אחרי מתן הסכמה — אפשר להזין אותם ב-Penny. כרגע אין חיבור מובנה ל-Open-Finance.ai; Penny לא מנפיקה הסכמה ולא מספקת את האסימון.",
         },
         {
           h: "שום דבר לא נספר פעמיים",
@@ -47,7 +47,7 @@ const pages = [
       ],
       know: [
         "הסנכרון האוטומטי בבטא: בנק יכול לשנות את האתר שלו ולשבור חיבור עד שמתקנים. ייבוא מקובץ עובד תמיד.",
-        "לסנכרון אוטומטי צריך לכבות אימות דו-שלבי בכניסה לאתר הבנק (חוץ מוואן זירו).",
+        "תמיכה באימות דו-שלבי תלויה בבנק ובסוג החיבור. אל תכבו את ההגנה בחשבון: אם הסנכרון לא עובד איתה, אפשר לבדוק בנקאות פתוחה או לייבא קובץ תנועות.",
         "משיכת נתונים אוטומטית מאתר הבנק עלולה להפר את תנאי השימוש שלו. Penny נועדה לחשבונות שלכם בלבד.",
         "הסנכרון משתמש ב-Chrome או ב-Edge שכבר מותקן אצלכם, ורץ רק כשהמחשב דולק.",
       ],
@@ -98,7 +98,7 @@ const pages = [
         },
         {
           h: "Open banking instead of a password",
-          p: "Accounts can also be read through the bank's or an aggregator's open banking (XS2A) interface, with an access token in place of the bank password. The connection sits in the same list as the rest.",
+          p: "If your bank or aggregator gave you XS2A details — an API address and an access token after consent — you can enter them in Penny. There is no built-in Open-Finance.ai connection today; Penny does not issue consent or provide the token.",
         },
         {
           h: "Nothing is counted twice",
@@ -107,7 +107,7 @@ const pages = [
       ],
       know: [
         "Automatic sync is in beta: a bank can change its site and break a connection until it is fixed. Importing a file always works.",
-        "Automatic sync needs two-factor sign-in turned off on the bank's website (One Zero is the exception).",
+        "Two-factor support depends on the bank and connection type. Do not turn off your account's protection: if sync does not work with it, try open banking or import a statement file.",
         "Pulling data automatically from a bank's site may violate its terms of service. Penny is for your own accounts only.",
         "Sync uses the Chrome or Edge you already have, and runs only while the computer is on.",
       ],
@@ -138,7 +138,7 @@ const pages = [
     related: ["banks", "transactions", "ai"],
     he: {
       h1: "כל קובץ שהבנק מייצא, נכנס.",
-      desc: "ייבוא דפי חשבון ב-CSV וב-Excel, תיקייה שמייבאת לבד, גיליון חכם להדבקת טבלאות, ו-PDF או צילום שה-AI שלכם קורא. בלי כפילויות.",
+      desc: "ייבוא דפי חשבון ב-CSV וב-Excel, תיקייה שמייבאת לבד, גיליון חכם להדבקת טבלאות, וגם PDF עם שכבת טקסט או תמונה בתנאים המתאימים.",
       intro:
         "לחשבונות שאין להם סנכרון אוטומטי, לחודשים שהבנק כבר לא מציג, או למי שלא רוצה למסור סיסמה. ייבוא מקובץ עובד תמיד, גם כשבנק משנה את האתר שלו.",
       sections: [
@@ -163,7 +163,7 @@ const pages = [
         },
         {
           h: "PDF, צילום או טקסט",
-          p: "דף חשבון ב-PDF, צילום שלו, קבלה או הודעה: ספק ה-AI שבחרתם קורא אותם ומוציא מהם את התנועות.",
+          p: "אפשר להדביק טקסט של דף חשבון, קבלה או הודעה. ב-PDF, Penny מחלצת מקומית את שכבת הטקסט ושולחת אותה לספק ה-AI; תמונות נקראות ישירות רק עם Claude או OpenAI. קובץ PDF סרוק ללא שכבת טקסט לא נקרא.",
         },
         {
           h: "שום דבר לא נספר פעמיים",
@@ -178,7 +178,7 @@ const pages = [
       faq: [
         [
           "אילו סוגי קבצים אפשר לייבא?",
-          "CSV, ‏XLSX, וקובצי XLS כמו שרוב הבנקים מורידים. קובץ XLS בפורמט הישן של Excel צריך לשמור מחדש כ-XLSX או כ-CSV. טבלה אפשר גם להדביק ישר לגיליון החכם, ו-PDF או צילום נקראים בעזרת ספק ה-AI שבחרתם.",
+          "CSV ו-XLSX, וגם קובצי XLS שהם למעשה HTML; קובץ XLS בינארי ישן צריך לשמור מחדש כ-XLSX או CSV. אפשר גם להדביק טבלה. PDF עם שכבת טקסט נקרא מקומית לפני שהטקסט נשלח ל-AI; תמונה נקראת ישירות רק עם Claude או OpenAI. PDF סרוק ללא שכבת טקסט לא נתמך.",
         ],
         [
           "מה קורה אם ייבאתי את אותו קובץ פעמיים?",
@@ -190,13 +190,13 @@ const pages = [
         ],
         [
           "צריך AI בשביל לייבא?",
-          "לא. קובצי CSV ו-Excel והגיליון החכם עובדים בלי AI. רק קריאה של PDF, צילום או טקסט חופשי צריכה ספק AI.",
+          "ייבוא CSV, Excel, HTML וטבלה מודבקת עובד בלי AI. הפקת תנועות מטקסט או מ-PDF צריכה ספק AI; קריאת תמונה צריכה Claude או OpenAI. PDF סרוק ללא שכבת טקסט אינו נתמך.",
         ],
       ],
     },
     en: {
       h1: "Whatever your bank exports, comes in.",
-      desc: "Import CSV and Excel statements, a folder that imports on its own, a smart sheet for pasted tables, and PDFs or photos your AI reads. No duplicates.",
+      desc: "Import CSV and Excel statements, a folder that imports on its own, a smart sheet for pasted tables, and text-based PDFs or images where supported.",
       intro:
         "For accounts without automatic sync, for months the bank no longer shows, or if you'd rather not hand over a password. Importing a file always works, even when a bank changes its website.",
       sections: [
@@ -221,7 +221,7 @@ const pages = [
         },
         {
           h: "PDF, photo or text",
-          p: "A PDF statement, a photo of one, a receipt or a message: the AI provider you chose reads it and pulls out the transactions.",
+          p: "Paste statement, receipt or message text. Penny extracts text locally from a text-based PDF, then sends that text to your chosen AI provider. Only Claude and OpenAI can read images directly; scanned PDFs without a text layer are not supported.",
         },
         {
           h: "Nothing is counted twice",
@@ -236,7 +236,7 @@ const pages = [
       faq: [
         [
           "Which file types can I import?",
-          "CSV, XLSX, and XLS files as most banks download them. An XLS file in the old Excel format has to be re-saved as XLSX or CSV. A table can also be pasted straight into the smart sheet, and a PDF or photo is read with the AI provider you chose.",
+          "CSV and XLSX, plus XLS files that are really HTML; old binary XLS files need to be saved as XLSX or CSV. You can also paste a table. Text-based PDFs are extracted locally before the text goes to AI. Only Claude and OpenAI read images directly; scanned PDFs without a text layer are not supported.",
         ],
         [
           "What if I import the same file twice?",
@@ -248,7 +248,7 @@ const pages = [
         ],
         [
           "Do I need AI to import?",
-          "No. CSV and Excel files and the smart sheet work without AI. Only reading a PDF, a photo or free text needs an AI provider.",
+          "CSV, Excel, HTML and pasted tables work without AI. Turning pasted text or a text-based PDF into transactions needs an AI provider; direct image reading needs Claude or OpenAI. Scanned PDFs without a text layer are not supported.",
         ],
       ],
     },
@@ -429,7 +429,7 @@ const pages = [
       ],
       know: [
         "Penny לא קוראת קובצי PDF של דוח הסוכן. כל כלי שמוציא את הנתונים ל-JSON במבנה שבדוגמה מתאים.",
-        "קריאה אוטומטית של דוח המסלקה הפנסיונית עדיין בתוכנית העבודה. בינתיים יש באפליקציה מדריך לקריאת הדוח.",
+        "Penny לא מייבאת ישירות דוח מהמסלקה הפנסיונית. אפשר לייבא דוח סוכן כקובץ JSON, ויש מדריך נפרד לקריאת דוח המסלקה.",
         "המחשבונים נותנים הערכה, לא ייעוץ פנסיוני.",
         "הדוח נקרא ונשמר על המחשב שלכם, ושום דבר ממנו לא יוצא החוצה.",
       ],
@@ -444,7 +444,7 @@ const pages = [
         ],
         [
           "Penny קוראת את דוח המסלקה הפנסיונית?",
-          "עדיין לא. זה בתוכנית העבודה. היום אפשר לייבא את דוח הסוכן, ויש מדריך לקריאת דוח המסלקה.",
+          "לא. Penny מייבאת דוח סוכן כקובץ JSON, ולא קוראת ישירות דוח מהמסלקה. יש מדריך נפרד לקריאת דוח המסלקה.",
         ],
         [
           "זה ייעוץ פנסיוני?",
@@ -497,7 +497,7 @@ const pages = [
       ],
       know: [
         "Penny does not read PDF agent reports. Any tool that extracts the data to JSON in the example's shape works.",
-        "Reading the pension clearing-house report automatically is still on the roadmap. For now the app has a guide to reading it.",
+        "Penny does not import a pension clearing-house report directly. You can import an agent's report as JSON, and there is a separate guide to reading a clearing-house report.",
         "Calculators give estimates, not pension advice.",
         "The report is read and stored on your computer, and none of it leaves.",
       ],
@@ -512,7 +512,7 @@ const pages = [
         ],
         [
           "Does Penny read the pension clearing-house report?",
-          "Not yet. It is on the roadmap. Today you can import your agent's report, and there is a guide to reading the clearing-house one.",
+          "No. Penny imports an agent's report as JSON; it does not read a clearing-house report directly. There is a separate guide to reading that report.",
         ],
         [
           "Is this pension advice?",
