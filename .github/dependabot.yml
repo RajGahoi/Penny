@@ -1,5 +1,6 @@
 # Weekly dependency updates. Bank scrapers change often when banks change their sites, so they get their own group
 # and land first; everything else is grouped so the weekly PRs stay few.
+# Update policy: majors only. Minor and patch version updates are ignored; security updates are unaffected.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -10,17 +11,21 @@ updates:
     cooldown:
       default-days: 7
       semver-major-days: 14
-      semver-minor-days: 7
-      semver-patch-days: 3
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-minor
+          - version-update:semver-patch
     groups:
       bank-scrapers:
         patterns:
           ["israeli-bank-scrapers", "@sergienko4/israeli-bank-scrapers", "israeli-pension-scrapers"]
-      minor-and-patch:
-        update-types: [minor, patch]
-        exclude-patterns:
-          ["israeli-bank-scrapers", "@sergienko4/israeli-bank-scrapers", "israeli-pension-scrapers"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-minor
+          - version-update:semver-patch
