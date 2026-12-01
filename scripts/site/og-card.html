@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:Rubik;font-weight:300 900;src:url("../../website/assets/fonts/rubik-hebrew.woff2");unicode-range:U+0590-05FF,U+20AA}
+@font-face{font-family:Rubik;font-weight:300 900;src:url("../../website/assets/fonts/rubik-latin.woff2");unicode-range:U+0000-00FF,U+2000-206F}
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;overflow:hidden;font-family:Rubik,sans-serif;background:#fff;color:#0b0d14;display:flex;align-items:center;padding:0 48px;gap:24px;position:relative}
+.t{position:relative;z-index:2;flex:0 0 400px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:34px;margin-bottom:34px}
+.brand img{width:44px;height:44px}
+h1{font-size:54px;line-height:1.1;font-weight:800;margin-bottom:22px}
+p{font-size:23px;line-height:1.4;color:#4b5266}
+.pill{display:inline-block;margin-top:28px;background:#1d4ed8;color:#fff;border-radius:999px;padding:10px 22px;font-size:22px;font-weight:600}
+.s{flex:1;height:560px;display:flex;align-items:center;justify-content:center;min-width:0;margin-inline-end:-24px}
+.s img{width:100%;height:auto;max-height:100%;object-fit:contain}
+</style>
+<body id="b"><div class="t"><div class="brand"><img src="../../website/assets/favicon.svg">Penny</div>
+<h1 id="h"></h1><p id="p"></p><span class="pill" id="c"></span></div>
+<div class="s"><img id="i"></div>
+<script>
+const L=location.hash.slice(1)||'he';
+const T={he:["הכספת הפיננסית של הבית","כל החשבונות, החסכונות וההתחייבויות במקום אחד. חינם, קוד פתוח, על המחשב שלכם.","הורדה חינם"],
+en:["Your household’s financial vault","Every account, saving and obligation in one place. Free, open source, on your computer.","Free download"]}[L];
+document.documentElement.lang=L;document.documentElement.dir=L=='he'?'rtl':'ltr';
+h.textContent=T[0];p.textContent=T[1];c.textContent=T[2];i.src=`og/map-${L}.png`;
+</script>
