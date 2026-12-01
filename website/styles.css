@@ -3191,3 +3191,48 @@ span.row-logo { background: transparent; }
 .criteria-table :is(th, td).is-offer { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .criteria-table thead th.is-offer { box-shadow: inset 0 3px 0 var(--ink-strong); }
 .offer-source { margin: 0; max-inline-size: 78ch; color: var(--ink-2); font-size: .9rem; }
+
+/* ───────── Offers page, second pass: tabs instead of a long scroll, icons on every row ───────── */
+.offers-head { padding-block-end: 18px; }
+.offers { padding-block: 0 clamp(48px, 7vw, 88px); }
+.offer-tabs { position: sticky; inset-block-start: 84px; z-index: 5; margin-block: 0 22px; box-shadow: var(--lift); }
+.offer-tabs [role="tab"] { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.offer-tabs svg { inline-size: 18px; block-size: 18px; }
+.offer-panel { display: grid; gap: 18px; }
+.offer-panel[hidden] { display: none; }
+.offer-panel > * { min-inline-size: 0; }
+.offer-top { display: grid; grid-template-columns: minmax(280px, .44fr) minmax(0, 1fr); align-items: start; gap: clamp(16px, 3vw, 32px); }
+.offer-top > * { min-inline-size: 0; }
+.offer-top .offer-card, .offer-pair .offer-card { position: static; }
+.offer-brand { display: flex; align-items: center; gap: 12px; }
+.offer-brand h3 { margin: 0; }
+.brand-badge { display: grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: #15141a; font-weight: 750; font-size: .95rem; object-fit: contain; padding: 4px; }
+span.brand-badge { background: var(--ink-strong); color: var(--paper); border-color: transparent; padding: 0; }
+.offer-h { margin: 10px 0 0; font-size: clamp(1.25rem, 2vw, 1.6rem); line-height: 1.25; }
+.offer-compare h2 { font-size: clamp(1.25rem, 2vw, 1.6rem); }
+.plan-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+.plan-cards > li { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.plan-cards h4 { margin: 0; font-size: 1.15rem; color: var(--ink-strong); }
+.plan-cards p { margin: 6px 0 0; color: var(--ink-2); font-size: .92rem; line-height: 1.45; }
+.plan-cards .plan-price { color: var(--ink-strong); font-weight: 600; }
+.offer-details { margin-block-start: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.offer-details summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 8px 16px; font-weight: 650; cursor: pointer; }
+.offer-details summary::-webkit-details-marker { display: none; }
+.offer-details summary::after { content: "+"; font-size: 1.25rem; color: var(--ink-2); }
+.offer-details[open] summary::after { content: "−"; }
+.offer-details .partners-table { margin: 0; border: 0; border-block-start: 1px solid var(--line); border-radius: 0 0 14px 14px; }
+.criteria-table.marks-table table { min-inline-size: 560px; }
+.criteria-table.fees-table table { min-inline-size: 520px; table-layout: auto; }
+.criteria-table.fees-table tbody th { inline-size: auto; white-space: nowrap; }
+.criteria-table td { text-align: start; }
+.criteria-table.marks-table td, .criteria-table.marks-table thead th:not(:first-child) { text-align: center; }
+.crit { display: flex; align-items: flex-start; gap: 9px; }
+.crit svg { flex: none; inline-size: 18px; block-size: 18px; margin-block-start: 2px; color: var(--ink-2); }
+.mark { inline-size: 20px; block-size: 20px; vertical-align: middle; }
+.mark.yes { color: light-dark(#127a55, #5fd4a4); }
+.mark.no { color: light-dark(#b3261e, #ff8a80); }
+.mark.na { color: var(--line-strong); }
+.criteria-table td .mark + small { margin-block-start: 4px; }
+.criteria-table.fees-table tbody tr:first-child :is(th, td) { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+@media (max-width: 820px) { .offer-top { grid-template-columns: minmax(0, 1fr); } .offer-tabs { inset-block-start: 74px; } .offer-tabs [role="tab"] { padding-inline: 12px; font-size: .9rem; } }
+@media (max-width: 560px) { .offer-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); inline-size: 100%; border-radius: 16px; } .offer-tabs [role="tab"] { justify-content: center; padding-inline: 6px; border-radius: 12px; font-size: .86rem; } .offer-tabs svg { display: none; } }
