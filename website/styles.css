@@ -3527,3 +3527,8 @@ span.brand-badge { background: var(--ink-strong); color: var(--paper); border-co
 @media (hover: hover) { .pip-close:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); } }
 @media (prefers-reduced-motion: no-preference) { :root:not(.motion-off) :is(.pip-bubble, .pip-panel) { animation: menu-in 200ms ease-out; } }
 @media print { .pip-pet { display: none; } }
+
+/* The language and theme menus read like the other top bar menus: one size, one weight, one colour. */
+.pref-pop .lang-switch :is(a, button), .pref-pop .theme button { min-height: 40px; height: auto; color: var(--ink); font-size: 0.95rem; font-weight: 500; }
+.pref-pop .theme button::after { font-size: inherit; font-weight: inherit; }
+.pref-pop .lang-switch :is(a, button)[aria-current]::after { font-weight: 500; }
