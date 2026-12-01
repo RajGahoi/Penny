@@ -34,6 +34,23 @@ jobs:
           PENNY_UPDATE_CHECK: "0"
           PENNY_E2E_FAIL_ON_FLAKY: "1"
           PENNY_ROUTE_TIER: full
+      # A retry that only passed the second time is a flake, not a pass. The report is kept even
+      # when the budget fails, so the issue has evidence.
+      - run: npm run check:flake
+        if: always()
+      # Repeat the P0 gate three times: a race that survives one run usually does not survive three.
+      - name: Repeat P0 three times
+        if: always()
+        run: |
+          for run in 1 2 3; do
+            echo "P0 repetition $run"
+            npm run e2e:p0
+          done
+        env:
+          CI: "1"
+          PENNY_UPDATE_CHECK: "0"
+          PENNY_E2E_FAIL_ON_FLAKY: "1"
+          PENNY_E2E_SKIP_BUILD: "1"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -41,7 +58,24 @@ jobs:
           path: |
             test-results
             playwright-report
+            qa/reports/flake.json
           if-no-files-found: ignore
+
+  chaos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "1"
+      - run: npm run qa:chaos
 
   fuzz-deep:
     runs-on: ubuntu-latest

@@ -111,10 +111,10 @@ export default defineConfig({
         },
         "src/server/sync/lock.ts": { statements: 100, branches: 100, functions: 100, lines: 100 },
         "src/server/sync/orchestrator.ts": {
-          statements: 95,
-          branches: 85,
-          functions: 96,
-          lines: 96,
+          statements: 96,
+          branches: 88,
+          functions: 100,
+          lines: 97,
         },
         "src/server/sync/otp-bridge.ts": {
           statements: 100,
@@ -150,10 +150,23 @@ export default defineConfig({
         // measured ratchet for the new suite; raise them as tests grow (target 100/90).
         "src/lib/import/**": { statements: 82, branches: 75, functions: 85, lines: 85 },
         "src/lib/import/classify.ts": { statements: 83, branches: 81, functions: 100, lines: 82 },
-        "src/lib/import/categorize.ts": { statements: 77, branches: 71, functions: 73, lines: 82 },
-        "src/lib/import/dedupe.ts": { statements: 90, branches: 80, functions: 100, lines: 96 },
-        "src/lib/import/normalize.ts": { statements: 84, branches: 78, functions: 100, lines: 88 },
-        "src/lib/import/validate.ts": { statements: 90, branches: 92, functions: 100, lines: 90 },
+        "src/lib/import/categorize.ts": { statements: 82, branches: 77, functions: 80, lines: 87 },
+        "src/lib/import/dedupe.ts": { statements: 97, branches: 95, functions: 100, lines: 100 },
+        "src/lib/import/normalize.ts": { statements: 93, branches: 88, functions: 100, lines: 97 },
+        "src/lib/import/validate.ts": { statements: 91, branches: 94, functions: 100, lines: 92 },
+        // The provider adapters are small but decide where a key and a transaction are sent.
+        "src/server/ai/providers/openai.ts": {
+          statements: 100,
+          branches: 88,
+          functions: 100,
+          lines: 100,
+        },
+        "src/server/insights/fx-rates.ts": {
+          statements: 100,
+          branches: 77,
+          functions: 100,
+          lines: 100,
+        },
         "src/lib/category-keys.ts": { statements: 100, branches: 60, functions: 100, lines: 100 },
         "src/lib/merchant-dictionary.ts": {
           statements: 95,
@@ -174,7 +187,7 @@ export default defineConfig({
         // Keep the lower of the Linux and Windows numbers: CI runs both.
         "src/server/lib/encryption.ts": {
           statements: 100,
-          branches: 89,
+          branches: 88,
           functions: 100,
           lines: 100,
         },

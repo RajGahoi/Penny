@@ -16,7 +16,7 @@ test.describe("passkey unlock", () => {
     });
   });
 
-  test("register a passkey, lock, unlock with it; recovery code shown at setup", async ({
+  test("@p0 register a passkey, lock, unlock with it; recovery code shown at setup", async ({
     page,
   }) => {
     const cdp = await page.context().newCDPSession(page);
@@ -54,5 +54,36 @@ test.describe("passkey unlock", () => {
     await page.getByRole("button", { name: "פתיחה עם מפתח גישה" }).click();
     await expect(page).toHaveURL(/\/settings\/privacy/);
     await expect(page.getByText("מפתח גישה 1 (localhost)")).toBeVisible();
+  });
+
+  test("@p0 a wrong passphrase is refused and the recovery code opens the lock", async ({
+    page,
+  }) => {
+    await page.goto(`${BASE}/settings/privacy`);
+    await page.locator("#lock-secret").fill(PASS);
+    await page.getByRole("button", { name: "הפעלת נעילה" }).click();
+    const recovery = (await page.getByTestId("recovery-code").innerText()).trim();
+    expect(recovery).toMatch(/^[0-9A-Z]{5}(-[0-9A-Z]{5}){4}$/);
+
+    await page.evaluate(() =>
+      fetch("/api/lock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "lock" }),
+      }),
+    );
+    await page.goto(`${BASE}/settings/privacy`);
+    await expect(page).toHaveURL(/\/lock/);
+
+    await page.locator("#lock-secret").fill("not the passphrase");
+    await page.getByRole("button", { name: "פתיחה", exact: true }).click();
+    await expect(page.getByRole("alert")).toBeVisible();
+    // The lock backs off for a second after a wrong try before it accepts the recovery code.
+    await page.waitForTimeout(2200);
+
+    await page.locator("#lock-secret").fill(recovery);
+    await page.getByRole("button", { name: "פתיחה", exact: true }).click();
+    await expect(page).toHaveURL(/\/settings\/privacy/);
+    await expect(page.locator("#lock-current")).toBeVisible();
   });
 });

@@ -116,7 +116,7 @@ export function AccessPanel() {
               {tr("iHaveSavedMy")}
             </label>
           )}
-          <Button disabled={busy || (isSetup && !ack)}>
+          <Button type="submit" disabled={busy || (isSetup && !ack)}>
             {isSetup
               ? tr("createOwnerAndEnable")
               : isLogin

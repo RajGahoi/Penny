@@ -31,6 +31,9 @@
     "check:openapi:break": "node scripts/check-openapi-break.mjs",
     "check:test-focus": "node scripts/check-test-focus.mjs",
     "qa:seed-load": "node scripts/qa/seed-load.mjs",
+    "qa:profile-home": "node scripts/qa/profile-home.mjs",
+    "qa:chaos": "vitest run tests/chaos",
+    "check:flake": "node scripts/qa/flake-report.mjs",
     "setup": "node scripts/setup.mjs",
     "backup": "node scripts/backup.mjs",
     "restore:drill": "node scripts/restore-drill.mjs",
@@ -78,7 +81,9 @@
     "e2e:rest": "playwright test",
     "e2e:full": "playwright test",
     "test:e2e:full": "playwright test",
-    "test:a11y": "playwright test --project=a11y"
+    "test:a11y": "playwright test --project=a11y",
+    "visual": "node scripts/qa/visual.mjs",
+    "visual:update": "node scripts/qa/visual.mjs --update-snapshots"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.12.0",

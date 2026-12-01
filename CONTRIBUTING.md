@@ -41,9 +41,17 @@ npm run lint            # אפס אזהרות
 npm run format:check    # Prettier; לתיקון: npm run format
 npm test                # Vitest
 npm run knip            # קבצים, ייצואים ותלויות שלא בשימוש
+npm run test:components # React Testing Library + happy-dom + axe
+npm run test:fuzz       # property and fuzz tests
+npm run e2e:p0          # שער ה-P0; המסמך docs/qa/p0-flows.md
+npm run e2e             # E2E מלא לשינוי P0, ייבוא או auth
 ```
 
 </div>
+
+הפירמידה המלאה, הבעלים, כללי נתוני הבדיקה ומדיניות ה-flake נמצאים ב-[docs/testing.md](docs/testing.md).
+מפת מסעות ה-P0 נמצאת ב-[docs/qa/p0-flows.md](docs/qa/p0-flows.md); מסע כסף, נתונים או גישה חדש נרשם שם לפני שנכתב לו spec.
+נתיב חדש חייב להיות מוצהר ב-`tests/fixtures/route-policy.ts`; בדיקת המניפסט ומטריצת ההרשאות ייכשלו עד שיוצהר.
 
 כשרלוונטי גם: `npx playwright test` (בדיקות מקצה לקצה, לא חובה לשינוי קטן) ו-`npm run check:anonymity` (ראו בהמשך).
 

@@ -1,14 +1,22 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // PENNY_E2E_PORT: run beside another checkout's test server.
-const SHARED_STATE = /(profiles|passkey|a11y|onboarding|import-text)\.spec\.ts$/;
+// Specs that reset the household, change the lock or replace the database are kept out of the
+// stateless projects and run in an ordered chain after them.
+const SHARED_STATE = /(profiles|passkey|a11y|onboarding|import-text|backup|visual|auth)\.spec\.ts$/;
 const PORT = Number(process.env.PENNY_E2E_PORT ?? 3100);
 // npm sets the script name on every platform, so the tier does not depend on shell quoting.
 const SCRIPT = process.env.npm_lifecycle_event;
 // The second PR invocation runs immediately after the first built the same commit.
 const BUILD = process.env.PENNY_E2E_SKIP_BUILD === "1" ? "" : "npx next build && ";
+const chrome = process.env.CI ? undefined : "chrome";
 
 // Runs against a production server with its own empty data folder, so tests never touch your real database.
+// Project order is a dependency chain, not a preference:
+//   desktop/mobile/a11y (read-only) -> flows (onboarding) -> imports (text import) -> lock (changes
+//   the app lock) -> profiles (adds a second profile) -> backup (restores a whole database) ->
+//   visual (resets and seeds, skipped unless PENNY_VISUAL=1) -> auth (leaves app_users behind, so
+//   it must be last).
 export default defineConfig({
   testDir: "e2e",
   grep: SCRIPT === "e2e:p0" ? /@p0/ : undefined,
@@ -27,48 +35,79 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     // System Chrome, so no browser download is needed; CI can switch to bundled Chromium.
-    channel: process.env.CI ? undefined : "chrome",
+    channel: chrome,
     locale: "he-IL",
     // The app is Israel-time; the browser must agree, especially around midnight/weekends.
     timezoneId: "Asia/Jerusalem",
     trace: "retain-on-failure",
   },
-  // Tests that change shared data (a second profile, the app lock) run last and alone, so they
-  // can't send the other tests to the profile picker or the lock screen.
+  // Tests that change shared data (a second profile, the app lock, a restore or a user account)
+  // run last and alone, so they can't send the other tests to the profile picker or the lock screen.
   projects: [
     {
       name: "desktop",
       testIgnore: SHARED_STATE,
-      use: { ...devices["Desktop Chrome"], channel: process.env.CI ? undefined : "chrome" },
+      use: { ...devices["Desktop Chrome"], channel: chrome },
     },
     {
       name: "mobile",
       testIgnore: SHARED_STATE,
-      use: { ...devices["Pixel 7"], channel: process.env.CI ? undefined : "chrome" },
+      use: { ...devices["Pixel 7"], channel: chrome },
     },
     {
       name: "a11y",
       testMatch: /a11y\.spec\.ts$/,
-      use: { ...devices["Desktop Chrome"], channel: process.env.CI ? undefined : "chrome" },
+      use: { ...devices["Desktop Chrome"], channel: chrome },
     },
     {
-      // Onboarding and import reset household data, so they run after the stateless projects.
+      // Onboarding resets household data, so it runs after the stateless projects.
       name: "flows",
-      testMatch: /(onboarding|import-text)\.spec\.ts$/,
+      testMatch: /onboarding\.spec\.ts$/,
       dependencies: ["desktop", "mobile", "a11y"],
-      use: { ...devices["Desktop Chrome"], channel: process.env.CI ? undefined : "chrome" },
+      use: { ...devices["Desktop Chrome"], channel: chrome },
+    },
+    {
+      // A separate project, not a second file in `flows`: Playwright runs files in one project in
+      // parallel across workers. Import's beforeEach completes onboarding, which raced the
+      // first-run test's "welcome" write and sent / to /focus. The dependency serializes the files.
+      name: "imports",
+      testMatch: /import-text\.spec\.ts$/,
+      dependencies: ["flows"],
+      use: { ...devices["Desktop Chrome"], channel: chrome },
     },
     {
       name: "lock",
       testMatch: /passkey\.spec\.ts$/,
-      dependencies: ["desktop", "mobile", "a11y", "flows"],
-      use: { ...devices["Desktop Chrome"], channel: process.env.CI ? undefined : "chrome" },
+      dependencies: ["imports"],
+      use: { ...devices["Desktop Chrome"], channel: chrome },
     },
     {
       name: "profiles",
       testMatch: /profiles\.spec\.ts$/,
       dependencies: ["lock"],
-      use: { ...devices["Desktop Chrome"], channel: process.env.CI ? undefined : "chrome" },
+      use: { ...devices["Desktop Chrome"], channel: chrome },
+    },
+    {
+      // A restore replaces the database; nothing after it may depend on data made before it.
+      name: "backup",
+      testMatch: /backup\.spec\.ts$/,
+      dependencies: ["profiles"],
+      use: { ...devices["Desktop Chrome"], channel: chrome },
+    },
+    {
+      // Baselines are Linux-generated in the pinned Playwright image; the spec skips on a machine
+      // that has no baselines unless PENNY_VISUAL=1.
+      name: "visual",
+      testMatch: /visual\.spec\.ts$/,
+      dependencies: ["backup"],
+      use: { ...devices["Desktop Chrome"], channel: chrome },
+    },
+    {
+      // auth runs last because it leaves app_users behind; the next invocation deletes e2e/.data.
+      name: "auth",
+      testMatch: /auth\.spec\.ts$/,
+      dependencies: ["visual"],
+      use: { ...devices["Desktop Chrome"], channel: chrome },
     },
   ],
   webServer: {

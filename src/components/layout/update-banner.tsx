@@ -46,6 +46,7 @@ export function UpdateBanner() {
   return (
     <div
       role="status"
+      data-testid="update-banner"
       className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b bg-primary/10 px-4 py-2 text-footnote md:px-6"
     >
       <Download className="size-4 shrink-0 text-primary" aria-hidden />

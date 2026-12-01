@@ -6,8 +6,12 @@ a signed tag. No gate is waived for a release; a gate that cannot run blocks it.
 ## Before tagging
 
 - [ ] `npm run qa:all` is green on `main` and on the release commit.
-- [ ] `npm run e2e` is green in all projects, including `a11y`.
+- [ ] `npm run e2e:p0` is green for every journey in `docs/qa/p0-flows.md`, and `npm run e2e:rest`
+      passes in all other projects, including `a11y`.
+- [ ] `npm run visual` compares all 80 screenshots on the pinned Linux image with no unapproved
+      diff.
 - [ ] `npm run test:load` and `npm run check:perf` are green against the recorded baseline.
+- [ ] `npm run qa:chaos` passes and `npm run check:flake` is under 1% from the nightly report.
 - [ ] `npm run restore:drill` restores a fresh encrypted backup.
 - [ ] ZAP baseline and API scan report no High; every Medium has an owner and an expiry.
 - [ ] `npm run security:gate` and `dependency-review` are green.
@@ -24,8 +28,9 @@ The `gate` job of `release.yml` runs on the tag before any installer is built:
 1. `git merge-base --is-ancestor "$GITHUB_SHA" origin/main` proves the tag is on `main`.
 2. `npm ci --ignore-scripts` from the lockfile on Node 24.
 3. `npm run qa:all` and `npm run e2e` on the full tree, with the full route tier and the
-   no-flaky-retry policy.
+   no-flaky-retry policy. `check:flake` writes the report even when the gate fails.
 4. `npm run restore:drill` and `npm run security:gate`.
+5. The `visual` job compares all 80 screenshots in `mcr.microsoft.com/playwright:v1.64.1-noble`.
 
 Only then does the desktop matrix build:
 

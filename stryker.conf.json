@@ -15,7 +15,7 @@
   ],
   "coverageAnalysis": "perTest",
   "ignoreStatic": true,
-  "thresholds": { "high": 75, "low": 60, "break": 55 },
+  "thresholds": { "high": 78, "low": 65, "break": 64 },
   "reporters": ["clear-text", "progress", "html", "json"],
   "htmlReporter": { "fileName": "coverage/mutation/index.html" },
   "jsonReporter": { "fileName": "coverage/mutation/mutation.json" },

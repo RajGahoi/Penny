@@ -82,7 +82,10 @@ export function SideRail() {
             <span className="relative grid size-8 place-items-center">
               <Bell className="size-4" aria-hidden />
               {total > 0 && (
-                <span className="absolute -end-1 -top-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-4 text-primary-foreground tabular-nums">
+                <span
+                  data-testid="alert-badge"
+                  className="absolute -end-1 -top-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-4 text-primary-foreground tabular-nums"
+                >
                   {total > 9 ? "9+" : total}
                 </span>
               )}

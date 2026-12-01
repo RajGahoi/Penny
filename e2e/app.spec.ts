@@ -107,14 +107,16 @@ test.describe("money features", () => {
   // Shared data: one project is enough, and these run before the profiles test adds a second profile.
   test.skip(({ isMobile }) => isMobile, "shared data; desktop runs it");
 
-  test("money on the table explains an empty result instead of a blank card", async ({ page }) => {
+  test("@p0 money on the table explains an empty result instead of a blank card", async ({
+    page,
+  }) => {
     await page.goto("/optimizations");
     const card = page.getByRole("region", { name: "כסף על השולחן" });
     await expect(card).toBeVisible();
     await expect(card.getByText("לא מצאנו כרגע כסף שאפשר לחסוך")).toBeVisible();
   });
 
-  test("credit score: add, delete, undo", async ({ page }) => {
+  test("@p0 credit score: add, delete, undo", async ({ page }) => {
     await page.goto("/loans");
     const card = page.getByRole("region", { name: "דירוג אשראי" });
     await card.getByRole("button", { name: "הוספת דירוג" }).click();
@@ -127,7 +129,7 @@ test.describe("money features", () => {
     await expect(card.getByText("742").first()).toBeVisible();
   });
 
-  test("who owes me: a split shows per person, paid back can be undone", async ({
+  test("@p0 who owes me: a split shows per person, paid back can be undone", async ({
     page,
     request,
     baseURL,
@@ -166,7 +168,7 @@ test.describe("money features", () => {
     await expect(card.getByText("דנה")).toBeVisible();
   });
 
-  test("a split added from the transaction sheet saves with Enter, without submitting the sheet", async ({
+  test("@p0 a split added from the transaction sheet saves with Enter, without submitting the sheet", async ({
     page,
     request,
     baseURL,
@@ -190,7 +192,7 @@ test.describe("money features", () => {
     await expect(sheet).toBeVisible();
   });
 
-  test("clean-up sheet: add a vague description, remove it, undo", async ({ page }) => {
+  test("@p0 clean-up sheet: add a vague description, remove it, undo", async ({ page }) => {
     await page.goto("/transactions");
     await page.getByRole("button", { name: "ניקוי תנועות" }).first().click();
     const sheet = page.getByRole("dialog");
