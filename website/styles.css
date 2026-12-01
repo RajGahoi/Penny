@@ -3540,3 +3540,11 @@ span.brand-badge { background: var(--ink-strong); color: var(--paper); border-co
 @keyframes scroll-dip { 0%, 100% { translate: 0 -4px; opacity: .55; } 50% { translate: 0 6px; opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) { :root:not(.motion-off) .scroll-cue svg { animation: scroll-dip 1.6s ease-in-out infinite; } }
 @media (max-width: 760px) { .scroll-cue, .home .scroll-cue { min-height: 44px; padding: 0; } }
+
+/* Legal pages on a phone: the brand and the preferences share the first row, the links take the second. */
+@media (max-width: 760px) {
+  .nav > .wrap:has(> .legal-links) { flex-wrap: wrap; row-gap: 2px; padding-block: 8px; border-radius: 24px; }
+  .nav > .wrap:has(> .brand) .nav-links.legal-links { order: 3; flex-basis: 100%; margin-inline-start: 0; gap: 0 2px; }
+  .nav > .wrap:has(> .brand) .legal-prefs { margin-inline-start: auto; }
+  .legal-links .mega-mini .mega-pop { min-inline-size: 11rem; }
+}
