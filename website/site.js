@@ -364,3 +364,6 @@ addEventListener(
   { passive: true },
 );
 paintProgress();
+
+// Pip, the app's pet: fetched only once the page is idle, so it never competes with the content.
+(window.requestIdleCallback || setTimeout)(() => import(new URL("assets/pip.js?v=2", import.meta.url)).catch(() => {}));

@@ -203,7 +203,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       pageHead +
         (ld ? `<script type="application/ld+json">${jsonLd(ld)}</script>\n` : "") +
         `</head>\n<body>\n${bar}\n${NOTE}<main id="main">\n${body}</main>\n\n${footer}\n` +
-        `<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=0.5.0-63"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
+        `<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=0.5.0-65"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
     );
   };
   const crumbs = (parentHref, parent, here) =>
