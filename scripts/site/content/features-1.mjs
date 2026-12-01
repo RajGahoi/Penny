@@ -38,7 +38,7 @@ const pages = [
         },
         {
           h: "בנקאות פתוחה במקום סיסמה",
-          p: "אם קיבלתם מהבנק או מצובר המידע שלכם פרטי XS2A — כתובת API ואסימון גישה אחרי מתן הסכמה — אפשר להזין אותם ב-Penny. כרגע אין חיבור מובנה ל-Open-Finance.ai; Penny לא מנפיקה הסכמה ולא מספקת את האסימון.",
+          p: "אם קיבלתם מהבנק או מצובר המידע שלכם פרטי XS2A, כתובת API ואסימון גישה אחרי מתן הסכמה, אפשר להזין אותם ב-Penny. כרגע אין חיבור מובנה ל-Open-Finance.ai; Penny לא מנפיקה הסכמה ולא מספקת את האסימון.",
         },
         {
           h: "שום דבר לא נספר פעמיים",
@@ -98,7 +98,7 @@ const pages = [
         },
         {
           h: "Open banking instead of a password",
-          p: "If your bank or aggregator gave you XS2A details — an API address and an access token after consent — you can enter them in Penny. There is no built-in Open-Finance.ai connection today; Penny does not issue consent or provide the token.",
+          p: "If your bank or aggregator gave you XS2A details, an API address and an access token after consent, you can enter them in Penny. There is no built-in Open-Finance.ai connection today; Penny does not issue consent or provide the token.",
         },
         {
           h: "Nothing is counted twice",

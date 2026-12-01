@@ -3065,3 +3065,82 @@ footer .foot-cols a, .home main a:not(.btn, .shot, .os-download) { min-inline-si
   .home .ingest-rail-out::before, .home .ingest-rail-out::after { display: none; }
   .home .ingest-rail-out .ingest-flow-mobile { display: none; }
 }
+
+/* ───────── Links are ink, not blue ─────────
+   A link is told apart by its underline (or, for card links, its arrow and weight), so colour is free to stay quiet. */
+:root, .home, .home .hero-board, .boundary-map { --link: var(--ink-strong); }
+a { text-decoration-color: color-mix(in srgb, currentColor 38%, transparent); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+@media (hover: hover) { a:hover { text-decoration-color: currentColor; } }
+.feat-more > span { color: var(--ink-strong); }
+.privacy-service-name svg { color: var(--ink-2); }
+
+/* Import story: the brand mark follows the theme, and the balance fits its card. */
+.home .ingest-brand .brand-mark { inline-size: 29px; block-size: 29px; width: 29px; height: 29px; border-radius: 8px; }
+.home .ingest-account-summary { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.home .ingest-net-worth, .home .ingest-spark { padding: 12px; min-inline-size: 0; }
+.home .ingest-net-worth > bdi { font-size: clamp(1.05rem, 1.5vw, 1.35rem); letter-spacing: -.02em; }
+
+/* ───────── Privacy map: the same wires as the import story ───────── */
+.privacy-wires { display: none; }
+@media (min-width: 821px) {
+  .privacy-map-layout { grid-template-columns: minmax(0, .75fr) clamp(44px, 6vw, 84px) minmax(0, 1.3fr); gap: 0; }
+  .privacy-wires { display: block; position: relative; }
+  .privacy-wires svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+  :dir(ltr) .privacy-wires svg { transform: scaleX(-1); }
+  .privacy-wires path { fill: none; stroke-linecap: round; }
+  .privacy-wires .wire-track path { stroke: var(--line-strong); stroke-width: 1.2; opacity: .8; }
+  .privacy-wires :is(.wire-out, .wire-in) path { stroke-width: 2.2; stroke-dasharray: 18 220; stroke-dashoffset: 18; opacity: 0; }
+  .privacy-wires .wire-out path { stroke: var(--outbound-ink); }
+  .privacy-wires .wire-in path { stroke: var(--inbound-ink); }
+  .privacy-services { grid-auto-rows: 1fr; align-self: stretch; }
+  .privacy-service { align-content: center; }
+  /* Inside each lane the wire already shows the direction, so the straight tracks retire. */
+  .privacy-track { display: none; }
+  .privacy-transfers { gap: 10px; }
+}
+@media (min-width: 821px) and (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .privacy-wires .wire-out path { opacity: 1; animation: streak 2.6s cubic-bezier(.45, 0, .55, 1) infinite; }
+  html:not(.motion-off) .privacy-wires .wire-in path { opacity: 1; animation: streak-back 2.6s cubic-bezier(.45, 0, .55, 1) 1.3s infinite; }
+  .privacy-wires path:nth-child(2) { animation-delay: .35s !important; }
+  .privacy-wires path:nth-child(3) { animation-delay: .7s !important; }
+  .privacy-wires path:nth-child(4) { animation-delay: 1.05s !important; }
+  .privacy-wires .wire-in path:nth-child(1) { animation-delay: 1.3s !important; }
+  .privacy-wires .wire-in path:nth-child(2) { animation-delay: 1.65s !important; }
+  .privacy-wires .wire-in path:nth-child(3) { animation-delay: 2s !important; }
+}
+@keyframes streak-back { from { stroke-dashoffset: -100; } to { stroke-dashoffset: 18; } }
+
+/* ───────── Architecture: four layers, top to bottom ───────── */
+.arch { display: grid; gap: 0; margin: 0 auto; padding: 0; max-inline-size: 880px; list-style: none; }
+.arch > li { position: relative; display: grid; grid-template-columns: minmax(7rem, .32fr) minmax(0, 1fr); gap: 6px 28px; padding: 22px 26px; border: 1px solid var(--line); background: var(--surface); }
+.arch > li:first-child { border-start-start-radius: var(--radius-m); border-start-end-radius: var(--radius-m); }
+.arch > li:last-child { border-end-start-radius: var(--radius-m); border-end-end-radius: var(--radius-m); background: var(--raised); box-shadow: var(--lift); }
+.arch > li + li { border-block-start: 0; }
+.arch > li + li::before { content: ""; position: absolute; inset-block-start: -7px; inset-inline-start: 50%; inline-size: 12px; block-size: 12px; margin-inline-start: -6px; border-inline-end: 1.5px solid var(--line-strong); border-block-end: 1.5px solid var(--line-strong); background: var(--surface); rotate: 45deg; }
+.arch h3 { grid-row: span 2; margin: 0; font-size: 1.15rem; line-height: 1.3; }
+.arch p { margin: 0; color: var(--ink-2); max-inline-size: 58ch; }
+.arch-tech { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.arch-tech li { padding: 3px 10px; border: 1px solid var(--line); border-radius: 99px; color: var(--ink-2); font-size: max(.78rem, 12px); white-space: nowrap; }
+.arch + .cta { justify-content: center; }
+@media (max-width: 640px) { .arch > li { grid-template-columns: 1fr; padding: 18px; } .arch h3 { grid-row: auto; } }
+
+/* ───────── Affiliate links ───────── */
+.partners { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.partners > li { display: flex; flex-direction: column; gap: 8px; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--paper); }
+.partners h3 { margin: 0; font-size: 1.1rem; }
+.partners p { margin: 0 0 8px; color: var(--ink-2); }
+.partners .btn { align-self: flex-start; margin-block-start: auto; }
+.partners-note { margin: 18px auto 0; max-inline-size: 70ch; color: var(--ink-2); font-size: .9rem; text-align: center; }
+
+/* ───────── Inner pages: the same light, entrance and details as the home page ───────── */
+.page-head { position: relative; isolation: isolate; }
+.page-head::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(46% 90% at 50% 0%, color-mix(in oklch, var(--accent-glow, light-dark(#1657ff, #7fb0ff)) 13%, transparent), transparent 72%); }
+.shot img, .window img { outline: 1px solid light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.1)); outline-offset: -1px; }
+@media (hover: hover) { a.feat:hover { border-color: var(--line-strong); background: var(--raised); } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) body:not(.home) .page-head .wrap > * { animation: enter 300ms ease-out both; }
+  html:not(.motion-off) body:not(.home) .page-head .wrap > :nth-child(2) { animation-delay: 100ms; }
+  html:not(.motion-off) body:not(.home) .page-head .wrap > :nth-child(3) { animation-delay: 200ms; }
+  html:not(.motion-off) body:not(.home) .page-head .wrap > :nth-child(n+4) { animation-delay: 300ms; }
+  html:not(.motion-off) body:not(.home) .page-head:focus-within .wrap > * { animation: none; }
+}

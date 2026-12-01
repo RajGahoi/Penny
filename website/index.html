@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(localStorage.getItem("penny.site.motion")==="off")d.classList.add("motion-off")}catch(e){}})()</script>
 <script src="lang.js?v=2"></script>
-<link rel="stylesheet" href="styles.css?v=0.5.0-81">
+<link rel="stylesheet" href="styles.css?v=0.5.0-82">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.png">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/">
@@ -203,7 +203,7 @@
   <section id="demo" class="tint">
     <div class="wrap">
       <div class="head-center" data-reveal>
-        <h2>כך נראה הכסף שלכם ב־Penny</h2>
+        <h2>כך נראה הכסף שלכם</h2>
         <p>עברו בין תנועות, תקציב, תחזית ולוח הבית עם נתוני דוגמה.</p>
       </div>
       <div class="product-tour" data-reveal>
@@ -277,7 +277,7 @@
           </span>
           <section class="ingest-column ingest-engine-column" aria-label="איך Penny מסדרת את הנתונים">
             <div class="ingest-panel ingest-engine-panel">
-              <div class="ingest-brand"><img class="ingest-brand-mark" src="assets/favicon.svg" alt="" width="29" height="29"><b>Penny</b><span class="ingest-live-dot" aria-hidden="true"></span></div>
+              <div class="ingest-brand"><span class="brand-mark" aria-hidden="true"><span></span><span></span></span><b>Penny</b><span class="ingest-live-dot" aria-hidden="true"></span></div>
               <ol class="ingest-checklist">
                 <li data-flow-check="0"><span aria-hidden="true"></span>זיהוי בתי עסק</li>
                 <li data-flow-check="1"><span aria-hidden="true"></span>החלת הכללים שלכם</li>
@@ -514,6 +514,7 @@
             </svg>
             <p><strong>המחשב שלכם</strong><span>מסד הנתונים המקומי של Penny</span></p>
           </div>
+          <span class="privacy-wires" aria-hidden="true"><svg viewBox="0 0 72 400" preserveAspectRatio="none" focusable="false"><g class="wire-track"><path pathLength="100" d="M72 200 C36 200 36 50 0 50"/><path pathLength="100" d="M72 200 C36 200 36 150 0 150"/><path pathLength="100" d="M72 200 C36 200 36 250 0 250"/><path pathLength="100" d="M72 200 C36 200 36 350 0 350"/></g><g class="wire-out"><path pathLength="100" d="M72 200 C36 200 36 50 0 50"/><path pathLength="100" d="M72 200 C36 200 36 150 0 150"/><path pathLength="100" d="M72 200 C36 200 36 250 0 250"/><path pathLength="100" d="M72 200 C36 200 36 350 0 350"/></g><g class="wire-in"><path pathLength="100" d="M72 200 C36 200 36 50 0 50"/><path pathLength="100" d="M72 200 C36 200 36 150 0 150"/><path pathLength="100" d="M72 200 C36 200 36 250 0 250"/></g></svg></span>
           <ul class="privacy-services" role="list">
           <li class="privacy-service">
             <div class="privacy-service-name">
@@ -598,12 +599,34 @@
     </div>
   </section>
 
+  <section id="architecture">
+    <div class="wrap">
+      <div class="head-center" data-reveal>
+        <h2>איך זה בנוי</h2>
+        <p>ארבע שכבות, וכולן רצות על המחשב שלכם. הקוד פתוח, ואפשר לקרוא כל אחת מהן.</p>
+      </div>
+      <ol class="arch" aria-label="שכבות המערכת, מהממשק ועד הנתונים" data-reveal><li><h3>ממשק</h3><p>מה שרואים בדפדפן או באפליקציית שולחן העבודה, בעברית ובאנגלית.</p><ul class="arch-tech"><li>Next.js 16</li><li>React 19</li><li>Electron</li><li>next-intl</li></ul></li><li><h3>שער מקומי</h3><p>כל בקשה נבדקת לפני שהיא מגיעה לנתונים: רק מהמחשב עצמו, רק מאותו מקור, ורק כשהאפליקציה לא נעולה.</p><ul class="arch-tech"><li>127.0.0.1</li><li>נעילת אפליקציה</li><li>בדיקת מקור</li></ul></li><li><h3>לוגיקה</h3><p>סנכרון בנקים ומתזמן, כללים וסיווג, תחזיות ותובנות, בוט טלגרם, ו-AI לפי הבחירה שלכם.</p><ul class="arch-tech"><li>israeli-bank-scrapers</li><li>grammy</li><li>Claude / Ollama</li><li>MCP</li></ul></li><li><h3>נתונים</h3><p>קובץ מסד נתונים אחד על הדיסק. סיסמאות הבנק מוצפנות, וכל שינוי במבנה עובר מיגרציה ממוספרת.</p><ul class="arch-tech"><li>SQLite</li><li>AES-256-GCM</li><li>גיבוי מוצפן</li></ul></li></ol>
+      <div class="cta after"><a class="btn btn-ghost" href="https://github.com/Sergey-Bar/Penny">לקוד ב-GitHub</a><a class="btn btn-ghost" href="https://github.com/Sergey-Bar/Penny/blob/main/CONTRIBUTING.md">מפת הקוד למפתחים</a></div>
+    </div>
+  </section>
+
   <section id="why" class="compare-entry">
     <div class="wrap">
       <div class="compare-callout">
         <div><h2>האם Penny מתאימה למשק הבית שלכם?</h2><p>השוו חיבור לבנקים, התקנה וגישה מהטלפון לפני שבוחרים. בטבלה תמצאו גם מגבלות, כמו הצורך להשאיר את המחשב דולק לגישה מרחוק.</p></div>
         <div class="cta"><a class="btn btn-primary" href="compare.html">השוואת כלים</a><a class="btn btn-ghost" href="compare.html#limits">מה עדיין מוגבל ב־Penny</a></div>
       </div>
+    </div>
+  </section>
+
+  <section id="partners" class="tint" hidden>
+    <div class="wrap">
+      <div class="head-center">
+        <h2>לתמוך בפרויקט בדרך</h2>
+        <p>אם ממילא חשבתם לפתוח אחד מאלה, אפשר לעשות את זה דרך הקישורים כאן.</p>
+      </div>
+      <ul class="partners"><li><h3>חשבון בנק</h3><p>פתיחת חשבון עו״ש חדש.</p><a class="btn btn-ghost" data-partner="bank" rel="sponsored noopener" target="_blank" href="#partners">לפתיחת חשבון</a></li><li><h3>חשבון מסחר</h3><p>חשבון למסחר בניירות ערך.</p><a class="btn btn-ghost" data-partner="trading" rel="sponsored noopener" target="_blank" href="#partners">לפתיחת חשבון מסחר</a></li><li><h3>מנוי RiseUp</h3><p>מעקב תזרים בוואטסאפ, לצד מה שרץ אצלכם במחשב.</p><a class="btn btn-ghost" data-partner="riseup" rel="sponsored noopener" target="_blank" href="#partners">להצטרפות</a></li></ul>
+      <p class="partners-note">קישורי שותפים. אם תצטרפו דרכם, הפרויקט עשוי לקבל עמלה. זו לא המלצה ולא ייעוץ פיננסי, ובדקו את התנאים אצל הספק לפני שאתם נרשמים.</p>
     </div>
   </section>
 
