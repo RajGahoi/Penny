@@ -3481,3 +3481,8 @@ span.brand-badge { background: var(--ink-strong); color: var(--paper); border-co
 .criteria-table.accounts-table tbody tr:nth-child(-n+2) :is(th, td) { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .criteria-table.accounts-table tbody tr:nth-child(2) :is(th, td), .criteria-table.accounts-table tbody tr:nth-child(6) :is(th, td) { border-block-end: 2px solid var(--line-strong); }
 .criteria-table.accounts-table tbody .row-logo, .criteria-table.accounts-table tbody .row-logo.mono { inline-size: 28px; block-size: 28px; border-radius: 8px; }
+
+/* Offers: a mark is a block, so it needs auto margins to sit under its column heading. */
+.criteria-table td > .mark { margin-inline: auto; }
+.criteria-table.marks-table thead th:first-child { inline-size: 17rem; }
+@media (max-width: 760px) { .criteria-table.marks-table thead th:first-child { inline-size: 9rem; } }
