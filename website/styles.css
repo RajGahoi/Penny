@@ -3548,3 +3548,20 @@ span.brand-badge { background: var(--ink-strong); color: var(--paper); border-co
   .nav > .wrap:has(> .brand) .legal-prefs { margin-inline-start: auto; }
   .legal-links .mega-mini .mega-pop { min-inline-size: 11rem; }
 }
+
+/* Topic pages under the offers page: one question each, the table first. */
+.topic-head .crumbs { justify-content: center; }
+.topic-intro { max-inline-size: 46rem; margin: 0 0 clamp(20px, 3vw, 32px); color: var(--ink-strong); font-size: 1.08rem; line-height: 1.8; }
+.offers.topic .offer-h:first-child { margin-block-start: 0; }
+.topic-more { margin: 18px 0 0; }
+.topic-more a { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--ink-strong); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+.criteria-table.facts-table { max-inline-size: 44rem; }
+.criteria-table.facts-table td { text-align: start; }
+.topic-links { padding-block: clamp(28px, 4vw, 48px); border-block-start: 1px solid var(--line); }
+.topic-links h2 { margin: 0 0 14px; font-size: 1.1rem; font-weight: 600; }
+.topic-links ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.topic-links a { display: inline-flex; align-items: center; min-block-size: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--ink-strong); font-size: .95rem; text-decoration: none; }
+@media (hover: hover) { .topic-links a:hover { border-color: var(--line-strong); background: color-mix(in srgb, var(--ink) 5%, transparent); } }
+@media (min-width: 761px) { .criteria-table.facts-table thead th:first-child { inline-size: 20rem; } }
+.criteria-table.facts-table td > .mark { margin-inline: 0; }
+.criteria-table.facts-table table { min-inline-size: 0; min-width: 0; inline-size: 100%; width: 100%; }
