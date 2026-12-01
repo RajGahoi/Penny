@@ -3495,13 +3495,35 @@ span.brand-badge { background: var(--ink-strong); color: var(--paper); border-co
 .nav-links .mega-mini .mega-pop a[aria-current] { color: var(--ink-strong); background: color-mix(in srgb, var(--ink) 7%, transparent); }
 .mega:has([aria-current]) > summary { color: var(--ink-strong); }
 
-/* Pip, the app's pet, sits above the accessibility button. */
-.pip-pet { position: fixed; z-index: 60; inset-block-end: calc(max(18px, env(safe-area-inset-bottom)) + 56px); inset-inline-start: max(12px, env(safe-area-inset-left)); display: grid; justify-items: start; gap: 8px; pointer-events: none; }
+/* Pip, the app's pet, sits above the accessibility button; its bubble and its customizer open above it. */
+.pip-pet { --pip: 56px; position: fixed; z-index: 60; inset-block-end: calc(max(18px, env(safe-area-inset-bottom)) + 56px); inset-inline-start: max(12px, env(safe-area-inset-left)); display: grid; justify-items: start; gap: 8px; pointer-events: none; }
 .pip-pet > * { pointer-events: auto; }
-.pip-btn { display: grid; place-items: center; inline-size: 56px; block-size: 56px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
-.pip-btn:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
-.pip-bubble { max-inline-size: min(17rem, calc(100vw - 32px)); padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--raised); box-shadow: var(--lift); }
+.pip-btn { display: grid; place-items: center; inline-size: calc(var(--pip) + 4px); block-size: calc(var(--pip) + 4px); padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.pip-pet :is(button, input, select):focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.pip-bubble, .pip-panel { border: 1px solid var(--line); border-radius: 16px; background: var(--raised); box-shadow: var(--lift); }
+.pip-bubble { max-inline-size: min(17rem, calc(100vw - 32px)); padding: 12px 14px; }
 .pip-line { margin: 0 0 6px; color: var(--ink-strong); font-size: .92rem; line-height: 1.6; }
-.pip-hide { min-block-size: 24px; padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: .82rem; text-decoration: underline; cursor: pointer; }
-@media (prefers-reduced-motion: no-preference) { :root:not(.motion-off) .pip-bubble { animation: menu-in 200ms ease-out; } }
+.pip-row { display: flex; gap: 16px; }
+.pip-link { min-block-size: 24px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; justify-self: start; }
+.pip-panel { display: grid; gap: 14px; inline-size: min(20rem, calc(100vw - 24px)); max-block-size: calc(100dvh - 190px); padding: 16px; overflow-y: auto; overscroll-behavior: contain; }
+.pip-panel[hidden], .pip-bubble[hidden] { display: none; }
+.pip-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pip-title { margin: 0; font-size: 1.05rem; font-weight: 600; color: var(--ink-strong); }
+.pip-close { display: grid; place-items: center; inline-size: 36px; block-size: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
+.pip-close svg { inline-size: 18px; block-size: 18px; }
+.pip-field { display: grid; gap: 6px; color: var(--ink-strong); font-size: .9rem; font-weight: 500; }
+.pip-field small, .pip-hint { margin: 0; color: var(--ink); font-size: .8rem; font-weight: 400; line-height: 1.6; }
+.pip-field :is(input[type="text"], select) { min-block-size: 40px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--ink-strong); font: inherit; font-size: 1rem; }
+.pip-field input[type="range"] { inline-size: 100%; accent-color: var(--accent); }
+.pip-ends { display: flex; justify-content: space-between; }
+.pip-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.pip-swatch { inline-size: 28px; block-size: 28px; padding: 0; border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 50%; background: var(--accent); cursor: pointer; }
+.pip-swatch[aria-checked="true"] { outline: 2px solid var(--ink-strong); outline-offset: 2px; }
+.pip-other { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 400; color: var(--ink); }
+.pip-color { inline-size: 32px; block-size: 32px; padding: 0; border: 1px solid var(--line-strong); border-radius: 8px; background: none; cursor: pointer; }
+.pip-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.pip-seg button { min-block-size: 32px; border: 0; border-radius: 9px; background: none; color: var(--ink); font: inherit; font-size: .88rem; cursor: pointer; }
+.pip-seg button[aria-checked="true"] { background: var(--raised); color: var(--ink-strong); box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 18%, transparent); }
+@media (hover: hover) { .pip-close:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); } }
+@media (prefers-reduced-motion: no-preference) { :root:not(.motion-off) :is(.pip-bubble, .pip-panel) { animation: menu-in 200ms ease-out; } }
 @media print { .pip-pet { display: none; } }
