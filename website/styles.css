@@ -2980,3 +2980,88 @@ footer .foot-cols a, .home main a:not(.btn, .shot, .os-download) { min-inline-si
 /* Stacked on a phone only one panel is on screen at a time, so none of them steps back. */
 @media (max-width: 850px) { html .home .ingest-story .ingest-column.ingest-column { opacity: 1 !important; scale: 1 !important; } }
 .home #telegram :is(.chat-status, .chat-status span, .chat-bot, .chat-title small, .day, time, .chat-pinned b, .chat-pinned span) { font-size: max(.72rem, 12px); }
+
+/* ───────── Hero: facts, compact phone actions ───────── */
+.home .hero-stats li > span { display: inline-flex; align-items: center; gap: 7px; min-block-size: 36px; padding-inline: 14px; color: var(--ink-strong); font-weight: 600; }
+.home .hero-stats .hero-fact svg { color: var(--home-accent); }
+@media (max-width: 460px) { .home .hero-stats li > span { padding-inline: 10px; gap: 6px; } .home .hero-stats .hero-fact svg { display: block; } }
+/* On a phone the download button was a full-width slab; it now sits beside the primary action at the same size. */
+@media (max-width: 760px) {
+  .home .forecast-intro .cta { display: flex; flex-flow: row wrap; justify-content: center; gap: 10px; }
+  .home .forecast-intro .cta .os-download { inline-size: auto; width: auto; max-width: none; min-block-size: 52px; padding: 10px 18px; }
+  .home .forecast-intro .cta .os-download .os-icons { display: none; }
+}
+
+/* ───────── Entrance ─────────
+   The page opens once, in order: light blooms, the headline rises line by line out of a mask, the copy follows,
+   and the vault lands from a tilt and catches a single sweep of light along its edge. Nothing here loops. */
+.home .hero::before { block-size: min(900px, 100%); background:
+  radial-gradient(52% 58% at 50% 0%, color-mix(in oklch, var(--home-accent) 24%, transparent), transparent 72%),
+  radial-gradient(30% 36% at 78% 30%, color-mix(in oklch, var(--home-accent-2) 10%, transparent), transparent 70%); }
+.home .hero h1 .hl { display: block; overflow: clip; overflow-clip-margin: .12em; }
+.home .hero h1 .hl > span { display: block; }
+@property --vault-sweep { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.home .sample-vault { position: relative; }
+.home .sample-vault::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0;
+  background: conic-gradient(from var(--vault-sweep), transparent 0 62%, color-mix(in oklch, var(--home-accent) 90%, white) 78%, transparent 94%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .home .forecast-intro .hero-copy > h1 { animation: none; }
+  html:not(.motion-off) .home .hero h1 .hl > span { animation: line-rise 1.05s cubic-bezier(.16, 1, .3, 1) both; }
+  html:not(.motion-off) .home .hero h1 .hl + .hl > span { animation-delay: 130ms; }
+  html:not(.motion-off) .home .forecast-intro .hero-copy > .lead { animation-delay: 420ms; }
+  html:not(.motion-off) .home .forecast-intro .hero-copy > .cta { animation-delay: 520ms; }
+  html:not(.motion-off) .home .forecast-intro .hero-copy > .hero-stats { animation-delay: 620ms; }
+  html:not(.motion-off) .home .vault-stage { animation: vault-land 1.35s cubic-bezier(.16, 1, .3, 1) 600ms both; transform-origin: 50% 100%; }
+  html:not(.motion-off) .home .hero::before { animation: light-bloom 2s cubic-bezier(.16, 1, .3, 1) both; transform-origin: 50% 0; }
+  html:not(.motion-off) .home .sample-vault::after { animation: vault-sweep 2.2s cubic-bezier(.4, 0, .2, 1) 1.5s both; }
+  html:not(.motion-off) .home .forecast-intro .hero-copy:focus-within h1 .hl > span { animation: none; }
+}
+@keyframes line-rise { from { translate: 0 108%; } }
+@keyframes vault-land { from { opacity: 0; transform: perspective(1600px) rotateX(24deg) translateY(96px) scale(.9); filter: blur(8px); } }
+@keyframes light-bloom { from { opacity: 0; scale: .55; } }
+@keyframes vault-sweep { 0% { --vault-sweep: 0deg; opacity: 0; } 12%, 80% { opacity: 1; } 100% { --vault-sweep: 360deg; opacity: 0; } }
+
+/* ───────── Import story: one ink, one accent ─────────
+   No dotted rails or pulsing dots, no monospace labels, no green chips, no pattern or gradient behind the panels. */
+.home #how .incoming-flow { background: var(--paper); box-shadow: none; }
+.home .ingest-engine-panel { background-image: none; }
+.home :is(.ingest-kicker, .ingest-live-dot, .ingest-wait-dot) { display: none; }
+.home .ingest-column figcaption::after { content: none; }
+.home :is(.ingest-stage-detail code, .ingest-input-row small, .automation-raw code) { font-family: inherit; letter-spacing: 0; font-weight: 500; }
+.home .ingest-stage-detail code { background: transparent; padding: 0; }
+.home .ingest-result-row > span, .home .ingest-updated-badge { border: 1px solid var(--line); background: transparent; color: var(--ink-2); }
+.home .ingest-budget i::before { background: var(--home-accent); }
+.home .ingest-spark path { stroke-width: 2; }
+/* Rails: a hairline, and a single streak of the accent that travels along it only while data is moving. */
+.home :is(.ingest-flow-tracks, .ingest-flow-mobile-track) { fill: none; stroke: var(--line-strong); stroke-width: 1.2; stroke-dasharray: none; stroke-linecap: round; opacity: .8; animation: none; }
+.home .ingest-flow-streaks path { fill: none; stroke: var(--home-accent); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 18 220; stroke-dashoffset: 18; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .home .ingest-story:is([data-flow-phase="loading"], [data-flow-phase="recognizing"], [data-flow-phase="rules"], [data-flow-phase="matching"], [data-flow-phase="categories"]) .ingest-rail-input .ingest-flow-streaks path,
+  html:not(.motion-off) .home .ingest-story:is([data-flow-phase="categories"], [data-flow-phase="transactions"]) .ingest-rail-out .ingest-flow-streaks path { opacity: 1; animation: streak 1.5s cubic-bezier(.45, 0, .55, 1) infinite; }
+  .home .ingest-flow-streaks path:nth-child(2) { animation-delay: .2s !important; }
+  .home .ingest-flow-streaks path:nth-child(3) { animation-delay: .4s !important; }
+  .home .ingest-flow-streaks path:nth-child(4) { animation-delay: .6s !important; }
+}
+@keyframes streak { from { stroke-dashoffset: 18; } to { stroke-dashoffset: -100; } }
+
+/* ───────── Privacy map: lanes instead of dotted wires ───────── */
+.privacy-device { box-shadow: 0 30px 70px -50px color-mix(in oklch, var(--inbound-ink) 70%, transparent); }
+.privacy-services { border-block: 0; display: grid; gap: 10px; }
+.privacy-service, .privacy-service + .privacy-service { padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+.privacy-service-name { font-size: 1.02rem; }
+.privacy-service-name svg { color: var(--inbound-ink); }
+.privacy-transfer div span { padding: 2px 9px; border-radius: 99px; background: color-mix(in srgb, var(--route-ink) 13%, transparent); font-size: max(.74rem, 12px); font-weight: 600; }
+.privacy-track, [data-direction="in"] .privacy-track { block-size: 2px; height: 2px; margin-block: 10px 6px; border: 0; border-radius: 2px; background: color-mix(in srgb, var(--route-ink) 24%, transparent); }
+.privacy-track::before { top: -3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .privacy-track::after { top: 0; width: 20%; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--route-ink), transparent); }
+}
+@keyframes privacy-transfer { 0% { inset-inline-start: 0; opacity: 0; } 4%, 22% { opacity: 1; } 26%, 100% { inset-inline-start: 80%; opacity: 0; } }
+@keyframes privacy-arrival { 0% { inset-inline-start: 80%; opacity: 0; } 4%, 22% { opacity: 1; } 26%, 100% { inset-inline-start: 0; opacity: 0; } }
+/* The outgoing rail is drawn by its SVG alone, like the incoming one. */
+@media (min-width: 851px) {
+  .home .ingest-rail-out { position: relative; align-self: center; inline-size: 100%; block-size: 20px; height: 20px; margin: 0; background: none; }
+  .home .ingest-rail-out::before, .home .ingest-rail-out::after { display: none; }
+  .home .ingest-rail-out .ingest-flow-mobile { display: none; }
+}
