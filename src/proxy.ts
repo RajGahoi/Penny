@@ -13,6 +13,7 @@ import { getRemoteAccess } from "@/server/remote-access/config";
 import { remoteAccessCheck } from "@/server/remote-access";
 import { isMcpToken, MCP_TOKEN_HEADER } from "@/server/lib/mcp-token";
 import { DEMO_BLOCKED_MESSAGE, isHostedDemo } from "@/server/demo/mode";
+import { contentSecurityPolicy } from "@/lib/csp";
 
 /**
  * Same-origin enforcement for mutating API requests.
@@ -44,8 +45,16 @@ const HOSTED_DEMO_BLOCKED =
 
 export function proxy(request: NextRequest) {
   const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  const pathname = request.nextUrl.pathname;
+  const nonce = crypto.randomUUID().replace(/-/g, "");
+  const csp = contentSecurityPolicy(nonce, pathname === "/_global-error");
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-request-id", requestId);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
   const finish = (response: NextResponse): NextResponse => {
     response.headers.set("X-Request-Id", requestId);
+    response.headers.set("Content-Security-Policy", csp);
     return response;
   };
   // Every request, page or API, must be addressed to localhost (blocks DNS rebinding).
@@ -72,7 +81,6 @@ export function proxy(request: NextRequest) {
       ),
     );
   }
-  const pathname = request.nextUrl.pathname;
   const declaredLength = Number(request.headers.get("content-length") ?? 0);
   if (
     pathname.startsWith("/api/") &&
@@ -99,17 +107,15 @@ export function proxy(request: NextRequest) {
       fetchSite === "same-site"
     )
       return finish(NextResponse.json({ error: "unauthorized" }, { status: 401 }));
-    const headers = new Headers(request.headers);
+    const headers = new Headers(requestHeaders);
     headers.delete("x-workspace-id"); // the token decides the workspace
     headers.delete("cookie");
-    return NextResponse.next({ request: { headers } });
+    return finish(NextResponse.next({ request: { headers } }));
   }
 
   const locked = lockGate(request);
   if (locked) return finish(locked);
 
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-request-id", requestId);
   const path = request.nextUrl.pathname;
   const staticAsset =
     !path.startsWith("/api/") && (path.startsWith("/_next/") || /\.[a-z0-9]+$/i.test(path));

@@ -5,6 +5,7 @@ import {
   accessEnabled,
   currentUser,
   createUser,
+  clientIp,
   loginUser,
   newSession,
   endUserSession,
@@ -66,7 +67,7 @@ export const POST = handle("access", async (request: Request) => {
       return session(
         NextResponse.json({ success: true }),
         request,
-        loginUser(body.username, body.password),
+        loginUser(body.username, body.password, clientIp(request)),
       );
     if (body.action === "logout") {
       endUserSession(request);

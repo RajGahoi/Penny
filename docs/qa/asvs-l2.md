@@ -18,7 +18,7 @@ Status: mapped. The gaps are listed at the end and tracked in `docs/qa/scorecard
 | V2.2 | Password storage | scrypt N=2^17 with per-user salt, and a legacy hash is rehashed on the next login; `src/server/lib/user-access.ts`, `tests/user-access.test.ts` |
 | V2.5 | Credential recovery | No password recovery by design; recovery is a local admin action |
 | V2.8 | Time-based OTP | Bank OTP is user-driven; `tests/otp-bridge.test.ts` |
-| V3.1 | Session management | `tests/security/ratelimit.test.ts` (issue and revoke), `tests/access-route.test.ts` |
+| V3.1 | Session management | `tests/security/ratelimit.test.ts` (issue, revoke, per-username and per-IP lockout), `tests/access-route.test.ts` |
 | V3.2 | Session binding | Cookie sessions are HttpOnly/SameSite in `src/app/api/access/route.ts`; proxy enforces membership |
 | V3.3 | Logout and expiry | `endUserSession` plus `tests/user-access.test.ts`; 7-day expiry |
 | V3.4 | Cookie-based session | `tests/proxy.test.ts`, `tests/security/csrf.test.ts` |
@@ -44,7 +44,7 @@ Status: mapped. The gaps are listed at the end and tracked in `docs/qa/scorecard
 | V9.2 | Server communication | Open banking and Ollama URLs guarded, `tests/fuzz/url-guard.test.ts` |
 | V10.1 | Code integrity | Signed release artifacts, SBOM, provenance (`docs/qa/release.md`) |
 | V11.1 | Business logic | Money contract and idempotency, `tests/money-contract.test.ts`, `tests/idempotency.test.ts` |
-| V11.2 | Anti-automation | Quick-add window and login lockout, `tests/security/ratelimit.test.ts` |
+| V11.2 | Anti-automation | Quick-add window and per-username/per-IP login lockout, `tests/security/ratelimit.test.ts` |
 | V12.1 | File upload | MIME, size, zip-bomb and traversal checks, `tests/fuzz/xlsx.test.ts`, `tests/security/paths.test.ts` |
 | V12.2 | File storage | `restorePathFor` confines restores, `tests/security/paths.test.ts` |
 | V12.3 | File execution | Uploaded statements are parsed, never executed |
@@ -54,7 +54,7 @@ Status: mapped. The gaps are listed at the end and tracked in `docs/qa/scorecard
 | V14.1 | Build pipeline | `.github/workflows/ci.yml`, `mutation.yml`, `codeql.yml` |
 | V14.2 | Dependency management | `security/dependency-allowlist.json`, `tests/dependency-allowlist.test.ts` |
 | V14.3 | Unintended information | `tests/response-contract.test.ts` refuses credential fields |
-| V14.4 | HTTP security headers | `tests/security-headers.test.ts`, `tests/security/headers.test.ts` |
+| V14.4 | HTTP security headers | Per-request nonce CSP from the proxy, `tests/security-headers.test.ts`, `tests/security/headers.test.ts`, `tests/proxy.test.ts` |
 | V14.5 | HTTP methods | `tests/route-manifest.test.ts`, `tests/security/authz.test.ts` |
 
 ## WSTG playbook
@@ -81,6 +81,4 @@ Each finding gets a severity, a reproduction, a regression test and a re-test da
 |---|---|---|
 | OS keychain (DPAPI/Keychain/libsecret) instead of a key file | Disk read of the key file plus the DB decrypts secrets | crypto |
 | SQLCipher for the database | Transactions are plaintext in SQLite | crypto |
-| Per-IP login rate limit | A distributed brute force is not slowed | auth |
-| CSP nonce instead of `unsafe-inline` for scripts | Inline script injection is not blocked by CSP | web |
 | ZAP active scan in weekly job | Not yet automated | security |

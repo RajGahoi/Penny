@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import nextConfig from "../next.config";
+import { contentSecurityPolicy } from "@/lib/csp";
 
-// The browser-facing security policy is code (next.config.ts), so it gets a test:
+// The browser-facing security policy is code (next.config.ts and the proxy), so it gets a test:
 // a header quietly removed during a refactor fails here instead of in an audit.
 
 type Header = { key: string; value: string };
@@ -29,8 +30,8 @@ describe("security headers", () => {
     }
   });
 
-  it("keeps a strict CSP, with no eval outside development", async () => {
-    const csp = (await headersFor("/:path*"))["Content-Security-Policy"];
+  it("keeps a strict CSP with a per-request script nonce and no eval outside development", () => {
+    const csp = contentSecurityPolicy("test-nonce");
     for (const directive of [
       "default-src 'self'",
       "object-src 'none'",
@@ -40,9 +41,17 @@ describe("security headers", () => {
     ]) {
       expect(csp, directive).toContain(directive);
     }
+    expect(csp).toContain("script-src 'self' 'nonce-test-nonce' 'strict-dynamic'");
+    expect(csp).not.toMatch(/script-src[^;]*'unsafe-inline'/);
     expect(csp).not.toContain("unsafe-eval");
     expect(csp).not.toContain("http:");
     expect(csp).not.toContain("https:");
+  });
+
+  it("keeps the static global-error page working with the legacy inline policy", () => {
+    const csp = contentSecurityPolicy("", true);
+    expect(csp).toContain("script-src 'self' 'unsafe-inline'");
+    expect(csp).not.toContain("strict-dynamic");
   });
 
   it("never caches the service worker, so an update ships immediately", async () => {

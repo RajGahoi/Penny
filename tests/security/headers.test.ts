@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import nextConfig from "../../next.config";
+import { contentSecurityPolicy } from "@/lib/csp";
 
 // L6 security: response headers are part of the policy, so a silently removed directive fails
 // here. The existing tests/security-headers.test.ts covers the base set; this file covers the
@@ -25,8 +26,8 @@ afterEach(() => {
 
 describe("security headers: attack surface", () => {
   it("blocks inline event handlers and unknown cross-domain policy files", async () => {
+    expect(contentSecurityPolicy("x")).toContain("script-src-attr 'none'");
     const h = await headersFor("/:path*");
-    expect(h["Content-Security-Policy"]).toContain("script-src-attr 'none'");
     expect(h["X-Permitted-Cross-Domain-Policies"]).toBe("none");
   });
 

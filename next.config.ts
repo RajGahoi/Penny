@@ -30,27 +30,6 @@ const SECURITY_HEADERS = [
   ...(REMOTE_TLS
     ? [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }]
     : []),
-  // CSP for a local-only app: only same-origin scripts/styles. Fonts are self-hosted by next/font.
-  // Inline styles allowed for shadcn/Tailwind. Inline scripts are needed for Next's hydration
-  // payload (nonces would force every page dynamic); eval only in dev for HMR.
-  // The browser never calls Anthropic or Ollama directly - the server does - so connect-src stays 'self'.
-  {
-    key: "Content-Security-Policy",
-    value: [
-      "default-src 'self'",
-      `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
-      // No inline event handlers (onclick=...): React delegates, so nothing needs them.
-      "script-src-attr 'none'",
-      "style-src 'self' 'unsafe-inline'",
-      "font-src 'self' data:",
-      "img-src 'self' data: blob:",
-      "connect-src 'self' ws://127.0.0.1:* ws://localhost:*",
-      "object-src 'none'",
-      "frame-ancestors 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-    ].join("; "),
-  },
 ];
 
 const nextConfig: NextConfig = {

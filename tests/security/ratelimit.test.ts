@@ -5,8 +5,8 @@ import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { underRateLimit } from "@/lib/quick-add";
 
-// L6 security: brute force and token floods. Quick-add has a per-device window; sign-in has a
-// per-username lockout after repeated failures.
+// L6 security: brute force and token floods. Quick-add has a per-device window; sign-in has
+// per-username and per-IP lockouts after repeated failures.
 process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-ratelimit-"));
 
 describe("quick-add device window", () => {
@@ -73,6 +73,25 @@ describe("sign-in lockout", () => {
     } catch (error) {
       expect((error as { message: string }).message).toBe("Invalid credentials");
     }
+  });
+
+  it("reads the client IP from Cloudflare first, then the first forwarded hop", () => {
+    const from = (headers: Record<string, string>) =>
+      userAccess.clientIp(new Request("http://localhost/api/access", { headers }));
+    expect(from({ "cf-connecting-ip": "203.0.113.9" })).toBe("203.0.113.9");
+    expect(from({ "x-forwarded-for": "198.51.100.4, 10.0.0.1" })).toBe("198.51.100.4");
+    expect(from({})).toBe("local");
+  });
+
+  it("blocks an IP across usernames after ten failures, and another IP still works", () => {
+    userAccess.createUser("IP Owner", "ip-owner", "a-long-ip-password", true);
+    const ip = "203.0.113.55";
+    for (let i = 0; i < 10; i++)
+      expect(() => userAccess.loginUser(`missing-${i}`, "wrong-password-1", ip)).toThrow();
+    expect(statusOf(() => userAccess.loginUser("ip-owner", "a-long-ip-password", ip))).toBe(429);
+    expect(() =>
+      userAccess.loginUser("ip-owner", "a-long-ip-password", "203.0.113.56"),
+    ).not.toThrow();
   });
 
   it("issues a session that works, then stops working after sign-out", () => {

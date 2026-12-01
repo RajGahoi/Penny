@@ -37,6 +37,13 @@ describe("proxy", () => {
     expect(proxy(req("/api/sync", "POST", { origin: "http://127.0.0.1:3000" })).status).toBe(200);
   });
 
+  it("answers with a fresh nonce and no inline-script allowance", () => {
+    const res = proxy(req("/api/summary", "GET", { "sec-fetch-site": "same-origin" }));
+    const csp = res.headers.get("content-security-policy") ?? "";
+    expect(csp).toMatch(/script-src 'self' 'nonce-[0-9a-f]{32}' 'strict-dynamic'/);
+    expect(csp).not.toMatch(/script-src[^;]*'unsafe-inline'/);
+  });
+
   it("rejects an API body over the route limit before it is buffered", () => {
     const origin = { origin: "http://127.0.0.1:3000" };
     expect(
