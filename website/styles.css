@@ -3399,3 +3399,48 @@ span.brand-badge { background: var(--ink-strong); color: var(--paper); border-co
 .criteria-table td .plain { color: var(--ink); font-size: .95rem; line-height: 1.4; }
 .offers-head h1 { max-inline-size: none; }
 .offers-head .lead { margin-block-end: 0; }
+
+/* ───────── How it is built, and how it is tested: the section for people who want every detail ───────── */
+.tech .tech-h { margin: clamp(28px, 4vw, 44px) 0 12px; font-size: clamp(1.1rem, 1.6vw, 1.3rem); font-weight: 600; }
+.tech .tech-lead { margin: -4px 0 14px; color: var(--ink-2); }
+.tech code { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink-strong); font: 500 .86em/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: nowrap; }
+.tech-path { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px 26px; margin: 0; padding: 0; list-style: none; }
+.tech-path > li { position: relative; display: grid; gap: 2px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.tech-path > li + li::before { content: ""; position: absolute; inset-block-start: 50%; inset-inline-start: -19px; inline-size: 12px; block-size: 1.5px; background: var(--line-strong); }
+.tech-path > li + li::after { content: ""; position: absolute; inset-block-start: calc(50% - 3.5px); inset-inline-start: -11px; inline-size: 7px; block-size: 7px; border-block-start: 1.5px solid var(--line-strong); border-inline-end: 1.5px solid var(--line-strong); rotate: 45deg; }
+.tech-path b { color: var(--ink-strong); font-size: .92rem; font-weight: 600; }
+.tech-path b code { background: none; padding: 0; }
+.tech-path span { color: var(--ink-2); font-size: .8rem; }
+.arch-layers { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--radius-m); overflow: clip; background: var(--surface); }
+.arch-layers > li { display: grid; grid-template-columns: minmax(11rem, .3fr) minmax(0, 1fr); gap: 8px 28px; padding: 20px 24px; }
+.arch-layers > li + li { border-block-start: 1px solid var(--line); }
+.arch-head h4 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 600; color: var(--ink-strong); }
+.arch-head p { margin: 0; line-height: 1.9; }
+.arch-layers ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.arch-layers ul li { position: relative; padding-inline-start: 16px; color: var(--ink); line-height: 1.6; }
+.arch-layers ul li::before { content: ""; position: absolute; inset-inline-start: 0; inset-block-start: .72em; inline-size: 6px; block-size: 1.5px; background: var(--line-strong); }
+.test-tiers { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--radius-m); overflow: clip; background: var(--surface); }
+.test-tiers > li { display: grid; grid-template-columns: 3rem minmax(9rem, .26fr) minmax(0, 1fr); align-items: baseline; gap: 4px 18px; padding: 14px 24px; }
+.test-tiers > li + li { border-block-start: 1px solid var(--line); }
+.test-tiers .tier { font: 600 .82rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--ink-2); }
+.test-tiers h4 { margin: 0; font-size: 1rem; font-weight: 600; color: var(--ink-strong); }
+.test-tiers p { margin: 0; color: var(--ink); line-height: 1.6; }
+.tech-gates { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tech-gates li { padding: 7px 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--ink); font-size: .92rem; }
+.tech .cta.after { justify-content: center; flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .arch-layers > li { grid-template-columns: 1fr; padding: 16px; }
+  .test-tiers > li { grid-template-columns: 2.6rem minmax(0, 1fr); padding: 14px 16px; }
+  .test-tiers p { grid-column: 1 / -1; }
+  .tech-path { gap: 8px 22px; }
+}
+
+/* Offers, bank tab: the plan matrix is open, and the four plans lead the bank table. */
+.criteria-table.fees-table tbody tr:first-child :is(th, td) { background: transparent; }
+.criteria-table.fees-table tbody tr:nth-child(-n+4) :is(th, td) { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.criteria-table.fees-table tbody tr:nth-child(4) :is(th, td) { border-block-end: 2px solid var(--line-strong); }
+.criteria-table.marks-table { margin-block-start: 0; }
+/* QA sweep: two targets that measured under 24px. */
+.more-links a { display: inline-flex; align-items: center; min-block-size: 24px; }
+.home .demo-pause, .demo-pause { box-sizing: border-box; inline-size: 28px; block-size: 28px; min-inline-size: 28px; min-block-size: 28px; padding: 0; }
+@media (max-width: 760px) { .tech-path { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .tech-path > li + li::before, .tech-path > li + li::after { content: none; } .tech-path > li { counter-increment: step; } .tech-path > li span::before { content: counter(step) ". "; } }
