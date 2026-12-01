@@ -5,6 +5,7 @@
   try { pick = localStorage.getItem("penny.site.lang"); } catch (_e) { /* storage blocked: fall through to Auto */ }
   if (pick !== "he" && pick !== "en") {
     if (/bot|crawl|spider|lighthouse|preview/i.test(navigator.userAgent)) return; // crawlers index each language as served
+    if (here !== "he") return; // Auto only offers English to visitors who land on the Hebrew default; a shared English link is never bounced back
     pick = (navigator.languages || [navigator.language || ""]).some(function (l) { return /^(he|iw)\b/i.test(l); }) ? "he" : "en";
   }
   if (pick === here) return;

@@ -102,6 +102,8 @@ if (shotDialog && typeof shotDialog.showModal === "function") {
   });
 }
 
+const PAUSE_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="6" width="3.500" height="12" rx="1"/><rect x="13.500" y="6" width="3.500" height="12" rx="1"/></svg>';
+const PLAY_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.500 6.200v11.600a.800.800 0 0 0 1.200.700l9.300-5.800a.800.800 0 0 0 0-1.400L9.700 5.500a.800.800 0 0 0-1.200.700z"/></svg>';
 const importFlow = document.querySelector("[data-import-flow]");
 if (importFlow) {
   const he = document.documentElement.lang === "he";
@@ -143,12 +145,13 @@ if (importFlow) {
   const finalBalance = opening + values.reduce((sum, value) => sum + value, 0);
   let timer;
   let flowVisible = !("IntersectionObserver" in window);
+  let flowPaused = false;
 
   function setPhase(phase) {
     story.dataset.flowPhase = phase;
     story.style.setProperty("--flow-progress", phaseIndex(phase) / (phaseOrder.length - 1));
     story.dataset.flowActiveItem = activeItems[phase] || "none";
-    story.dataset.flowFocus = phaseIndex(phase) < phaseIndex("recognizing") ? "input" : phaseIndex(phase) < phaseIndex("transactions") ? "engine" : "output";
+    story.dataset.flowFocus = phaseIndex(phase) < phaseIndex("loading") ? "input" : phaseIndex(phase) < phaseIndex("transactions") ? "engine" : "output";
     caption.textContent = captions[phase];
     if (detail) {
       const [raw, result] = phaseDetails[phase];
@@ -178,6 +181,7 @@ if (importFlow) {
       setPhase("waiting");
       return;
     }
+    if (flowPaused) return; // stays on the phase it was showing
     let index = 0;
     const tick = () => {
       setPhase(phaseOrder[index]);
@@ -189,6 +193,30 @@ if (importFlow) {
     tick();
   }
 
+  function syncFlow() {
+    const running = flowVisible && !flowPaused;
+    importFlow.classList.toggle("is-quiet", !running);
+    for (const svg of importFlow.querySelectorAll("svg:has(animateMotion)")) {
+      if (running) svg.unpauseAnimations();
+      else svg.pauseAnimations();
+    }
+    updateMode();
+  }
+  const flowNote = importFlow.querySelector(".ingest-sample-note");
+  if (flowNote) {
+    const pause = Object.assign(document.createElement("button"), { type: "button", className: "demo-pause" });
+    const paint = () => {
+      pause.innerHTML = flowPaused ? PLAY_ICON : PAUSE_ICON;
+      pause.setAttribute("aria-label", he ? (flowPaused ? "המשך ההדגמה" : "השהיית ההדגמה") : (flowPaused ? "Resume the demo" : "Pause the demo"));
+    };
+    pause.addEventListener("click", () => {
+      flowPaused = !flowPaused;
+      paint();
+      syncFlow();
+    });
+    paint();
+    flowNote.prepend(pause);
+  }
   for (const element of importFlow.querySelectorAll("[data-flow-balance]")) element.textContent = "₪" + money.format(finalBalance);
   for (const element of importFlow.querySelectorAll("[data-flow-change]")) element.textContent = "−₪" + money.format(Math.abs(finalBalance - opening));
   reduced.addEventListener("change", updateMode);
@@ -196,12 +224,7 @@ if (importFlow) {
   if (!flowVisible) {
     new IntersectionObserver(([entry]) => {
       flowVisible = entry.isIntersecting;
-      importFlow.classList.toggle("is-quiet", !flowVisible);
-      for (const svg of importFlow.querySelectorAll("svg:has(animateMotion)")) {
-        if (flowVisible) svg.unpauseAnimations();
-        else svg.pauseAnimations();
-      }
-      updateMode();
+      syncFlow();
     }, { threshold: 0.3 }).observe(importFlow);
   }
   updateMode();

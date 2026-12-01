@@ -17,7 +17,13 @@ function apply() {
   const resolved = choice === "system" ? (dark.matches ? "dark" : "light") : choice;
   const changed = root.dataset.theme !== resolved;
   // Only the attribute changes: no reload and no re-render, so scroll position, open menus, focus and typed text stay put.
+  // Colours swap in one frame: without this every colour transition on the page fires together and the switch smears.
+  if (changed) root.classList.add("theme-switching");
   root.dataset.theme = resolved;
+  if (changed) {
+    void root.offsetWidth;
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")));
+  }
   for (const b of document.querySelectorAll("[data-theme-control] [data-set]")) b.setAttribute("aria-pressed", String(b.dataset.set === choice));
   if (changed) document.dispatchEvent(new CustomEvent("penny:theme", { detail: resolved }));
 }

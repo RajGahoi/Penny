@@ -140,10 +140,28 @@ if (vault) {
   paintTitle(scenes[index]);
   paintValues(scenes[index].slice(4));
 
+  const heading = vault.querySelector(".vault-heading");
+  if (heading) {
+    const pause = Object.assign(document.createElement("button"), { type: "button", className: "demo-pause" });
+    const paint = () => {
+      const paused = vault.classList.contains("is-user-paused");
+      pause.innerHTML = paused
+        ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.500 6.200v11.600a.800.800 0 0 0 1.200.700l9.300-5.800a.800.800 0 0 0 0-1.400L9.700 5.500a.800.800 0 0 0-1.200.700z"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="6" width="3.500" height="12" rx="1"/><rect x="13.500" y="6" width="3.500" height="12" rx="1"/></svg>';
+      pause.setAttribute("aria-label", he ? (paused ? "המשך החלפת הדוגמאות" : "השהיית החלפת הדוגמאות") : (paused ? "Resume the examples" : "Pause the examples"));
+    };
+    pause.addEventListener("click", () => {
+      vault.classList.toggle("is-user-paused");
+      paint();
+    });
+    paint();
+    heading.append(pause);
+  }
+
   clock.addEventListener("animationiteration", (event) => {
     if (event.animationName !== "vault-tick" || reduced.matches || document.hidden ||
         document.querySelector("#policy-dialog[open]") || vault.querySelector(":focus-visible") ||
-        vault.classList.contains("is-scene-offscreen")) return;
+        vault.classList.contains("is-scene-offscreen") || vault.classList.contains("is-user-paused")) return;
     const from = scenes[index];
     index = (index + 1) % scenes.length;
     animateScene(from, scenes[index]);

@@ -2905,14 +2905,12 @@ dialog { overscroll-behavior: contain; }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; } }
 
-/* Scroll-linked, so it moves only as far as the reader scrolls: the top bar firms up, and screenshots unfold as they arrive. */
+/* Scroll-linked, so it moves only as far as the reader scrolls: screenshots unfold as they arrive. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    html:not(.motion-off) .home .nav-bar { animation: nav-firm linear both; animation-timeline: scroll(root); animation-range: 0 160px; }
     html:not(.motion-off) .home :is(.product-tour .window, .story .shot) { animation: screen-unfold linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; transform-origin: 50% 100%; }
   }
 }
-@keyframes nav-firm { to { background: color-mix(in srgb, var(--surface) 96%, transparent); box-shadow: 0 18px 40px -28px rgb(0 0 0 / 55%), var(--lift); } }
 @keyframes screen-unfold { from { opacity: .4; transform: perspective(1400px) rotateX(7deg) scale(.95); } }
 
 /* Hero: the project's live GitHub numbers. The page ships a snapshot, gh-stats.js refreshes it, so nothing shifts. */
@@ -2959,3 +2957,26 @@ dialog { overscroll-behavior: contain; }
 
 /* Breadcrumb links were 23px tall; 24px is the minimum comfortable target. */
 .crumbs a { display: inline-flex; align-items: center; min-block-size: 24px; }
+
+/* Demos that loop for more than five seconds get a visible pause control (WCAG 2.2.2). */
+.demo-pause { display: inline-grid; place-items: center; inline-size: 28px; block-size: 28px; flex: none; padding: 0; margin-inline-end: 8px; vertical-align: middle; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.demo-pause svg { inline-size: 14px; block-size: 14px; }
+.vault-heading .demo-pause { margin-inline: 8px 0; }
+@media (hover: hover) { .demo-pause { transition: color 150ms ease-out, border-color 150ms ease-out; } .demo-pause:hover { color: var(--ink-strong); border-color: var(--line-strong); } }
+html.motion-off .demo-pause { display: none; }
+@media (prefers-reduced-motion: reduce) { .demo-pause { display: none; } }
+.is-user-paused .vault-progress { animation-play-state: paused !important; }
+
+/* Theme switch: every colour changes in the same frame. */
+.theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
+
+/* Size floor: nothing in the demo widgets is set below 12px. */
+.home :is(.ingest-input-row small, .ingest-stage-detail, .ingest-stage-detail code, .ingest-stage-detail b, .ingest-count, .ingest-result-count, .ingest-result-row > span, .ingest-updated-badge, .ingest-net-worth > small, .ingest-net-worth > span, .ingest-spark > span, .ingest-kicker, .mini-cat, .mini-head, .mini-head span, .automation-raw, .automation-raw code, .automation-raw span, .vault-chart-labels, .vault-heading > span) { font-size: max(.72rem, 12px); }
+
+/* Small targets reach 24px. */
+footer .foot-cols a, .home main a:not(.btn, .shot, .os-download) { min-inline-size: 24px; }
+.home .ai-panel a:not(.btn), .home .feat-more { min-block-size: 24px; }
+.home :is(.ingest-engine-foot, .mini-date span, .mini-cal-copy span, .mini-file, .mini-drop, .org-name, .chat-status, .chat-bot, .chat-title small, .chat .day, .chat time, .chat-typing span, .chat-pinned, .kbd span) { font-size: max(.72rem, 12px); }
+/* Stacked on a phone only one panel is on screen at a time, so none of them steps back. */
+@media (max-width: 850px) { html .home .ingest-story .ingest-column.ingest-column { opacity: 1 !important; scale: 1 !important; } }
+.home #telegram :is(.chat-status, .chat-status span, .chat-bot, .chat-title small, .day, time, .chat-pinned b, .chat-pinned span) { font-size: max(.72rem, 12px); }
