@@ -19,18 +19,27 @@ a signed tag. No gate is waived for a release; a gate that cannot run blocks it.
 
 ## Build
 
-1. `npm ci` from the lockfile on the same Node major as `package.json` (`>=22`).
-2. `npm run typegen && npm run build`.
-3. `npm run test:coverage` on the built tree.
-4. Generate the SBOM (`npm sbom --sbom-format=cyclonedx`) and attach it to the release.
-5. Build the desktop installer with `npm run desktop:build` and verify the signature.
-6. Record checksums for every artifact (`sha256sum`).
+The `gate` job of `release.yml` runs on the tag before any installer is built:
+
+1. `git merge-base --is-ancestor "$GITHUB_SHA" origin/main` proves the tag is on `main`.
+2. `npm ci --ignore-scripts` from the lockfile on Node 24.
+3. `npm run qa:all` and `npm run e2e` on the full tree, with the full route tier and the
+   no-flaky-retry policy.
+4. `npm run restore:drill` and `npm run security:gate`.
+
+Only then does the desktop matrix build:
+
+1. `npm run typegen && npm run desktop:build` and verify the signature.
+2. Collect and upload the installers.
+3. A separate minimal `attest` job downloads those exact bytes and runs
+   `actions/attest-build-provenance`; build code never holds `id-token: write`.
+4. The publish job records checksums and generates the SBOM.
 
 ## Tag and publish
 
 1. `git tag -s vX.Y.Z -m "vX.Y.Z"` and push the tag.
-2. The release workflow builds, attests provenance (`actions/attest-build-provenance`) and uploads
-   the SBOM, checksums and installers.
+2. The release workflow refuses a tag that is not on `main`, builds, attests provenance and uploads
+   the SBOM, checksums and installers. It never consumes an artifact produced by a pull request.
 3. Verify the provenance and checksum from a clean machine before announcing.
 
 ## Rollback

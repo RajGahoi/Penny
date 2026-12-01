@@ -11,13 +11,35 @@
 /src/server/lib/portable-backup.ts @Sergey-Bar
 /src/server/remote-access/     @Sergey-Bar
 /src/server/lib/mcp-token.ts   @Sergey-Bar
+/src/server/db/migrations/     @Sergey-Bar
+/src/server/db/                @Sergey-Bar
+/src/lib/money*                @Sergey-Bar
+/src/lib/import/               @Sergey-Bar
 
 /tests/security/         @Sergey-Bar
 /tests/fuzz/             @Sergey-Bar
 /tests/fixtures/route-policy.ts @Sergey-Bar
+/tests/data-reconciliation.test.ts @Sergey-Bar
 /e2e/                    @Sergey-Bar
 
+# Test and build configuration can weaken every gate at once.
+/vitest.config.ts        @Sergey-Bar
+/vitest.components-coverage.config.ts @Sergey-Bar
+/playwright.config.ts    @Sergey-Bar
+/stryker.conf.json       @Sergey-Bar
+
+# Supply chain, install scripts, container and service launch paths.
 /security/               @Sergey-Bar
-/.github/workflows/      @Sergey-Bar
+/.github/                @Sergey-Bar
+/.npmrc                  @Sergey-Bar
+/package.json            @Sergey-Bar
+/package-lock.json       @Sergey-Bar
+/Dockerfile              @Sergey-Bar
+/docker-compose.yml      @Sergey-Bar
+/docker/                 @Sergey-Bar
+/scripts/service/        @Sergey-Bar
+/scripts/restore-drill.mjs @Sergey-Bar
+/scripts/verify-dependencies.mjs @Sergey-Bar
 /SECURITY.md             @Sergey-Bar
+/SECURITY-INSIGHTS.yml   @Sergey-Bar
 

@@ -4,7 +4,8 @@ The full checklist is `docs/qa/release.md` and `docs/qa/checklists/release-qa.md
 
 Short version:
 
-1. Confirm the release commit is green on `qa`, `windows`, `e2e`, `codeql` and `dependency-review`.
+1. Confirm the release commit is green on `test`, `test-windows`, `e2e`, `build`, `analyze`,
+   `trivy`, `zizmor`, `dependencies` and `dependency-review`.
 2. Confirm three consecutive green nightly runs and a flake rate under 1%.
 3. Run `npm run qa:all`, `npm run e2e`, `npm run test:load`, `npm run check:perf` and
    `npm run restore:drill` on the release commit.

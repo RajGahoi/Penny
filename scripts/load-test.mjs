@@ -51,16 +51,28 @@ async function main() {
     endpoints: {},
   };
 
+  const failures = [];
   for (const path of SCENARIOS) {
     const result = await run(`${BASE_URL}${path}`);
     const summary = summarize(result, budget);
     report.endpoints[path] = summary;
-    assertBudget(`GET ${path}`, summary, budget);
-    console.log(`GET ${path}: p95 ${summary.p95Ms}ms, ${Math.round(summary.rps)} rps, 0 errors`);
+    try {
+      assertBudget(`GET ${path}`, summary, budget);
+    } catch (error) {
+      failures.push(error instanceof Error ? error.message : String(error));
+    }
+    console.log(
+      `GET ${path}: p95 ${summary.p95Ms}ms, ${Math.round(summary.rps)} rps, ${summary.errors} errors`,
+    );
   }
 
+  // Write even when a budget failed: the nightly artifact is the only p95 evidence on a red run.
   const file = writeReport("load.json", report);
   console.log(`wrote ${file}`);
+  if (failures.length) {
+    console.error(failures.join("\n"));
+    process.exit(1);
+  }
 }
 
 main().catch((error) => {

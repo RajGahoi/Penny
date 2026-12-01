@@ -12,11 +12,14 @@ produce. Everything else is ignored, so a local run never adds noise to a PR.
 
 ## Recording a baseline
 
-1. Start a disposable server with the load dataset and run `npm run test:load`.
-2. Confirm the report shows 0 errors and a p95 under the budget.
-3. Copy each endpoint's `p95Ms` from `qa/reports/load.json` into `endpoints` here, and fill
+1. `npm run qa:seed-load -- --rows 36000` builds the deterministic dataset in `qa/.load-data`.
+2. Start a disposable server with `PENNY_DATA_DIR=qa/.load-data npm run start` and run
+   `npm run test:load`; the nightly `load-and-soak` job does the same.
+3. Confirm the report shows 0 errors and a p95 under the budget.
+4. Copy each endpoint's `p95Ms` from `qa/reports/load.json` into `endpoints` here, and fill
    `measuredAt`, `measuredOn` and `rows`.
-4. Commit only `qa/perf-baseline.json`. A later run fails when p95 regresses more than
+5. Commit only `qa/perf-baseline.json`. A later run fails when p95 regresses more than
    `maxRegressionPercent` or crosses `p95Ms`.
 
-Never raise a budget to make a red build green. Fix the query, the index or the fixture instead.
+Nightly also runs the soak gate and uploads `qa/reports`. Never raise a budget to make a red build
+green. Fix the query, the index or the fixture instead.

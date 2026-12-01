@@ -24,17 +24,24 @@ L0  Static / policy         tsc, ESLint, Prettier, knip, allowlist, headers     
 | `npm run test:unit` | L1/L3/L6 | Everything in `tests/` except components and fuzz. |
 | `npm run test:components` | L2 | `tests/components/**/*.test.tsx` in happy-dom. |
 | `npm run test:fuzz` | L6 | Property tests in `tests/fuzz/` with a fixed seed. |
+| `npm run test:mutation` | L1 | Stryker on the critical money, dedupe and import code; `ignoreStatic`, ratcheted gate. |
 | `npm run test:coverage` | L0-L3 | All projects with the coverage floors in `vitest.config.ts`. |
 | `npm run check:diff-coverage` | L0-L3 | Every changed source file stays at 90% line coverage (needs `--base` in CI). |
 | `npm run test:changed` | L1-L3 | Tests related to the files you changed (`vitest related`). |
-| `npm run test:a11y` | L4 | axe on every main route, light and dark. |
-| `npm run e2e` | L4 | Full Playwright suite against a production build. |
+| `npm run test:a11y` | L4 | axe on 12 main routes, light and dark, after a 200 and a single H1. |
+| `npm run e2e:p0` | L4 | The `@p0` flows and route gate only. |
+| `npm run e2e:rest` | L4 | Everything not tagged `@p0`; CI runs it after the P0 gate. |
+| `npm run e2e`, `npm run e2e:full` | L4 | Full Playwright suite against a production build. |
+| `PENNY_ROUTE_TIER=full npm run e2e:full` | L4 | Discovers every static `page.tsx` and sweeps it (nightly). |
 | `npm run test:load`, `npm run test:soak` | L5 | p95 budget and mixed-load error rate (needs a running server, see `qa/README.md`). |
+| `npm run qa:seed-load` | L5 | Deterministic 36k-row database for the load gate. |
 | `npm run check:perf` | L5 | Compares the latest load report with `qa/perf-baseline.json`. |
 | `npm run restore:drill` | L5 | A backup restores into a fresh folder. |
 | `npm run check:openapi` | L3 | `docs/api/openapi.json` matches the route manifest. |
-| `npm run qa:all` | L0-L3 | The local blocking gate: typegen, typecheck, lint, format, knip, OpenAPI drift, security gate, coverage. |
-| `npm run qa:full` | L0-L5 | `qa:all`, then E2E, load and the perf comparison. |
+| `npm run check:openapi:break -- --base <base.json>` | L3 | A PR cannot remove or break an API shape. |
+| `npm run check:test-focus` | L0 | No `.only`, no unexplained `.skip`/`.todo`. |
+| `npm run qa:all` | L0-L3 | The local blocking gate: typegen, typecheck, lint, format, knip, OpenAPI drift, test focus, security gate, coverage and the component floor. |
+| `npm run qa:full` | L0-L5 | `qa:all`, then full E2E, load and the perf comparison. |
 
 `qa:all` is the one command a contributor runs before a PR. `qa:full` needs a built app and a
 running server, so CI runs those tiers in separate jobs.
@@ -65,7 +72,7 @@ Component tests render client components in happy-dom through
 
 ```bash
 npm run test:components
-npm run test:coverage:components   # measurement only, not a blocking floor yet
+npm run test:coverage:components   # component coverage floor, ratcheted in its config
 ```
 
 - `next-intl` and `next/navigation` are replaced by the deterministic doubles in `tests/mocks/`.
@@ -90,19 +97,30 @@ Do not test Server Components here. Test the client component that receives thei
 
 ### L4 end to end
 
-Playwright builds the app and serves it on port 3100 with an isolated `e2e/.data` folder. Projects:
-`desktop`, `mobile`, `a11y`, `lock`, `profiles`. The lock and profile specs run last because they
-change the app state; everything else is stateless.
+Playwright builds the app and serves it on port 3100 with an isolated `e2e/.data` folder. The
+webServer never reuses an existing server, so a test can never attach to a developer's real data.
+Projects: `desktop`, `mobile`, `a11y`, `flows`, `lock`, `profiles`. The onboarding/import, lock and
+profile specs run last because they reset data or change the app state; everything else is
+stateless.
 
-`e2e/a11y.spec.ts` runs axe on the main routes in light and dark. Colour contrast is covered by
-`tests/theme-contrast.test.ts` against the token pairs, so axe skips that one rule.
+`e2e/routes.spec.ts` has two tiers. Tier B, on every PR, checks 12 core routes for status 200, one
+H1, horizontal overflow and a framework error. Tier A, nightly with `PENNY_ROUTE_TIER=full`,
+discovers every static `page.tsx`, skips dynamic segments and the state routes (`/setup`,
+`/welcome`, `/lock`, `/profiles`, `/access`), and runs the same checks.
+
+`e2e/a11y.spec.ts` runs axe on 12 main routes in light and dark, after asserting status 200 and an
+H1. Colour contrast is covered by `tests/theme-contrast.test.ts` against the token pairs, so axe
+skips that one rule. A release also runs the manual keyboard and screen-reader charter in
+`docs/qa/test-matrix.md`.
 
 ### L5 non-functional
 
-`scripts/load-test.mjs` uses autocannon against a running server and fails above the p95 budget
-in `qa/perf-baseline.json`. `scripts/soak-test.mjs` runs mixed reads for the configured window and
-fails on any error or a p95 breach. `scripts/check-perf.mjs` compares the latest report with the
-recorded baseline and fails a regression above 10%. A budget is never raised to green a build.
+`scripts/qa/seed-load.mjs` builds a deterministic 36k-transaction database. The nightly job starts
+that server, runs the load and soak gates, then `check-perf`, and uploads `qa/reports`.
+`scripts/load-test.mjs` uses autocannon and fails above the p95 budget in `qa/perf-baseline.json`.
+`scripts/soak-test.mjs` runs mixed reads for the configured window and fails on any error or a p95
+breach. `scripts/check-perf.mjs` compares the latest report with the recorded baseline and fails a
+regression above 10%. A budget is never raised to green a build.
 
 `npm run restore:drill` proves an encrypted backup restores into a new data folder.
 
@@ -135,10 +153,14 @@ recorded baseline and fails a regression above 10%. A budget is never raised to 
 
 ## Flaky policy
 
-- A retry never hides a failure. CI allows one retry only for E2E infrastructure, and every flake
-  gets a `flaky` issue and a quarantine entry.
-- A test in quarantine is skipped with a link to its issue and an owner. It is not deleted, and it
+- A retry never hides a failure. The PR suite allows one retry only for E2E infrastructure. The
+  nightly suite runs with `PENNY_E2E_FAIL_ON_FLAKY=1`, so a retry that only passed the second time
+  is a failure.
+- Every flake gets a `flaky` issue and a quarantine entry. A quarantined test is skipped with
+  `// quarantine: #issue` on the line or the line above, and an owner. It is not deleted, and it
   is not allowed to sit there for more than two weeks.
+- `check:test-focus` refuses a committed `.only` and an unconditional `.skip` or `.todo` without a
+  quarantine issue. A conditional platform guard such as `test.skip(isMobile, "reason")` is allowed.
 - A flake above 1% of nightly runs blocks the release gate.
 
 ## Adding tests

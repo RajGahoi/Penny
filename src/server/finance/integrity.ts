@@ -71,13 +71,13 @@ export function checkIntegrity(workspaceId: number | null = null): IntegrityRepo
   const categoryKindMismatches = count(
     `SELECT COUNT(*) AS n
      FROM transactions t JOIN categories c ON c.id = t.category_id
-     WHERE t.${where} AND t.category_id IS NOT NULL AND t.kind IN ('expense','income') AND c.kind != t.kind`,
+     WHERE ${workspaceId == null ? "1=1" : "t.workspace_id = ?"} AND t.category_id IS NOT NULL AND t.kind IN ('expense','income') AND c.kind != t.kind`,
     ...params,
   );
   const accountMismatches = count(
     `SELECT COUNT(*) AS n
      FROM transactions t JOIN accounts a ON a.id = t.account_id
-     WHERE t.${where} AND (a.workspace_id != t.workspace_id OR a.number != t.account_number)`,
+     WHERE ${workspaceId == null ? "1=1" : "t.workspace_id = ?"} AND (a.workspace_id != t.workspace_id OR a.number != t.account_number)`,
     ...params,
   );
   const orphanImportRows = count(

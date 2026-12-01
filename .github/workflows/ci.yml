@@ -30,6 +30,23 @@ jobs:
       - run: npm run lint
       # The committed OpenAPI document must match the route manifest.
       - run: npm run check:openapi
+      # A PR may not remove an endpoint or change a shape without a version note.
+      - name: OpenAPI breaking changes
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          base="origin/$BASE_REF"
+          git fetch --no-tags origin "$BASE_REF:refs/remotes/origin/$BASE_REF"
+          if git cat-file -e "$base:docs/api/openapi.json" 2>/dev/null; then
+            git show "$base:docs/api/openapi.json" > docs/api/openapi.base.json
+            npm run check:openapi:break -- --base docs/api/openapi.base.json
+          else
+            echo "Base branch has no OpenAPI document; skipping the breaking-change gate."
+          fi
+        env:
+          BASE_REF: ${{ github.base_ref }}
+      # A committed .only or an unexplained .skip hides the rest of the suite.
+      - run: npm run check:test-focus
       # Reviewed dependency pins, registry signatures and critical advisories.
       - run: npm run security:gate
       - run: npm run check:anonymity
@@ -40,6 +57,8 @@ jobs:
       - run: npm run knip
       # Same suites plus the coverage floor; CI fails if logic or server coverage drops.
       - run: npm run test:coverage
+      # The component floor is a separate config and must be invoked explicitly.
+      - run: npm run test:coverage:components
       # Every source file this PR touches must stay at 90% line coverage.
       # Compare against the PR base, so a stacked PR is measured against its parent branch.
       - run: npm run check:diff-coverage -- --base "origin/$BASE_REF"
@@ -181,9 +200,18 @@ jobs:
           PUPPETEER_SKIP_DOWNLOAD: "1"
       - run: npx playwright install --with-deps chromium
       # playwright.config.ts builds and serves a production app on isolated e2e/.data.
-      - run: npm run e2e
+      - run: npm run e2e:p0
         env:
           CI: "1"
           PENNY_UPDATE_CHECK: "0"
-
-
+      - run: npm run e2e:rest
+        env:
+          CI: "1"
+          PENNY_UPDATE_CHECK: "0"
+          PENNY_E2E_SKIP_BUILD: "1"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: playwright-results
+          path: test-results
+          if-no-files-found: ignore

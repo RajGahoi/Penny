@@ -14,15 +14,38 @@ npm run dev        # http://127.0.0.1:3000
 Node.js 22 or newer. Before you open a PR:
 
 ```bash
-npm run qa:all         # typegen, typecheck, lint, format, knip, OpenAPI drift, security gate, coverage
+npm run qa:all         # typegen, typecheck, lint, format, knip, OpenAPI drift, test focus, security gate, coverage
 npm run test:components  # React Testing Library + happy-dom + axe
 npm run test:fuzz        # property and fuzz tests
-npx playwright test      # end-to-end, optional for small changes but required for a P0 flow
+npm run e2e:p0           # the P0 end-to-end gate
+npm run e2e              # full end-to-end, required for a P0 or import change
 ```
 
 The full pyramid, owners, test-data rules and flaky policy are in [docs/testing.md](docs/testing.md).
 A new route must be declared in `tests/fixtures/route-policy.ts`; the manifest test and the
 authorization matrix both fail until it is.
+
+## What a PR needs
+
+- A focused change and a test that fails without it. Snapshot-only tests are not enough.
+- `npm run qa:all` green. Do not lower a coverage floor or a mutation threshold to make it green.
+- No committed `.only`. A `.skip` or `.todo` needs a reason or `// quarantine: #issue`; the
+  `check:test-focus` gate refuses the rest.
+- A new dependency only with an exact version, a lockfile diff and a note in the PR. The scraper,
+  auth, crypto and database dependencies are CODEOWNER paths.
+- No real bank data, password, account number, token or screenshot with real data.
+
+## Review and auto-merge
+
+- One maintainer approval for an ordinary change. Sensitive paths need two, one from a CODEOWNER.
+- A contributor cannot enable auto-merge. A maintainer enables it after review, only when every
+  required check is green and the branch is up to date.
+- Auto-merge is never used for `.github/`, the lockfile, migrations, auth, crypto, Docker, the
+  service launchers or test configuration.
+- A PR that weakens a test or a gate is closed, not merged with a promise to fix it later.
+
+Labels help triage: `security`, `flaky`, `needs-repro`, `breaking`, `automerge`, `deps`. A security
+report goes through [SECURITY.md](SECURITY.md), never a public issue.
 
 ## Good first places
 

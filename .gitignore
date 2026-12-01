@@ -67,6 +67,9 @@ next-env.d.ts
 /.qa-ui/
 /.std/
 
+# OpenAPI base generated in CI for the breaking-change gate
+/docs/api/openapi.base.json
+
 # QA scratch output; the perf contract and its README are tracked
 /qa/*
 !/qa/README.md

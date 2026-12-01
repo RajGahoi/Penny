@@ -1,0 +1,23 @@
+name: Dependency review
+
+# A new dependency, or a changed version, is reviewed before it reaches main. The action runs on a
+# read-only fork token, so it never writes a comment; the failing check is the signal.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  dependency-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@595b5aeba73380359d98a5e087f648dbb0edce1b # v4.7.3
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: never
