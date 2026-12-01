@@ -378,4 +378,16 @@
     <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/faq.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/faq.html"/>
   </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/benefits.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/benefits.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/benefits.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/benefits.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/benefits.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/benefits.html"/>
+  </url>
 </urlset>

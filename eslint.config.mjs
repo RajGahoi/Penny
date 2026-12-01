@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     "dist-desktop/**",
     ".std/**",
     "coverage/**",
+    // Vendored BoopFace (MIT), copied from node_modules as published.
+    "website/assets/boopface/**",
   ]),
   // A leading underscore marks a value dropped on purpose.
   { rules: { "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrorsIgnorePattern: "^_" }] } },
