@@ -3486,3 +3486,11 @@ span.brand-badge { background: var(--ink-strong); color: var(--paper); border-co
 .criteria-table td > .mark { margin-inline: auto; }
 .criteria-table.marks-table thead th:first-child { inline-size: 17rem; }
 @media (max-width: 760px) { .criteria-table.marks-table thead th:first-child { inline-size: 9rem; } }
+
+/* Top bar: the small "Guides" menu opens under its own button, not across the bar. */
+.mega-mini { position: relative; }
+.mega-mini .mega-pop { inset-inline: 0 auto; min-inline-size: 13.5rem; padding: 8px; }
+.mega-mini .mega-pop ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.nav-links .mega-mini .mega-pop a { display: flex; min-height: 44px; padding: 0 14px; border-radius: 12px; color: var(--ink); white-space: nowrap; }
+.nav-links .mega-mini .mega-pop a[aria-current] { color: var(--ink-strong); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.mega:has([aria-current]) > summary { color: var(--ink-strong); }

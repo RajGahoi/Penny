@@ -80,7 +80,7 @@ for (const btn of document.querySelectorAll("[data-copy]")) {
 
 // Popovers in the top bar (features, language and theme): each is a <details>, closed by a click outside it,
 // by Escape, or by opening the other one.
-const pops = [...document.querySelectorAll(".nav-bar details")];
+const pops = [...document.querySelectorAll(".nav details")];
 document.addEventListener("click", (e) => {
   for (const d of pops) if (!d.contains(e.target)) d.open = false;
 });
