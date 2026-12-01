@@ -37,6 +37,22 @@ describe("findHeaderRow / guessColumns", () => {
     });
   });
 
+  it("maps a YNAB export with Outflow/Inflow columns", () => {
+    expect(
+      guessColumns([
+        "Account",
+        "Flag",
+        "Date",
+        "Payee",
+        "Category",
+        "Memo",
+        "Outflow",
+        "Inflow",
+        "Cleared",
+      ]),
+    ).toEqual({ date: 2, description: 3, amount: null, debit: 6, credit: 7 });
+  });
+
   it("returns -1 when nothing looks like a header", () => {
     expect(
       findHeaderRow([

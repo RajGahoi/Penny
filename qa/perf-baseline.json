@@ -1,13 +1,19 @@
 {
   "version": 1,
   "comment": "Budgets for scripts/load-test.mjs and scripts/soak-test.mjs. `endpoints` starts empty; after a stable run on the reference machine, copy the p95 values from qa/reports/load.json here so check-perf can catch a regression. Never raise a budget to green a build: fix the query or the test data.",
-  "measuredAt": null,
-  "measuredOn": null,
+  "measuredAt": "2026-12-01T10:47:00Z",
+  "measuredOn": "reference dev machine, 36k rows, 1 connection, 10s, Home cache on (three runs; endpoints are the max p95)",
   "rows": 36000,
   "budgets": {
     "p95Ms": 500,
     "maxErrorRate": 0,
     "maxRegressionPercent": 10
   },
-  "endpoints": {}
+  "endpoints": {
+    "/api/home": { "p95Ms": 69 },
+    "/api/transactions?limit=50": { "p95Ms": 12 },
+    "/api/budgets": { "p95Ms": 3 },
+    "/api/overview": { "p95Ms": 35 },
+    "/api/summary": { "p95Ms": 34 }
+  }
 }

@@ -6,7 +6,8 @@ import { shekels } from "@/lib/money";
 import { CardShell, CardAction } from "./card-shell";
 import { formatLastSync } from "@/lib/formatters";
 import { translateProviderName, useFormatterLabels } from "@/lib/i18n-data";
-import type { HomeBankHealthItem } from "@/lib/types";
+import { BANK_PROVIDERS, type HomeBankHealthItem } from "@/lib/types";
+import { BetaBadge } from "@/components/settings/section-shell";
 import { useSyncErrorText } from "@/hooks/use-sync-error-text";
 
 interface Props {
@@ -52,6 +53,7 @@ function Row({ item }: { item: HomeBankHealthItem }) {
   const t = useTranslations("home");
   const tBanks = useTranslations("banks");
   const labels = useFormatterLabels();
+  const tBank = useTranslations("settings.bank");
   const { providerName, lastSyncAt, status, errorMessage, provider } = item;
   const displayName =
     translateProviderName(provider, providerName, tBanks) + (item.label ? ` · ${item.label}` : "");
@@ -66,8 +68,14 @@ function Row({ item }: { item: HomeBankHealthItem }) {
       <div className="flex min-w-0 items-center gap-2.5">
         <StatusDot status={status} />
         <div className="min-w-0">
-          <div className="truncate text-sm font-medium" title={displayName}>
-            {displayName}
+          <div
+            className="flex flex-wrap items-center gap-1.5 text-sm font-medium"
+            title={displayName}
+          >
+            <span className="truncate">{displayName}</span>
+            {BANK_PROVIDERS.find((entry) => entry.id === provider)?.beta && (
+              <BetaBadge label={tBank("beta")} />
+            )}
           </div>
           <div className="text-xs text-muted-foreground">
             {describeLastSync(lastSyncAt, status, labels, t)}

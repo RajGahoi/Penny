@@ -9,6 +9,16 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/access/sessions": {
+    "methods": ["GET", "DELETE"],
+    "roles": {
+      "GET": ["admin", "viewer", "editor"],
+      "DELETE": ["admin", "viewer", "editor"]
+    },
+    "workspaceScoped": false,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/activity": {
     "methods": ["GET"],
     "roles": {
@@ -362,6 +372,26 @@
     "methods": ["POST"],
     "roles": {
       "POST": ["admin"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/alerts": {
+    "methods": ["GET", "POST", "DELETE"],
+    "roles": {
+      "GET": ["admin", "viewer", "editor"],
+      "POST": ["admin", "editor"],
+      "DELETE": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/aggregators": {
+    "methods": ["GET"],
+    "roles": {
+      "GET": ["admin"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
@@ -1105,6 +1135,16 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/payees": {
+    "methods": ["GET", "POST"],
+    "roles": {
+      "GET": ["admin", "viewer", "editor"],
+      "POST": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/preferences": {
     "methods": ["GET", "PUT"],
     "roles": {
@@ -1161,6 +1201,25 @@
     "roles": {
       "GET": ["admin"],
       "DELETE": ["admin"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/reports/net-worth-drivers": {
+    "methods": ["GET"],
+    "roles": {
+      "GET": ["admin", "viewer", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/reconciliation": {
+    "methods": ["GET", "POST"],
+    "roles": {
+      "GET": ["admin", "viewer", "editor"],
+      "POST": ["admin", "editor"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
@@ -1434,6 +1493,25 @@
       "POST": ["admin"],
       "PATCH": ["admin"],
       "DELETE": ["admin"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/trash": {
+    "methods": ["GET", "POST"],
+    "roles": {
+      "GET": ["admin", "viewer", "editor"],
+      "POST": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/trackers/spend": {
+    "methods": ["GET"],
+    "roles": {
+      "GET": ["admin", "viewer", "editor"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,

@@ -4,6 +4,83 @@ All notable changes to Penny. Versions follow [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-01
+
+One release containing five internal waves. Migrations are additive: `096` Home indexes, `097`
+deferred (not needed), `098` external identity, `099` budget metadata, `100` payees, `101` trash,
+`102` goal account shares, `103` session metadata and `104` price alerts.
+
+### Wave 1 — foundation, speed and correctness
+
+- Home owner scope now filters `getNeedsAttentionCounts`, so one household member no longer sees
+  another member's review totals.
+- The Home category card and category scroll share one snapshot read; the full snapshot is read once
+  per request and sliced for display.
+- `getHistoricalTrend` is one grouped read instead of eight, and `getBankHealth` reads latest runs and
+  drift with window functions instead of a query per credential/provider. A fixed three-query budget
+  is covered by `tests/home-queries.test.ts`.
+- Migration `096_home_query_indexes.sql` adds the Home spend index and the allocation amount index.
+
+### Wave 2 — trust, security and data sources
+
+- Sign-in hashes use scrypt N=2^17 with a versioned `N:salt:hash` format; a successful login upgrades
+  a legacy hash atomically, and a failed login writes nothing. Login limits are keyed by address and
+  user (`tests/security/rehash-on-login.test.ts`).
+- Migration `098_external_identity.sql` adds `external_account_links` and
+  `transactions.external_source/external_id`, with a partial unique index and a Wise identifier
+  backfill. `src/server/lib/external-identity.ts` resolves links before masked numbers and creates the
+  link on first sight.
+- New beta connectors: Financy (OAuth client credentials), Moneytor (JWT, Premium), Shavve (read-only
+  MCP), PayPal (REST), IBKR Flex (XML) and crypto exchanges (read-only keys). Each has a client,
+  mapping/sync adapter and tests; connections are marked `beta: true`.
+- Browser scrapers and the generic open-banking connector are marked beta, with badges in setup,
+  bank detail, open banking and Home health screens and a one-time beta note.
+- OFX/QFX import reads both SGML 1.x and XML 2.x statements into the normal import workbench, and YNAB Outflow/Inflow headers map to debit/credit.
+- An aggregator registry and capability matrix documents available, partnership and import-only
+  providers (`docs/open-banking-providers.md`, `docs/connections.md`).
+
+### Wave 3 � Pip
+
+- The existing local Pip, approvals and read-only MCP remain the baseline; no write tool is enabled.
+- Sign-in sessions record address/user agent; `/settings/devices` lists devices and revokes one immediately.
+- Added `/settings/pip`: memory list/add/delete and per-provider consent toggles, backed by the
+  existing memory/consent APIs.
+
+### Wave 4 — money, planning and wealth
+
+- Budget schedule engine adds monthly, weekly, biweekly and semi-monthly periods with distinct keys,
+  twelve-period assigning and the Ready to Assign formula (carry-in excluded). The budget period API
+  now uses the plan's schedule, returns `income`/`readyToAssign`, and can create periods ahead.
+- Migration `099` adds budget group labels, account scope and line goals.
+- Migration `100` adds payees, aliases and `transactions.payee_id`; the query layer supports lazy
+  backfill, aliases, preview/merge (history preserved), default category and a payee report.
+- Migration `101` adds `transactions.deleted_at`; spend/cash views and the main list query exclude
+  trashed rows; `softDeleteTransaction`, `restoreTransaction`, `purgeDeletedTransactions` and
+  `listDeletedTransactions` are tested, with a `/trash` screen and API.
+- Migration `102` adds goal account shares, with a database guard that prevents more than 100% of one
+  account being promised to goals. Goal queries add progress by share, stale-balance fallback and a
+  six-month median pace; `/api/plan` now returns each goal with its shares, progress and pace, and
+  accepts a `goalShares` action.
+- `/reconciliation` and `/api/reconciliation` show accounts whose bank balance differs from the
+  ledger, list the transactions after the balance date, and dismiss a checked difference.
+- FX display helpers keep the original currency and show the ILS side only when a close exists.
+
+### Wave 5 — analytics, dashboard, sharing and distribution
+
+- New `/reports` index plus `/reports/trends`, `/reports/cash-flow`, `/reports/net-worth-drivers`,
+  `/reports/contributions`, `/reports/investment-projection`, `/accounts/portfolios`, `/subscriptions`,
+  `/trash`, `/reconciliation`, `/settings/aggregators`, `/settings/devices` and `/settings/pip`.
+- Cash flow has a Sankey view; QIF/MS Money files import through the same workbench; pivot has an
+  amount/percent view; portfolios support read-only price alerts (migration `104`).
+- Trends shows year-over-year and a running total; `/accounts/portfolios` lists holdings, allocation and
+  unrealised gain from connected and manual assets.
+- Home can reorder tiles and pick normal/wide/full width, saved per profile; the Customize panel
+  uses explicit up/down moves instead of free resize.
+- Data export adds SpreadsheetML (`?format=xls`) and transaction JSON (`?format=json`).
+- The manifest adds shortcuts, categories, display-override and screenshot metadata; the website
+  bank-sync pages publish the Beta / Coming soon / Not supported matrix.
+- Documentation, version and release packaging are updated for 1.0.0.
+
 ## [0.8.0] - 2026-11-30
 
 Autopilot: a zero-effort month, a proactive coach and a business mode, with Telegram as a

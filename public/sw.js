@@ -1,6 +1,6 @@
 // Offline shell for the installed app. Financial data (/api) is never cached:
 // it stays on the server and is always fetched fresh.
-const CACHE = "penny-v2";
+const CACHE = "penny-v3";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png"];
 

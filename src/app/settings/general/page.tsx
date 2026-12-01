@@ -22,6 +22,7 @@ import {
   SettingRow,
 } from "@/components/settings/section-shell";
 import { StarBanner } from "@/components/settings/star-banner";
+import { InstallAppCard } from "@/components/settings/install-app-card";
 import { DataState } from "@/components/ui/data-state";
 import { getOwners, getSettings, getSummary, updateSettings } from "@/lib/api";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
@@ -99,6 +100,8 @@ export default function GeneralSettingsPage() {
           <SyncCard key={`time:${settings.autoSyncTime}`} settings={settings} />
           <TransactionDefaultsCard />
           <BillRemindersCard settings={settings} />
+          <InstallAppCard />
+          <NotificationChannelsCard settings={settings} />
         </>
       ) : isError ? (
         <DataState error onRetry={() => void refetch()} />
@@ -297,6 +300,37 @@ function BillRemindersCard({ settings }: { settings: AppSettings }) {
 }
 
 /** Default account: where a new manual transaction starts. */
+function NotificationChannelsCard({ settings }: { settings: AppSettings }) {
+  const t = useTranslations("settings.general");
+  const qc = useQueryClient();
+  const save = useMutation({
+    mutationFn: (patch: Partial<AppSettings>) => updateSettings(patch),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["settings"] }),
+    onError: () => toast.error(t("saveFailed")),
+  });
+  const row = (
+    label: string,
+    hint: string,
+    key: "notifyTelegram" | "notifyDigest" | "notifyDesktop",
+  ) => (
+    <SettingRow label={label} hint={hint} htmlFor={`notify-${key}`}>
+      <Switch
+        id={`notify-${key}`}
+        checked={settings[key]}
+        onCheckedChange={(value) => save.mutate({ [key]: value })}
+        disabled={save.isPending}
+      />
+    </SettingRow>
+  );
+  return (
+    <SettingCard title={t("channelsTitle")} description={t("channelsDescription")}>
+      {row(t("channelTelegram"), t("channelTelegramHint"), "notifyTelegram")}
+      {row(t("channelDigest"), t("channelDigestHint"), "notifyDigest")}
+      {row(t("channelDesktop"), t("channelDesktopHint"), "notifyDesktop")}
+    </SettingCard>
+  );
+}
+
 function TransactionDefaultsCard() {
   const t = useTranslations("settings.general");
   const tBanks = useTranslations("banks");

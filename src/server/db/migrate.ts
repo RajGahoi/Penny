@@ -79,6 +79,14 @@ export function runMigrations(db: Database.Database): void {
       "087_asset_snapshots_details.sql",
       "088_import_dedup_account_identity.sql",
       "089_account_balance_identity.sql",
+      "096_home_query_indexes.sql",
+      "098_external_identity.sql",
+      "099_budget_line_meta.sql",
+      "100_payees.sql",
+      "101_transaction_deleted_at.sql",
+      "102_goal_account_links.sql",
+      "103_session_meta.sql",
+      "104_price_alerts.sql",
     ].some((f) => !applied.has(f) && files.includes(f))
       ? backupBeforeProfiles(db)
       : null;

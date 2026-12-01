@@ -8,6 +8,7 @@ import { toOfx, type OfxAccount } from "@/lib/ofx";
 import { BANK_PROVIDERS } from "@/lib/types";
 import { exportPipData } from "@/server/pip/repository";
 import { exportWorkspace } from "@/server/export/workspace";
+import { toSpreadsheetXml } from "@/lib/xls";
 
 const HEADERS = [
   "date",
@@ -101,6 +102,22 @@ export const GET = handle("data/export", async (request: Request) => {
     )
     .all(workspaceId) as Record<string, unknown>[];
 
+  if (format === "json") return NextResponse.json(rows);
+  if (format === "xls") {
+    const stampXls = israelToday();
+    const xml = toSpreadsheetXml(
+      HEADERS,
+      rows.map((row) => HEADERS.map((header) => row[header] as string | number | null)),
+      "Transactions",
+    );
+    return new NextResponse(xml, {
+      headers: {
+        "Content-Type": "application/vnd.ms-excel; charset=utf-8",
+        "Content-Disposition": `attachment; filename="penny-transactions-${stampXls}.xls"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  }
   const csv = toCsv([
     HEADERS,
     ...rows.map((row) => HEADERS.map((h) => row[h] as string | number | null)),

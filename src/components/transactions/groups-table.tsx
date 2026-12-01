@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp, ChevronDown, Search, Tags } from "lucide-react";
@@ -11,6 +11,12 @@ import { translateCategoryName } from "@/lib/i18n-data";
 import type { TagTotal } from "@/lib/tags";
 
 type SortKey = "tag" | "count" | "to" | "total";
+interface SavedGroupView {
+  name: string;
+  search: string;
+  sort: { key: SortKey; desc: boolean };
+}
+const SAVED_GROUPS_KEY = "penny:group-views:v1";
 
 /** Transaction groups: one sortable, searchable table of every tagged event, its size, dates and net. */
 export function GroupsTable() {
@@ -20,6 +26,32 @@ export function GroupsTable() {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: "to", desc: true });
   const [open, setOpen] = useState<string | null>(null);
+  const [saved, setSaved] = useState<SavedGroupView[]>([]);
+  useEffect(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SAVED_GROUPS_KEY) ?? "[]") as unknown;
+      if (Array.isArray(raw)) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setSaved(
+          raw.filter(
+            (v): v is SavedGroupView =>
+              !!v && typeof v === "object" && typeof (v as SavedGroupView).name === "string",
+          ),
+        );
+      }
+    } catch {
+      // Ignore a corrupt local preset list.
+    }
+  }, []);
+  const persist = (next: SavedGroupView[]) => {
+    setSaved(next);
+    localStorage.setItem(SAVED_GROUPS_KEY, JSON.stringify(next));
+  };
+  const saveView = () => {
+    const name = window.prompt(t("viewName"))?.trim();
+    if (!name) return;
+    persist([...saved.filter((v) => v.name !== name), { name, search, sort }]);
+  };
   const list = useQuery({ queryKey: ["tags"], queryFn: () => getTagReport() });
   const detail = useQuery({
     queryKey: ["tags", open],
@@ -95,6 +127,33 @@ export function GroupsTable() {
                 className="min-w-0 flex-1 bg-transparent text-sm outline-none"
               />
             </label>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <select
+                aria-label={t("savedViews")}
+                className="min-h-9 rounded-lg border border-border bg-card px-2 text-sm"
+                value=""
+                onChange={(event) => {
+                  const view = saved.find((v) => v.name === event.target.value);
+                  if (!view) return;
+                  setSearch(view.search);
+                  setSort(view.sort);
+                }}
+              >
+                <option value="">{t("savedViews")}</option>
+                {saved.map((view) => (
+                  <option key={view.name} value={view.name}>
+                    {view.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={saveView}
+                className="min-h-9 rounded-lg border border-border px-3 text-sm font-medium hover:bg-accent"
+              >
+                {t("saveView")}
+              </button>
+            </div>
           </div>
           {/* relative: screen-reader-only labels inside the table are absolutely positioned; without a positioned
               scroll box they escape it and widen the whole page on a phone. */}

@@ -15,6 +15,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ProviderBadge } from "@/components/setup/provider-badge";
+import { BetaBadge } from "@/components/settings/section-shell";
 import { BANK_PROVIDERS, type BankProviderInfo, type Integration } from "@/lib/types";
 import {
   deleteIntegration,
@@ -88,6 +89,7 @@ function SheetBody({
 }) {
   const t = useTranslations("settings.bankDetail");
   const tBanks = useTranslations("banks");
+  const tBank = useTranslations("settings.bank");
   const name = translateProviderName(info.id, info.name, tBanks);
   return (
     <div className="flex h-full flex-col overflow-y-auto">
@@ -101,7 +103,10 @@ function SheetBody({
             radius={10}
           />
           <div className="min-w-0 flex-1">
-            <SheetTitle>{connected?.label ?? name}</SheetTitle>
+            <SheetTitle className="flex flex-wrap items-center gap-2">
+              {connected?.label ?? name}
+              {info.beta && <BetaBadge label={tBank("beta")} />}
+            </SheetTitle>
             <SheetDescription className="mt-0.5">
               {mode === "add"
                 ? t("connectDescription")
@@ -129,6 +134,11 @@ function SheetBody({
       </SheetHeader>
 
       <div className="flex-1 space-y-6 p-6">
+        {info.beta && (
+          <p className="rounded-lg bg-[color-mix(in_oklch,var(--status-heads-up)_10%,transparent)] px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+            {tBank("betaNote")}
+          </p>
+        )}
         <CredentialsForm
           key={`${info.id}-${credentialId ?? "new"}`}
           info={info}

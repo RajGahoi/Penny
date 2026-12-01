@@ -1,4 +1,5 @@
 import { parseKids, type KidPlan } from "./kids";
+import { normalizeBudgetSchedule, type BudgetSchedule } from "./finance-period";
 import { parsePet, type PetSettings } from "./pet";
 
 /** Advisor checks on top of net worth: fees, debts, goals, allocation. Pure functions so they can be tested. */
@@ -141,6 +142,8 @@ export const CLASS_OF: Record<string, AllocationClass> = {
 export interface FinancialPlan {
   /** Day of the month your month starts (salary or card bill day), 1-28. */
   monthStartDay: number;
+  /** Monthly, weekly, biweekly or semi-monthly periods; absent in older plans. */
+  budgetSchedule: BudgetSchedule;
   birthYear: number | null;
   retirementAge: number;
   emergencyMonths: number;
@@ -234,6 +237,7 @@ export interface LifeEvent {
 
 export const DEFAULT_PLAN: FinancialPlan = {
   monthStartDay: 1,
+  budgetSchedule: normalizeBudgetSchedule(undefined, 1),
   birthYear: null,
   retirementAge: 67,
   emergencyMonths: 6,
@@ -267,8 +271,10 @@ export function parsePlan(raw: unknown): FinancialPlan {
   const t = (r.taxDone ?? {}) as Record<string, unknown>;
   const c = (r.checkin ?? {}) as Record<string, unknown>;
   const p = (r.profile ?? {}) as Record<string, unknown>;
+  const monthStartDay = int(r.monthStartDay, 1, 28, DEFAULT_PLAN.monthStartDay);
   return {
-    monthStartDay: int(r.monthStartDay, 1, 28, DEFAULT_PLAN.monthStartDay),
+    monthStartDay,
+    budgetSchedule: normalizeBudgetSchedule(r.budgetSchedule, monthStartDay),
     birthYear:
       r.birthYear == null || r.birthYear === "" ? null : int(r.birthYear, 1920, 2015, 0) || null,
     retirementAge: int(r.retirementAge, 40, 80, DEFAULT_PLAN.retirementAge),

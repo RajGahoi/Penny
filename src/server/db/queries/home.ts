@@ -46,21 +46,26 @@ export function getHistoricalTrend(
   }
 
   const o = ownerClause("", { viaTransaction: true });
-  const stmt = db.prepare(
-    `SELECT COALESCE(SUM(spend), 0) as total
-     FROM v_spend_rows
-     WHERE workspace_id = ? AND date >= ? AND date <= ?${o.sql}`,
-  );
+  // One grouped read instead of one query per month. A month with no rows simply has no row.
+  const rows = db
+    .prepare(
+      `SELECT substr(date, 1, 7) as month, COALESCE(SUM(spend), 0) as total
+       FROM v_spend_rows
+       WHERE workspace_id = ? AND date >= ? AND date <= ?${o.sql}
+       GROUP BY month`,
+    )
+    .all(workspaceId, months[0].from, months[months.length - 1].to, ...o.params) as Array<{
+    month: string;
+    total: number;
+  }>;
+  const totals = new Map(rows.map((row) => [row.month, row.total]));
 
-  return months.map((m) => {
-    const row = stmt.get(workspaceId, m.from, m.to, ...o.params) as { total: number };
-    return {
-      month: m.key,
-      label: m.label,
-      total: roundCents(row.total),
-      isCurrent: m.key === currentMonthKey,
-    };
-  });
+  return months.map((m) => ({
+    month: m.key,
+    label: m.label,
+    total: roundCents(totals.get(m.key) ?? 0),
+    isCurrent: m.key === currentMonthKey,
+  }));
 }
 
 export function getRecentTransactionsForHome(
@@ -98,27 +103,28 @@ export function getRecentTransactionsForHome(
 
 export function getNeedsAttentionCounts(workspaceId: number): HomeNeedsAttention {
   const db = getDb();
+  const o = ownerClause("");
   const uncategorized = db
     .prepare(
       `SELECT COUNT(*) as count FROM transactions
        WHERE workspace_id = ? AND category_id IS NULL AND kind = 'expense' AND status = 'completed'
-         AND is_excluded = 0`,
+         AND is_excluded = 0${o.sql}`,
     )
-    .get(workspaceId) as { count: number };
+    .get(workspaceId, ...o.params) as { count: number };
   const lowConfidence = db
     .prepare(
       // The prompt asks for a 1-7 confidence and the UI shows "n/7", so anything at or below 4 is weak.
       `SELECT COUNT(*) as count FROM transactions
        WHERE workspace_id = ? AND ai_confidence IS NOT NULL AND ai_confidence <= 4
-         AND category_source = 'ai' AND status = 'completed' AND is_excluded = 0`,
+         AND category_source = 'ai' AND status = 'completed' AND is_excluded = 0${o.sql}`,
     )
-    .get(workspaceId) as { count: number };
+    .get(workspaceId, ...o.params) as { count: number };
   const flagged = db
     .prepare(
       `SELECT COUNT(*) as count FROM transactions
-       WHERE workspace_id = ? AND needs_review = 1 AND status = 'completed' AND is_excluded = 0`,
+       WHERE workspace_id = ? AND needs_review = 1 AND status = 'completed' AND is_excluded = 0${o.sql}`,
     )
-    .get(workspaceId) as { count: number };
+    .get(workspaceId, ...o.params) as { count: number };
   return {
     uncategorized: uncategorized.count,
     lowConfidence: lowConfidence.count,
@@ -136,22 +142,44 @@ export function getBankHealth(workspaceId: number): HomeBankHealthItem[] {
   const perProvider = new Map<string, number>();
   for (const c of creds) perProvider.set(c.provider, (perProvider.get(c.provider) ?? 0) + 1);
 
-  const latestRunStmt = db.prepare(
-    `SELECT status, completed_at, error_message FROM sync_runs
-     WHERE workspace_id = ? AND credential_id = ?
-     ORDER BY started_at DESC, id DESC LIMIT 1`,
-  );
+  // One read for every credential's latest run and one for each provider's worst drift, instead of
+  // one query per credential/provider. Both are windowed reads over the same small tables.
+  const latestRuns = db
+    .prepare(
+      `SELECT credential_id AS credentialId, status, completed_at AS completedAt,
+              error_message AS errorMessage
+       FROM (
+         SELECT credential_id, status, completed_at, error_message,
+                ROW_NUMBER() OVER (PARTITION BY credential_id ORDER BY started_at DESC, id DESC) AS rn
+         FROM sync_runs WHERE workspace_id = ?
+       ) WHERE rn = 1`,
+    )
+    .all(workspaceId) as {
+    credentialId: number;
+    status: string;
+    completedAt: string | null;
+    errorMessage: string | null;
+  }[];
+  const latestByCredential = new Map(latestRuns.map((run) => [run.credentialId, run]));
 
-  const driftStmt = db.prepare(
-    `SELECT drift FROM account_balances WHERE workspace_id = ? AND provider = ? AND ABS(drift) >= ? ORDER BY ABS(drift) DESC LIMIT 1`,
-  );
+  const driftRows = db
+    .prepare(
+      `SELECT provider, drift FROM (
+         SELECT provider, drift,
+                ROW_NUMBER() OVER (PARTITION BY provider ORDER BY ABS(drift) DESC) AS rn
+         FROM account_balances
+         WHERE workspace_id = ? AND drift IS NOT NULL AND ABS(drift) >= ?
+       ) WHERE rn = 1`,
+    )
+    .all(workspaceId, DRIFT_TOLERANCE) as { provider: string; drift: number }[];
+  const driftByProvider = new Map(driftRows.map((row) => [row.provider, row.drift]));
+
   const staleThresholdMs = 24 * 60 * 60 * 1000;
   const now = Date.now();
 
   return creds.map(({ id, provider, label: ownLabel }) => {
     const label = (perProvider.get(provider) ?? 0) > 1 ? ownLabel : null;
-    const latest = latestRunStmt.get(workspaceId, id) as
-      { status: string; completed_at: string | null; error_message: string | null } | undefined;
+    const latest = latestByCredential.get(id);
     const providerInfo = BANK_PROVIDERS.find((p) => p.id === provider);
     const providerName = providerInfo?.name ?? provider;
 
@@ -173,13 +201,13 @@ export function getBankHealth(workspaceId: number): HomeBankHealthItem[] {
         provider,
         label,
         providerName,
-        lastSyncAt: latest.completed_at,
+        lastSyncAt: latest.completedAt,
         status: "error",
-        errorMessage: latest.error_message,
+        errorMessage: latest.errorMessage,
       };
     }
 
-    if (!latest.completed_at) {
+    if (!latest.completedAt) {
       return {
         id,
         provider,
@@ -191,19 +219,17 @@ export function getBankHealth(workspaceId: number): HomeBankHealthItem[] {
       };
     }
 
-    const ageMs = now - new Date(latest.completed_at + "Z").getTime();
+    const ageMs = now - new Date(latest.completedAt + "Z").getTime();
     const status: "ok" | "stale" = ageMs > staleThresholdMs ? "stale" : "ok";
     return {
       id,
       provider,
       label,
       providerName,
-      lastSyncAt: latest.completed_at,
+      lastSyncAt: latest.completedAt,
       status,
       errorMessage: null,
-      drift:
-        (driftStmt.get(workspaceId, provider, DRIFT_TOLERANCE) as { drift: number } | undefined)
-          ?.drift ?? null,
+      drift: driftByProvider.get(provider) ?? null,
     };
   });
 }
@@ -312,6 +338,7 @@ export function getCategoryScroll(
   from: string,
   to: string,
   trendMonths: number,
+  snapshotInput?: HomeCategorySnapshotItem[],
 ): HomeCategoryBlock[] {
   const db = getDb();
   // Month keys ending at `from`'s month, oldest first.
@@ -321,7 +348,10 @@ export function getCategoryScroll(
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
   });
   const trendFrom = `${months[0]}-01`;
-  const snapshot = getCategorySnapshot(workspaceId, from, to, Number.MAX_SAFE_INTEGER);
+  // The caller already reads the full snapshot for the Home payload; reuse it instead of running
+  // the same grouping twice per request.
+  const snapshot =
+    snapshotInput ?? getCategorySnapshot(workspaceId, from, to, Number.MAX_SAFE_INTEGER);
   const icons = new Map(
     (
       db
@@ -334,12 +364,12 @@ export function getCategoryScroll(
   const trendRows = roundSums(
     db
       .prepare(
-        `SELECT COALESCE(c.parent_id, c.id) as key, substr(t.date, 1, 7) as month, SUM(t.spend) as amount
+        `SELECT COALESCE(c.parent_id, c.id) as parentCategoryId, substr(t.date, 1, 7) as month, SUM(t.spend) as amount
        FROM v_spend_rows t JOIN categories c ON c.id = t.category_id
-       WHERE ${where} GROUP BY key, month`,
+       WHERE ${where} GROUP BY parentCategoryId, month`,
       )
       .all(workspaceId, trendFrom, to, ...ot.params) as Array<{
-      key: number;
+      parentCategoryId: number;
       month: string;
       amount: number;
     }>,
@@ -348,13 +378,13 @@ export function getCategoryScroll(
   const merchantRows = roundSums(
     db
       .prepare(
-        `SELECT /* merchant name comes from the transaction, the spend view has none */ COALESCE(c.parent_id, c.id) as key, source.description as merchant, SUM(t.spend) as amount
+        `SELECT /* merchant name comes from the transaction, the spend view has none */ COALESCE(c.parent_id, c.id) as parentCategoryId, source.description as merchant, SUM(t.spend) as amount
        FROM v_spend_rows t JOIN categories c ON c.id = t.category_id
        JOIN transactions source ON source.id = t.transaction_id AND source.workspace_id = t.workspace_id
-       WHERE ${where} GROUP BY key, merchant ORDER BY amount DESC`,
+       WHERE ${where} GROUP BY parentCategoryId, merchant ORDER BY amount DESC`,
       )
       .all(workspaceId, from, to, ...ot.params) as Array<{
-      key: number;
+      parentCategoryId: number;
       merchant: string;
       amount: number;
     }>,
@@ -363,14 +393,14 @@ export function getCategoryScroll(
 
   return snapshot.map((c) => {
     const byMonth = new Map(
-      trendRows.filter((r) => r.key === c.categoryId).map((r) => [r.month, r.amount]),
+      trendRows.filter((r) => r.parentCategoryId === c.categoryId).map((r) => [r.month, r.amount]),
     );
     return {
       ...c,
       icon: icons.get(c.categoryId) ?? null,
       trend: months.map((m) => byMonth.get(m) ?? 0),
       topMerchants: merchantRows
-        .filter((r) => r.key === c.categoryId)
+        .filter((r) => r.parentCategoryId === c.categoryId)
         .slice(0, 3)
         .map(({ merchant, amount }) => ({ merchant, amount })),
     };

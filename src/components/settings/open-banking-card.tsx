@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { SettingCard } from "@/components/settings/section-shell";
+import { BetaBadge, SettingCard } from "@/components/settings/section-shell";
 import { saveBankCredentials, testBankConnection } from "@/lib/api";
 import type { Integration } from "@/lib/types";
 import { CheckCircle2, Landmark, Loader2, ShieldCheck } from "lucide-react";
@@ -25,6 +25,7 @@ export function OpenBankingCard({
   onOpen: () => void;
 }) {
   const t = useTranslations("settings.openBanking");
+  const tBank = useTranslations("settings.bank");
   const queryClient = useQueryClient();
   const [baseUrl, setBaseUrl] = useState("");
   const [token, setToken] = useState("");
@@ -76,7 +77,7 @@ export function OpenBankingCard({
 
   if (connected) {
     return (
-      <SettingCard title={t("connectedTitle")}>
+      <SettingCard title={t("connectedTitle")} aside={<BetaBadge label={tBank("beta")} />}>
         <div className="flex flex-wrap items-center gap-3 px-4 pb-4">
           <span className="flex size-9 items-center justify-center rounded-xl bg-primary/12 text-primary">
             <CheckCircle2 className="size-4" aria-hidden />
@@ -94,7 +95,7 @@ export function OpenBankingCard({
   }
 
   return (
-    <SettingCard title={t("title")}>
+    <SettingCard title={t("title")} aside={<BetaBadge label={tBank("beta")} />}>
       <div className="space-y-4 px-4 pb-4">
         <p className="text-footnote text-pretty text-muted-foreground">{t("description")}</p>
 

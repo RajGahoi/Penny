@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AppShell, PageHeader } from "@/components/layout/app-shell";
 import { LoansView } from "@/components/accounts/loans-view";
@@ -12,6 +13,12 @@ export default async function Page() {
       <PageHeader title={t("title")} largeTitle={false} />
       <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-4 px-4 pb-8 pt-3 md:px-6 lg:px-8">
         <LoansView />
+        <Link
+          href="/loans/schedule"
+          className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+        >
+          {t("paymentSchedule")}
+        </Link>
         <CreditScoreCard />
       </div>
     </AppShell>

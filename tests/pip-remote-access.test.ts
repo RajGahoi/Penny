@@ -83,7 +83,10 @@ describe("Cloudflare Access JWT verification", () => {
     expect(unknown.reason).toBe("unknown_kid");
 
     const valid = token({ iss: `https://${team}`, aud, exp: now / 1000 + 3600 });
-    const tampered = `${valid.slice(0, -2)}aa`;
+    // Flip a character at the start of the signature: changing the trailing padding bits can
+    // decode to the same bytes and make this test randomly pass a tampered token.
+    const [header, payload, signature] = valid.split(".");
+    const tampered = `${header}.${payload}.${signature[0] === "a" ? "b" : "a"}${signature.slice(1)}`;
     const bad = verifyAccessJwtSync(tampered, { teamDomain: team, aud, now });
     expect(bad.ok).toBe(false);
     expect(bad.reason).toBe("bad_signature");

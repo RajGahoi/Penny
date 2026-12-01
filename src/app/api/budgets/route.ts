@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getAllBudgets } from "@/server/db/queries/budgets";
 import { setBudgetForPeriod } from "@/server/db/queries/budget-periods";
 import { getPlan } from "@/server/db/queries/plan";
-import { budgetMonthRange } from "@/lib/finance-period";
+import { budgetScheduleOf, budgetSchedulePeriod } from "@/lib/finance-period";
 import { israelToday } from "@/server/lib/date-utils";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { assertCanonicalAmount } from "@/lib/money-contract";
@@ -25,9 +25,11 @@ export const PUT = handle("budgets", async (request: Request) => {
   }
 
   if (body.amount == null) {
-    const startDay = getPlan(workspaceId).monthStartDay;
-    const range = budgetMonthRange(startDay, israelToday());
-    if (!setBudgetForPeriod(workspaceId, range, startDay, body.categoryId, 0)) {
+    const plan = getPlan(workspaceId);
+    const startDay = plan.monthStartDay;
+    const schedule = budgetScheduleOf(plan);
+    const range = budgetSchedulePeriod(schedule, israelToday());
+    if (!setBudgetForPeriod(workspaceId, range, startDay, body.categoryId, 0, schedule)) {
       return NextResponse.json({ error: "not found" }, { status: 404 });
     }
     return NextResponse.json({ success: true });
@@ -50,9 +52,11 @@ export const PUT = handle("budgets", async (request: Request) => {
   }
 
   // Writes this period's line and the default later periods inherit, so history stays intact.
-  const startDay = getPlan(workspaceId).monthStartDay;
-  const range = budgetMonthRange(startDay, israelToday());
-  if (!setBudgetForPeriod(workspaceId, range, startDay, body.categoryId, amount)) {
+  const plan = getPlan(workspaceId);
+  const startDay = plan.monthStartDay;
+  const schedule = budgetScheduleOf(plan);
+  const range = budgetSchedulePeriod(schedule, israelToday());
+  if (!setBudgetForPeriod(workspaceId, range, startDay, body.categoryId, amount, schedule)) {
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }
   return NextResponse.json({ success: true });

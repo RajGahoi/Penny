@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Fragment, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -29,6 +29,8 @@ import {
 } from "recharts";
 import {
   ArrowUpLeft,
+  ArrowUp,
+  ArrowDown,
   Check,
   FileUp,
   Flame,
@@ -41,10 +43,18 @@ import {
   WalletCards,
 } from "lucide-react";
 import { CategoryIcon } from "@/components/ui/category-icon";
+import { Button } from "@/components/ui/button";
 import { MerchantMark } from "@/components/transactions/merchant-mark";
 import { merchantMark } from "@/lib/merchant-mark";
 import { MoneyBoard } from "./money-board";
-import { HOME_TILES, hiddenHomeTiles, type HomeTileId } from "@/lib/home-board";
+import {
+  hiddenHomeTiles,
+  homeTileOrder,
+  homeTileWidth,
+  type HomeBoardPrefs,
+  type HomeTileId,
+  type HomeTileWidth,
+} from "@/lib/home-board";
 import { getAssets, getBalanceForecast, getFi, getInsights, getOwners, getPlan } from "@/lib/api";
 import { creditUtilization, parseLimits } from "@/lib/credit-utilization";
 import { useHousehold } from "@/hooks/use-household";
@@ -1274,7 +1284,6 @@ function GoalsTile() {
   );
 }
 
-const TILES = HOME_TILES;
 type TileId = HomeTileId;
 
 /** The home dashboard: one grid of tiles. "Customize" hides or shows tiles, saved per profile. */
@@ -1309,12 +1318,36 @@ export function DashboardBoard({
     queryKey: ["preference", "home-board"],
     queryFn: () => loadPreference("home-board"),
   });
-  const hidden = hiddenHomeTiles(pref.data);
-  const toggle = (id: TileId, show: boolean) => {
-    const next = { hidden: show ? hidden.filter((x) => x !== id) : [...hidden, id] };
+  const prefs = (pref.data ?? {}) as HomeBoardPrefs;
+  const hidden = hiddenHomeTiles(prefs);
+  const order = homeTileOrder(prefs);
+  const savePrefs = (patch: Partial<HomeBoardPrefs>) => {
+    const next = { ...prefs, ...patch };
     qc.setQueryData(["preference", "home-board"], next);
     void storePreference("home-board", next).catch(() => toast.error(t("saveFailed")));
   };
+  const toggle = (id: TileId, show: boolean) => {
+    savePrefs({ hidden: show ? hidden.filter((x) => x !== id) : [...hidden, id] });
+  };
+  const moveTile = (id: TileId, delta: -1 | 1) => {
+    const index = order.indexOf(id);
+    const nextIndex = index + delta;
+    if (index < 0 || nextIndex < 0 || nextIndex >= order.length) return;
+    const next = [...order];
+    [next[index], next[nextIndex]] = [next[nextIndex], next[index]];
+    savePrefs({ order: next });
+  };
+  const setTileWidth = (id: TileId, width: HomeTileWidth) => {
+    savePrefs({
+      width: { ...((prefs.width as Record<string, unknown> | undefined) ?? {}), [id]: width },
+    });
+  };
+  const widthClass = (width: HomeTileWidth) =>
+    width === "full"
+      ? "col-span-full"
+      : width === "wide"
+        ? "col-span-1 md:col-span-2"
+        : "col-span-1";
   const homeTile = (render: (d: HomePayload) => React.ReactNode, label: string) =>
     isError ? (
       <CardError label={label} />
@@ -1360,21 +1393,50 @@ export function DashboardBoard({
       {editing && (
         <fieldset id="board-customize" className="rounded-2xl border border-border bg-card p-4">
           <legend className="px-1 text-sm font-semibold">{t("customizeTitle")}</legend>
-          <div className="mt-1 flex flex-wrap gap-2">
-            {TILES.filter((id) => id !== "members" || household.members.length >= 2).map((id) => (
-              <label
-                key={id}
-                className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-border px-3 text-sm has-checked:border-primary has-checked:bg-primary/10 has-focus-visible:outline-2 has-focus-visible:outline-ring"
-              >
-                <input
-                  type="checkbox"
-                  className="size-4 accent-[var(--primary)]"
-                  checked={!hidden.includes(id)}
-                  onChange={(e) => toggle(id, e.target.checked)}
-                />
-                {tiles[id].label}
-              </label>
-            ))}
+          <div className="mt-1 space-y-2">
+            {order
+              .filter((id) => id !== "members" || household.members.length >= 2)
+              .map((id, index) => (
+                <div key={id} className="flex flex-wrap items-center gap-2">
+                  <label className="inline-flex min-h-10 min-w-40 flex-1 cursor-pointer items-center gap-2 rounded-lg border border-border px-3 text-sm has-checked:border-primary has-checked:bg-primary/10 has-focus-visible:outline-2 has-focus-visible:outline-ring">
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-[var(--primary)]"
+                      checked={!hidden.includes(id)}
+                      onChange={(e) => toggle(id, e.target.checked)}
+                    />
+                    {tiles[id].label}
+                  </label>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    aria-label={t("moveUp")}
+                    disabled={index === 0}
+                    onClick={() => moveTile(id, -1)}
+                  >
+                    <ArrowUp className="size-4" aria-hidden />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    aria-label={t("moveDown")}
+                    disabled={index === order.length - 1}
+                    onClick={() => moveTile(id, 1)}
+                  >
+                    <ArrowDown className="size-4" aria-hidden />
+                  </Button>
+                  <select
+                    aria-label={t("width")}
+                    className="min-h-10 rounded-lg border border-border bg-card px-2 text-sm"
+                    value={homeTileWidth(prefs, id)}
+                    onChange={(event) => setTileWidth(id, event.target.value as HomeTileWidth)}
+                  >
+                    <option value="normal">{t("widthNormal")}</option>
+                    <option value="wide">{t("widthWide")}</option>
+                    <option value="full">{t("widthFull")}</option>
+                  </select>
+                </div>
+              ))}
           </div>
         </fieldset>
       )}
@@ -1391,14 +1453,18 @@ export function DashboardBoard({
           onEdit={() => setEditing(!editing)}
           review={data?.needsAttention?.flagged ?? 0}
         />
-        {TILES.filter(
-          (id) =>
-            id !== "balance" &&
-            !hidden.includes(id) &&
-            (id !== "members" || household.members.length >= 2),
-        ).map((id) => (
-          <Fragment key={id}>{tiles[id].node}</Fragment>
-        ))}
+        {order
+          .filter(
+            (id) =>
+              id !== "balance" &&
+              !hidden.includes(id) &&
+              (id !== "members" || household.members.length >= 2),
+          )
+          .map((id) => (
+            <div key={id} className={widthClass(homeTileWidth(prefs, id))}>
+              {tiles[id].node}
+            </div>
+          ))}
       </div>
     </div>
   );

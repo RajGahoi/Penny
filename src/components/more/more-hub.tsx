@@ -23,6 +23,10 @@ import {
   Route,
   ShieldCheck,
   Sparkles,
+  ChartNoAxesColumn,
+  Repeat2,
+  Trash2,
+  Scale,
 } from "lucide-react";
 import { DailyTip } from "@/components/tips/tips";
 
@@ -44,6 +48,11 @@ const GROUPS = [
       { href: "/business", key: "business", Icon: Briefcase },
       { href: "/journey", key: "journey", Icon: Route },
       { href: "/life", key: "life", Icon: Compass },
+      { href: "/reports", key: "reports", Icon: ChartNoAxesColumn },
+      { href: "/accounts/portfolios", key: "portfolios", Icon: Briefcase },
+      { href: "/subscriptions", key: "subscriptions", Icon: Repeat2 },
+      { href: "/trash", key: "trash", Icon: Trash2 },
+      { href: "/reconciliation", key: "reconciliation", Icon: Scale },
       { href: "/calculators", key: "calculators", Icon: Calculator },
       { href: "/learn", key: "learn", Icon: BookOpen },
     ],

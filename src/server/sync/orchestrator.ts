@@ -36,6 +36,12 @@ import { getRecentCorrections } from "@/server/db/queries/category-corrections";
 import { scrapeBank } from "@/server/scrapers";
 import { connectOpenBanking } from "@/server/open-banking/client";
 import { connectWise } from "@/server/wise/client";
+import { connectFinancy } from "@/server/financy/sync";
+import { connectMoneytor } from "@/server/moneytor/sync";
+import { connectPayPal } from "@/server/paypal/sync";
+import { connectIbkr } from "@/server/ibkr/sync";
+import { connectCrypto } from "@/server/crypto/sync";
+import { connectShavve } from "@/server/shavve/sync";
 import { scrapeOneZeroFirstTime, scrapeOneZeroWithToken } from "@/server/scrapers/one-zero";
 import { createAIProvider } from "@/server/ai/factory";
 import { ensureOllamaRunning } from "@/server/ai/ollama-manager";
@@ -135,7 +141,7 @@ interface RunScrapeArgs {
   send: SyncEventSender;
 }
 
-async function runScrapeForProvider(args: RunScrapeArgs): Promise<ScrapeResult> {
+export async function runScrapeForProvider(args: RunScrapeArgs): Promise<ScrapeResult> {
   const {
     workspaceId,
     workspaceName,
@@ -213,6 +219,24 @@ async function runScrapeForProvider(args: RunScrapeArgs): Promise<ScrapeResult> 
   }
   if (provider === "wise") {
     return connectWise(credentials, startDate);
+  }
+  if (provider === "financy") {
+    return connectFinancy(workspaceId, credentials, startDate);
+  }
+  if (provider === "moneytor") {
+    return connectMoneytor(workspaceId, credentials, startDate);
+  }
+  if (provider === "paypal") {
+    return connectPayPal(workspaceId, credentials, startDate);
+  }
+  if (provider === "ibkr") {
+    return connectIbkr(workspaceId, credentials, startDate);
+  }
+  if (provider === "crypto") {
+    return connectCrypto(workspaceId, credentials, startDate);
+  }
+  if (provider === "shavve") {
+    return connectShavve(workspaceId, credentials, startDate);
   }
 
   if (manualTwoFactor) {

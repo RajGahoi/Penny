@@ -67,7 +67,9 @@ export const POST = handle("access", async (request: Request) => {
       return session(
         NextResponse.json({ success: true }),
         request,
-        loginUser(body.username, body.password, clientIp(request)),
+        loginUser(body.username, body.password, clientIp(request), {
+          userAgent: request.headers.get("user-agent") ?? undefined,
+        }),
       );
     if (body.action === "logout") {
       endUserSession(request);

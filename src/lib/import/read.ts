@@ -1,6 +1,8 @@
 import { decodeStatementText, parseCsv, sniffFileKind } from "@/lib/csv";
 import { IMPORT_LIMITS, IMPORT_WARN_ROWS, type ImportReason } from "@/lib/import/types";
 import { readXlsxWorkbook } from "@/lib/xlsx";
+import { parseOfx } from "./ofx";
+import { parseQif } from "./qif";
 
 type SourceFormat = "csv" | "xlsx" | "html" | "text";
 
@@ -173,6 +175,57 @@ export async function readImportSource(input: {
   const text = stripSeparatorHint(raw);
   const warnings: ImportReason[] = [];
   if (encoding === "win1255" || encoding === "utf16") warnings.push({ code: "encodingFallback" });
+
+  if (/<OFX|<ofx/i.test(text)) {
+    const ofx = parseOfx(text);
+    if (ofx.transactions.length > 0) {
+      const rows = [
+        ["Date", "Description", "Amount", "Currency", "Identifier"],
+        ...ofx.transactions.map((txn) => [
+          txn.date,
+          txn.description,
+          String(txn.amount),
+          txn.currency,
+          txn.fitId ?? "",
+        ]),
+      ];
+      return {
+        format: "csv",
+        sheets: [{ name: input.name, hidden: false, rows }],
+        date1904: false,
+        encoding,
+        warnings,
+      };
+    }
+  }
+
+  if (/^!Type:/im.test(text)) {
+    const qif = parseQif(text);
+    if (qif.length > 0) {
+      return {
+        format: "csv",
+        sheets: [
+          {
+            name: input.name,
+            hidden: false,
+            rows: [
+              ["Date", "Description", "Amount", "Memo", "Category"],
+              ...qif.map((txn) => [
+                txn.date,
+                txn.payee,
+                String(txn.amount),
+                txn.memo ?? "",
+                txn.category ?? "",
+              ]),
+            ],
+          },
+        ],
+        date1904: false,
+        encoding,
+        warnings,
+      };
+    }
+  }
 
   if (/<table/i.test(text)) {
     const rows = parseHtmlTableAdvanced(text);

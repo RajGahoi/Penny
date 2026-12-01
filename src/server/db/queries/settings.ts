@@ -81,6 +81,9 @@ export function getAppSettings(workspaceId: number, profileName?: string): AppSe
     notifyQuietEnabled: getWorkspaceSetting(workspaceId, "notify_quiet_enabled") === "true",
     notifyQuietStart: validTime(getWorkspaceSetting(workspaceId, "notify_quiet_start"), "22:00"),
     notifyQuietEnd: validTime(getWorkspaceSetting(workspaceId, "notify_quiet_end"), "07:00"),
+    notifyTelegram: getWorkspaceSetting(workspaceId, "notify_telegram") !== "false",
+    notifyDigest: getWorkspaceSetting(workspaceId, "notify_digest") !== "false",
+    notifyDesktop: getWorkspaceSetting(workspaceId, "notify_desktop") !== "false",
     language: storedLang === "en" ? "en" : "he",
     displayName:
       profileName && profileName !== "Default" ? profileName : profileDisplayName(workspaceId),
@@ -171,6 +174,13 @@ export function updateAppSettings(
         throw new Error("notifyQuietEnd must be HH:MM 24-hour");
       }
       setWorkspaceSetting(workspaceId, "notify_quiet_end", settings.notifyQuietEnd);
+    }
+    for (const [key, value] of [
+      ["notify_telegram", settings.notifyTelegram],
+      ["notify_digest", settings.notifyDigest],
+      ["notify_desktop", settings.notifyDesktop],
+    ] as const) {
+      if (value !== undefined) setWorkspaceSetting(workspaceId, key, value ? "true" : "false");
     }
     if (settings.paydayDay !== undefined) {
       if (typeof settings.paydayDay !== "number" || !Number.isFinite(settings.paydayDay)) {

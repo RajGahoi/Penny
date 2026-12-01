@@ -321,7 +321,7 @@ export function queryTransactions(
   params: QueryParams,
 ): { transactions: TransactionWithCategory[]; total: number } {
   const db = getDb();
-  const conditions: string[] = ["t.workspace_id = ?"];
+  const conditions: string[] = ["t.workspace_id = ?", "t.deleted_at IS NULL"];
   const values: (string | number)[] = [workspaceId];
 
   if (params.from) {
@@ -775,7 +775,7 @@ export function getPeriodTotal(workspaceId: number, from: string, to: string): n
         `SELECT COALESCE(SUM(-personal_amount), 0) as total
        FROM transactions
        WHERE workspace_id = ? AND date >= ? AND date <= ? AND status = 'completed' AND kind = 'expense'
-         AND is_excluded = 0${o.sql}`,
+         AND is_excluded = 0 AND deleted_at IS NULL${o.sql}`,
       )
       .get(workspaceId, from, to, ...o.params) as { total: number },
     "total",
@@ -790,7 +790,7 @@ export function getPeriodCount(workspaceId: number, from: string, to: string): n
       `SELECT COUNT(*) as count
        FROM transactions
        WHERE workspace_id = ? AND date >= ? AND date <= ? AND status = 'completed' AND kind = 'expense'
-         AND is_excluded = 0${o.sql}`,
+         AND is_excluded = 0 AND deleted_at IS NULL${o.sql}`,
     )
     .get(workspaceId, from, to, ...o.params) as { count: number };
   return row.count;
@@ -1701,7 +1701,61 @@ export function getChildRows(
       `SELECT t.id, t.date, t.charged_amount AS amount, t.owner, t.account_number AS accountNumber, t.description, c.name AS category
        FROM transactions t LEFT JOIN categories c ON c.id = t.category_id
        WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ? AND t.kind = 'expense' AND t.is_excluded = 0
+         AND t.deleted_at IS NULL
        ORDER BY t.date DESC`,
     )
     .all(workspaceId, from, to) as ReturnType<typeof getChildRows>;
+}
+
+/** Trash (101): a user deletion is reversible; sync/import pruning stays a hard delete. */
+export function softDeleteTransaction(workspaceId: number, id: number): boolean {
+  return (
+    getDb()
+      .prepare(
+        "UPDATE transactions SET deleted_at = datetime('now'), updated_at = datetime('now') WHERE workspace_id = ? AND id = ? AND deleted_at IS NULL",
+      )
+      .run(workspaceId, id).changes > 0
+  );
+}
+
+export function restoreTransaction(workspaceId: number, id: number): boolean {
+  return (
+    getDb()
+      .prepare(
+        "UPDATE transactions SET deleted_at = NULL, updated_at = datetime('now') WHERE workspace_id = ? AND id = ? AND deleted_at IS NOT NULL",
+      )
+      .run(workspaceId, id).changes > 0
+  );
+}
+
+/** Removes trashed rows older than the grace period (default 30 days). */
+export function purgeDeletedTransactions(workspaceId: number, days = 30): number {
+  const horizon = `-${Math.max(1, Math.trunc(days))} days`;
+  return getDb()
+    .prepare(
+      "DELETE FROM transactions WHERE workspace_id = ? AND deleted_at IS NOT NULL AND deleted_at < datetime('now', ?)",
+    )
+    .run(workspaceId, horizon).changes;
+}
+
+export function listDeletedTransactions(
+  workspaceId: number,
+  limit = 100,
+): Array<{
+  id: number;
+  date: string;
+  description: string;
+  chargedAmount: number;
+  chargedCurrency: string | null;
+  deletedAt: string;
+}> {
+  return getDb()
+    .prepare(
+      `SELECT id, date, description, charged_amount AS chargedAmount,
+              charged_currency AS chargedCurrency, deleted_at AS deletedAt
+       FROM transactions
+       WHERE workspace_id = ? AND deleted_at IS NOT NULL
+       ORDER BY deleted_at DESC, id DESC LIMIT ?`,
+    )
+    .all(workspaceId, limit) as ReturnType<typeof listDeletedTransactions>;
 }

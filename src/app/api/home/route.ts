@@ -12,6 +12,7 @@ import {
   getRecentTransactionsForHome,
 } from "@/server/db/queries/home";
 import { getWorkspaceSetting } from "@/server/db/queries/settings";
+import { homeCacheKey, readHomeCache, writeHomeCache } from "@/server/lib/home-cache";
 import { getNextRunAt } from "@/server/sync/scheduler";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { ownerScopeFromParam } from "@/server/lib/account-owners";
@@ -74,6 +75,9 @@ async function home(request: Request) {
   const from = toLocalISODate(monthStart);
   const to = toLocalISODate(monthEnd);
   const monthLabel = monthStart.toLocaleDateString("en-US", { month: "long" });
+  const cacheKey = homeCacheKey(workspaceId, from, to, new URL(request.url).search);
+  const cached = readHomeCache(cacheKey);
+  if (cached) return NextResponse.json(cached);
 
   const totalDays = daysInMonth(year, month);
   const elapsedDays = Math.max(1, dayWithinMonth(now, year, month));
@@ -124,9 +128,11 @@ async function home(request: Request) {
 
   const cashFlow = safe<HomeCashFlow>("cashFlow", errors, () => getCashFlow(workspaceId, from, to));
 
-  const categorySnapshot = safe<HomeCategorySnapshotItem[]>("categorySnapshot", errors, () =>
-    getCategorySnapshot(workspaceId, from, to, CATEGORY_SNAPSHOT_LIMIT),
+  // Read the full snapshot once; the six-item card is a slice of it and the category scroll reuses it.
+  const categorySnapshotAll = safe<HomeCategorySnapshotItem[]>("categorySnapshot", errors, () =>
+    getCategorySnapshot(workspaceId, from, to, Number.MAX_SAFE_INTEGER),
   );
+  const categorySnapshot = categorySnapshotAll?.slice(0, CATEGORY_SNAPSHOT_LIMIT) ?? null;
 
   const historicalTrend = safe<HomeHistoricalTrendPoint[]>("historicalTrend", errors, () =>
     getHistoricalTrend(workspaceId, HISTORICAL_MONTHS),
@@ -154,7 +160,13 @@ async function home(request: Request) {
   );
 
   const categories = safe<HomeCategoryBlock[]>("categories", errors, () =>
-    getCategoryScroll(workspaceId, from, to, CATEGORY_TREND_MONTHS),
+    getCategoryScroll(
+      workspaceId,
+      from,
+      to,
+      CATEGORY_TREND_MONTHS,
+      categorySnapshotAll ?? undefined,
+    ),
   );
 
   const payload: HomePayload = {
@@ -171,5 +183,6 @@ async function home(request: Request) {
     errors,
   };
 
+  writeHomeCache(cacheKey, payload);
   return NextResponse.json(payload);
 }

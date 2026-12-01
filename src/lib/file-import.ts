@@ -57,8 +57,8 @@ const KEYWORDS: Record<ImportField, string[]> = {
     "transaction amount",
     "amount",
   ],
-  debit: ["חובה", "בחובה", "חיוב", "debit", "withdrawal"],
-  credit: ["זכות", "בזכות", "credit", "deposit"],
+  debit: ["חובה", "בחובה", "חיוב", "debit", "withdrawal", "outflow", "outflow amount"],
+  credit: ["זכות", "בזכות", "credit", "deposit", "inflow", "inflow amount"],
 };
 const HEADER_WORDS = [...Object.values(KEYWORDS).flat(), "יתרה", "balance"];
 

@@ -25,6 +25,9 @@ import {
   Coins,
   Languages,
   ScrollText,
+  MonitorSmartphone,
+  Brain,
+  Network,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -122,6 +125,24 @@ export const SETTINGS_GROUPS: NavGroup[] = [
         labelKey: "bank",
         Icon: Landmark,
         match: (p) => p.startsWith("/settings/bank") || p.startsWith("/settings/data"),
+      },
+      {
+        href: "/settings/aggregators",
+        labelKey: "aggregators",
+        Icon: Network,
+        match: (p) => p.startsWith("/settings/aggregators"),
+      },
+      {
+        href: "/settings/pip",
+        labelKey: "pip",
+        Icon: Brain,
+        match: (p) => p.startsWith("/settings/pip"),
+      },
+      {
+        href: "/settings/devices",
+        labelKey: "devices",
+        Icon: MonitorSmartphone,
+        match: (p) => p.startsWith("/settings/devices"),
       },
       {
         href: "/settings/sync-logs",

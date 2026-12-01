@@ -2,6 +2,8 @@
 
 import type { ReactNode } from "react";
 import { ProviderBadge } from "@/components/setup/provider-badge";
+import { BetaBadge } from "@/components/settings/section-shell";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 /** One column on narrow phones, two on tablets, three on wide screens so names and dates fit without clipping. */
@@ -27,6 +29,7 @@ export function InstitutionTile({
   label,
   color,
   domain,
+  beta,
   subline,
   selected,
   onClick,
@@ -37,6 +40,7 @@ export function InstitutionTile({
   label: string;
   color: string;
   domain?: string;
+  beta?: boolean;
   subline?: ReactNode;
   selected?: boolean;
   onClick?: () => void;
@@ -45,6 +49,7 @@ export function InstitutionTile({
   children?: ReactNode;
   className?: string;
 }) {
+  const tBank = useTranslations("settings.bank");
   const head = (
     <>
       <ProviderBadge color={color} name={label} domain={domain} size={30} radius={8} />
@@ -54,6 +59,7 @@ export function InstitutionTile({
       >
         {label}
       </span>
+      {beta && <BetaBadge label={tBank("beta")} />}
     </>
   );
   return (

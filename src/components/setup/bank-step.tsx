@@ -19,6 +19,7 @@ import {
 } from "@/lib/api";
 import { ProviderBadge } from "./provider-badge";
 import { TwoFactorSection } from "./two-factor-section";
+import { BetaBadge } from "@/components/settings/section-shell";
 import { useSyncErrorText } from "@/hooks/use-sync-error-text";
 import {
   translateCredentialField,
@@ -316,6 +317,7 @@ function PickerCard({
 }) {
   const t = useTranslations("setup");
   const tBanks = useTranslations("banks");
+  const tBank = useTranslations("settings.bank");
   return (
     <div className="w-full rounded-2xl bg-card p-5 text-start shadow-sm">
       <div className="mb-3 flex items-baseline justify-between">
@@ -363,6 +365,7 @@ function PickerCard({
                     <span className="truncate text-sm font-bold tracking-tight">
                       {translateProviderName(p.id, p.name, tBanks)}
                     </span>
+                    {p.beta && <BetaBadge label={tBank("beta")} />}
                     {isConnected && <span className="text-xs text-primary">✓</span>}
                   </div>
                   <div className="mt-0.5 truncate text-xs text-muted-foreground">
@@ -451,6 +454,7 @@ function CredentialForm({
   const errorText = useSyncErrorText();
   const tCommon = useTranslations("common");
   const tBanks = useTranslations("banks");
+  const tBank = useTranslations("settings.bank");
   const tDetail = useTranslations("settings.bankDetail");
   const name = translateProviderName(info.id, info.name, tBanks);
   const queryClient = useQueryClient();
@@ -554,7 +558,10 @@ function CredentialForm({
       <div className="mb-5 flex items-center gap-3 border-b border-border/60 pb-4">
         <ProviderBadge color={info.color} name={name} domain={info.domain} size={44} radius={11} />
         <div className="min-w-0 flex-1">
-          <div className="font-semibold text-xl leading-tight tracking-tight">{name}</div>
+          <div className="flex flex-wrap items-center gap-2 font-semibold text-xl leading-tight tracking-tight">
+            {name}
+            {info.beta && <BetaBadge label={tBank("beta")} />}
+          </div>
           <div className="mt-1 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
             {info.kind === "bank" ? t("bankKindBank") : t("bankKindCardPlural")}
           </div>
@@ -568,6 +575,12 @@ function CredentialForm({
           ✕
         </button>
       </div>
+
+      {info.beta && (
+        <p className="mb-4 rounded-lg bg-[color-mix(in_oklch,var(--status-heads-up)_10%,transparent)] px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+          {tBank("betaNote")}
+        </p>
+      )}
 
       {!loaded ? (
         <div className="py-8 text-center text-sm text-muted-foreground">

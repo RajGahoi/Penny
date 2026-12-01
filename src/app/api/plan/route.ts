@@ -1,5 +1,5 @@
 import { handle } from "@/server/lib/api-error";
-import { israelNoon } from "@/server/lib/date-utils";
+import { israelNoon, israelToday } from "@/server/lib/date-utils";
 import { NextResponse } from "next/server";
 import {
   GOAL_COLORS,
@@ -18,6 +18,7 @@ import {
   upsertPolicy,
 } from "@/server/db/queries/plan";
 import { deleteManualNetWorth, saveManualNetWorth } from "@/server/db/queries/assets";
+import { goalPace, goalProgress, setGoalAccountShares } from "@/server/db/queries/goal-accounts";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { POLICY_KINDS, type PlanPayload } from "@/lib/types";
 import { profileFromRequest } from "@/server/db/queries/profiles";
@@ -63,7 +64,19 @@ export const GET = handle("plan", async (request: Request) => {
   const ws = getWorkspaceIdFromRequest(request);
   const payload: PlanPayload = {
     plan: planFor(request, ws),
-    goals: listGoals(ws),
+    goals: listGoals(ws).map((goal) => {
+      const progress = goalProgress(ws, { id: goal.id, targetAmount: goal.targetAmount });
+      return {
+        ...goal,
+        accountShares: progress.accounts,
+        progress: {
+          savedByShares: progress.savedByShares,
+          progressPct: progress.progressPct,
+          asOf: progress.asOf,
+        },
+        pace: goalPace(ws, goal.id, israelToday()),
+      };
+    }),
     policies: listPolicies(ws),
   };
   return NextResponse.json(payload);
@@ -138,6 +151,21 @@ export const POST = handle("plan", async (request: Request) => {
     return ok
       ? NextResponse.json({ success: true })
       : NextResponse.json({ error: "not found" }, { status: 404 });
+  }
+  if (body?.kind === "goalShares") {
+    const id = Number(item.id);
+    const shares = Array.isArray(item.shares) ? item.shares : null;
+    if (!Number.isSafeInteger(id) || !shares) return bad("goal shares need an id and a list");
+    const clean = shares
+      .map((share) => ({
+        accountId: Number((share as { accountId?: unknown }).accountId),
+        sharePct: Number((share as { sharePct?: unknown }).sharePct),
+      }))
+      .filter((share) => Number.isSafeInteger(share.accountId) && Number.isFinite(share.sharePct));
+    if (clean.length !== shares.length) return bad("invalid share");
+    return setGoalAccountShares(ws, id, clean)
+      ? NextResponse.json({ success: true })
+      : NextResponse.json({ error: "accounts or shares are invalid" }, { status: 400 });
   }
   if (body?.kind === "policy") {
     const name = text(item.name, 60);

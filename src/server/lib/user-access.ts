@@ -44,6 +44,7 @@ function verifyPassword(password: string, stored: string): boolean {
   if (expected.length !== 64) return false;
   return timingSafeEqual(scryptSync(password, salt, 64, scryptOptions(cost)), expected);
 }
+
 export const accessEnabled = () => !!getDb().prepare("SELECT 1 FROM app_users LIMIT 1").get();
 function cookieToken(request: Request) {
   return (
@@ -111,23 +112,38 @@ export function createUser(name: unknown, username: unknown, password: unknown, 
       400,
     );
   const salt = randomBytes(16).toString("hex");
+  const passwordHash = hashPassword(password, salt);
   return Number(
     getDb()
       .prepare("INSERT INTO app_users(name,username,password_hash,is_admin) VALUES (?,?,?,?)")
-      .run(name.trim(), username.toLowerCase(), hashPassword(password, salt), admin ? 1 : 0)
-      .lastInsertRowid,
+      .run(name.trim(), username.toLowerCase(), passwordHash, admin ? 1 : 0).lastInsertRowid,
   );
 }
-export function newSession(userId: number) {
+export interface SessionMeta {
+  ip?: string;
+  userAgent?: string;
+}
+
+export function newSession(userId: number, meta: SessionMeta = {}) {
   const token = randomBytes(32).toString("hex");
   getDb()
     .prepare(
-      "INSERT INTO user_sessions(token_hash,user_id,expires_at) VALUES (?,?,datetime('now','+7 days'))",
+      "INSERT INTO user_sessions(token_hash,user_id,expires_at,created_at,last_seen_at,user_agent,ip) VALUES (?,?,datetime('now','+7 days'),datetime('now'),datetime('now'),?,?)",
     )
-    .run(digest(token), userId);
+    .run(
+      digest(token),
+      userId,
+      meta.userAgent?.slice(0, 300) ?? null,
+      meta.ip?.slice(0, 80) ?? null,
+    );
   return token;
 }
-export function loginUser(username: unknown, password: unknown, ip = "local") {
+export function loginUser(
+  username: unknown,
+  password: unknown,
+  ip = "local",
+  meta: Omit<SessionMeta, "ip"> = {},
+) {
   if (
     typeof username !== "string" ||
     username.length > 50 ||
@@ -150,7 +166,7 @@ export function loginUser(username: unknown, password: unknown, ip = "local") {
     throw new ApiError("Wait before trying again", 429);
   const user = db
     .prepare("SELECT id,password_hash FROM app_users WHERE username=? AND disabled=0")
-    .get(key) as { id: number; password_hash: string } | undefined;
+    .get(username.toLowerCase()) as { id: number; password_hash: string } | undefined;
   const stored = user?.password_hash ?? `scrypt$${SCRYPT_COST}$${DUMMY_SALT}$${DUMMY_HASH}`;
   const valid = verifyPassword(password, stored);
   if (!user || !valid) {
@@ -171,12 +187,14 @@ export function loginUser(username: unknown, password: unknown, ip = "local") {
     throw new ApiError("Invalid credentials", 401);
   }
   db.prepare("DELETE FROM access_attempts WHERE username=?").run(key);
+  // A good login is the only moment the plaintext is available to move a legacy hash to the new cost.
+  // The conditional update never overwrites a concurrent password change; a failure leaves login valid.
   if (!stored.startsWith(`scrypt$${SCRYPT_COST}$`))
     db.prepare("UPDATE app_users SET password_hash=? WHERE id=?").run(
       hashPassword(password, randomBytes(16).toString("hex")),
       user.id,
     );
-  return newSession(user.id);
+  return newSession(user.id, { ...meta, ip });
 }
 export function endUserSession(request: Request) {
   const token = cookieToken(request);
@@ -185,7 +203,7 @@ export function endUserSession(request: Request) {
 /** Fail closed for every API not explicitly supported for household members. */
 export function allowedMemberRoute(path: string, method: string, role: "viewer" | "editor") {
   if (
-    path === "/api/access" ||
+    /^\/api\/access(\/|$)/.test(path) ||
     (path === "/api/workspaces" && method === "GET") ||
     path === "/api/preferences"
   )
@@ -195,11 +213,57 @@ export function allowedMemberRoute(path: string, method: string, role: "viewer" 
     return true;
   }
   const reads =
-    /^\/api\/(home|summary|cash-ahead|balance-forecast|control|plan|assets|fi|overview|recap|resilience|wellbeing|suggestions|insights|periodic|budgets|categories|transactions|insurance|planned|notifications|pivot|calendar|today|inbox|business\/(profile|vat))(\/|$)/;
+    /^\/api\/(home|summary|cash-ahead|balance-forecast|control|plan|assets|fi|overview|recap|resilience|wellbeing|suggestions|insights|periodic|budgets|categories|transactions|trash|payees|reconciliation|reports|alerts|trackers|insurance|planned|notifications|pivot|calendar|today|inbox|business\/(profile|vat))(\/|$)/;
   if (/^\/api\/import(\/|$)/.test(path)) return method === "GET" || role === "editor";
   if (method === "GET") return reads.test(path);
   if (role !== "editor") return false;
-  return /^\/api\/(control|plan|periodic|budgets|categories|transactions|insurance|planned|calendar|inbox|business\/(profile|vat))(\/|$)/.test(
+  return /^\/api\/(control|plan|periodic|budgets|categories|transactions|trash|payees|reconciliation|reports|alerts|trackers|insurance|planned|calendar|inbox|business\/(profile|vat))(\/|$)/.test(
     path,
   );
+}
+
+export interface UserSessionView {
+  id: string;
+  createdAt: string;
+  lastSeenAt: string;
+  expiresAt: string;
+  userAgent: string | null;
+  ip: string | null;
+  current: boolean;
+}
+
+/** The current sign-in's own devices; never another user's sessions. */
+export function listUserSessions(request: Request, user: AppUser): UserSessionView[] {
+  const current = digest(cookieToken(request) ?? "");
+  const rows = getDb()
+    .prepare(
+      `SELECT token_hash AS id, created_at AS createdAt, last_seen_at AS lastSeenAt,
+              expires_at AS expiresAt, user_agent AS userAgent, ip
+       FROM user_sessions WHERE user_id = ? AND expires_at > datetime('now')
+       ORDER BY COALESCE(last_seen_at, created_at) DESC`,
+    )
+    .all(user.id) as Omit<UserSessionView, "current">[];
+  return rows.map((row) => ({ ...row, current: row.id === current }));
+}
+
+/** Immediate revocation: the cookie stops verifying on the next request. */
+export function revokeUserSession(
+  request: Request,
+  user: AppUser,
+  id: string,
+): { removed: boolean; wasCurrent: boolean } {
+  if (!/^[0-9a-f]{64}$/.test(id)) return { removed: false, wasCurrent: false };
+  const current = digest(cookieToken(request) ?? "");
+  const removed =
+    getDb()
+      .prepare("DELETE FROM user_sessions WHERE token_hash = ? AND user_id = ?")
+      .run(id, user.id).changes > 0;
+  return { removed, wasCurrent: removed && id === current };
+}
+
+export function revokeOtherSessions(request: Request, user: AppUser): number {
+  const current = digest(cookieToken(request) ?? "");
+  return getDb()
+    .prepare("DELETE FROM user_sessions WHERE user_id = ? AND token_hash <> ?")
+    .run(user.id, current).changes;
 }

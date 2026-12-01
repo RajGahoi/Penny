@@ -3,6 +3,9 @@ export interface Tracker {
   id: string;
   name: string;
   categoryIds: number[];
+  /** A tracker can watch a tag, account or payee by name instead of categories. */
+  dimension?: "category" | "tag" | "account" | "payee";
+  target?: string;
   /** YYYY-MM-DD, inclusive. */
   from: string;
   to: string;
@@ -28,6 +31,11 @@ export function parseTrackers(raw: unknown): Tracker[] {
         t.name.trim() !== "" &&
         Array.isArray(t.categoryIds) &&
         t.categoryIds.every((n: unknown) => Number.isInteger(n)) &&
+        (t.dimension === undefined ||
+          t.dimension === "category" ||
+          ((t.dimension === "tag" || t.dimension === "account" || t.dimension === "payee") &&
+            typeof t.target === "string" &&
+            t.target.trim() !== "")) &&
         day(t.from) &&
         day(t.to) &&
         t.from <= t.to &&

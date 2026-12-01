@@ -337,6 +337,12 @@ export interface AppSettings {
   notifyQuietEnabled: boolean;
   notifyQuietStart: string;
   notifyQuietEnd: string;
+  /** Telegram is the delivery channel for the scheduled digest. */
+  notifyTelegram: boolean;
+  /** Daily/weekly digest on or off. */
+  notifyDigest: boolean;
+  /** Browser/desktop alerts in the bell. */
+  notifyDesktop: boolean;
   language: "en" | "he";
   displayName: string;
   household: Household;
@@ -362,7 +368,13 @@ export type BankProvider =
   | "behatsdaa"
   | "oneZero"
   | "openBanking"
-  | "wise";
+  | "wise"
+  | "financy"
+  | "moneytor"
+  | "shavve"
+  | "paypal"
+  | "ibkr"
+  | "crypto";
 
 interface CredentialField {
   key: string;
@@ -396,6 +408,13 @@ export interface BankProviderInfo {
   supportsProgrammaticTwoFactor?: boolean;
   /** Connects through an official API rather than a browser login, so browser 2FA does not apply. */
   usesApi?: boolean;
+  /**
+   * Browser scrapers are beta by policy: a bank can change its site and break the login until the
+   * library catches up. New API connectors also start in beta. The badge is informational and does
+   * not block connecting; a one-time acknowledgement explains the risk.
+   */
+  beta?: boolean;
+  betaNote?: string;
 }
 
 export interface OllamaModelInfo {
@@ -461,6 +480,7 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       },
     ],
     enabled: true,
+    beta: true,
   },
   {
     // Not a scraper: Wise's official API with a read-only personal token.
@@ -480,6 +500,134 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       },
     ],
     enabled: true,
+    beta: false,
+    usesApi: true,
+  },
+  {
+    // Read-only aggregator: connections are created in Financy's own UI, then read here.
+    id: "financy",
+    name: "Financy (Open-Finance.ai)",
+    kind: "bank",
+    color: "#0B5FFF",
+    blurb: "Read bank accounts through Financy's Open-Finance API",
+    domain: "open-finance.ai",
+    credentialFields: [
+      { key: "clientId", label: "Financy client ID", type: "text" },
+      { key: "clientSecret", label: "Financy client secret", type: "password" },
+      {
+        key: "baseUrl",
+        label: "API base URL (optional)",
+        type: "text",
+        placeholder: "https://api-financy.open-finance.ai",
+      },
+    ],
+    enabled: true,
+    beta: true,
+    usesApi: true,
+  },
+  {
+    // Israeli PFM with a public read API on Premium. One token per workspace.
+    id: "moneytor",
+    name: "Moneytor",
+    kind: "bank",
+    color: "#6D4AFF",
+    blurb: "Assets, transactions and insurance from Moneytor Premium",
+    domain: "moneytor.co.il",
+    credentialFields: [
+      {
+        key: "apiToken",
+        label: "Moneytor API token",
+        type: "password",
+        hint: "Created in Moneytor Settings → API on the Premium plan; valid for six months.",
+      },
+      {
+        key: "baseUrl",
+        label: "API base URL (optional)",
+        type: "text",
+        placeholder: "https://app.moneytor.co.il",
+      },
+    ],
+    enabled: true,
+    beta: true,
+    usesApi: true,
+  },
+  {
+    id: "shavve",
+    name: "Shavve",
+    kind: "bank",
+    color: "#00A37A",
+    blurb: "Net worth and forecast through Shavve's read-only MCP",
+    domain: "shavve.io",
+    credentialFields: [
+      {
+        key: "apiToken",
+        label: "Shavve personal key",
+        type: "password",
+        hint: "Used only for read tools: net worth, transactions, recurring and forecast.",
+      },
+      {
+        key: "endpoint",
+        label: "MCP endpoint",
+        type: "text",
+        placeholder: "https://…",
+        hint: "The MCP endpoint shown by Shavve for your account.",
+      },
+    ],
+    enabled: true,
+    beta: true,
+    usesApi: true,
+  },
+  {
+    id: "paypal",
+    name: "PayPal",
+    kind: "bank",
+    color: "#003087",
+    blurb: "Read-only balances and Transaction Search",
+    domain: "paypal.com",
+    credentialFields: [
+      { key: "clientId", label: "PayPal client ID", type: "text" },
+      { key: "clientSecret", label: "PayPal client secret", type: "password" },
+    ],
+    enabled: true,
+    beta: true,
+    usesApi: true,
+  },
+  {
+    id: "ibkr",
+    name: "Interactive Brokers",
+    kind: "bank",
+    color: "#D81222",
+    blurb: "Flex statement: positions, trades and NAV",
+    domain: "interactivebrokers.com",
+    credentialFields: [
+      { key: "flexToken", label: "Flex token", type: "password" },
+      { key: "queryId", label: "Flex query ID", type: "text" },
+    ],
+    enabled: true,
+    beta: true,
+    usesApi: true,
+  },
+  {
+    id: "crypto",
+    name: "Crypto exchange",
+    kind: "bank",
+    color: "#F7931A",
+    blurb: "Read-only balances from Coinbase, Binance or Kraken",
+    domain: "coinbase.com",
+    credentialFields: [
+      {
+        key: "exchange",
+        label: "Exchange",
+        type: "text",
+        placeholder: "coinbase / binance / kraken",
+        hint: "The exchange the read-only key belongs to.",
+      },
+      { key: "apiKey", label: "API key", type: "text" },
+      { key: "apiSecret", label: "API secret", type: "password" },
+      { key: "passphrase", label: "Passphrase (Coinbase only)", type: "password" },
+    ],
+    enabled: true,
+    beta: true,
     usesApi: true,
   },
   {
@@ -517,6 +665,7 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       },
     ],
     enabled: true,
+    beta: true,
   },
   {
     id: "cal",
@@ -530,6 +679,7 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       { key: "password", label: "Password", type: "password" },
     ],
     enabled: true,
+    beta: true,
   },
   {
     id: "max",
@@ -543,6 +693,7 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       { key: "password", label: "Password", type: "password" },
     ],
     enabled: true,
+    beta: true,
   },
   {
     id: "hapoalim",
@@ -556,6 +707,7 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       { key: "password", label: "Password", type: "password" },
     ],
     enabled: true,
+    beta: true,
   },
   {
     id: "leumi",
@@ -569,6 +721,7 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       { key: "password", label: "Password", type: "password" },
     ],
     enabled: true,
+    beta: true,
   },
   {
     id: "mizrahi",
@@ -582,6 +735,7 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       { key: "password", label: "Password", type: "password" },
     ],
     enabled: true,
+    beta: true,
   },
   {
     id: "discount",
@@ -609,6 +763,7 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       },
     ],
     enabled: true,
+    beta: true,
   },
   {
     id: "mercantile",
@@ -636,6 +791,7 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       },
     ],
     enabled: true,
+    beta: true,
   },
   {
     id: "beinleumi",
@@ -649,6 +805,7 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       { key: "password", label: "Password", type: "password" },
     ],
     enabled: true,
+    beta: true,
   },
   {
     id: "otsarHahayal",
@@ -662,6 +819,7 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       { key: "password", label: "Password", type: "password" },
     ],
     enabled: true,
+    beta: true,
   },
   {
     id: "pagi",
@@ -675,6 +833,7 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       { key: "password", label: "Password", type: "password" },
     ],
     enabled: true,
+    beta: true,
   },
   {
     id: "yahav",
@@ -696,6 +855,7 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       { key: "password", label: "Password", type: "password" },
     ],
     enabled: true,
+    beta: true,
   },
   {
     id: "massad",
@@ -709,6 +869,7 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       { key: "password", label: "Password", type: "password" },
     ],
     enabled: true,
+    beta: true,
   },
   {
     id: "union",
@@ -722,6 +883,7 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       { key: "password", label: "Password", type: "password" },
     ],
     enabled: true,
+    beta: true,
   },
   {
     id: "amex",
@@ -750,6 +912,7 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       { key: "password", label: "Password", type: "password" },
     ],
     enabled: true,
+    beta: true,
   },
   {
     id: "beyahadBishvilha",
@@ -770,6 +933,7 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       { key: "password", label: "Password", type: "password" },
     ],
     enabled: true,
+    beta: true,
   },
   {
     id: "behatsdaa",
@@ -790,6 +954,7 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       { key: "password", label: "Password", type: "password" },
     ],
     enabled: true,
+    beta: true,
   },
   {
     id: "oneZero",
@@ -821,6 +986,7 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
       },
     ],
     enabled: true,
+    beta: true,
     supportsProgrammaticTwoFactor: true,
   },
 ];
@@ -1022,6 +1188,21 @@ export interface Goal {
   monthly?: number | null;
   /** false when the user set no date and targetDate was derived from the monthly contribution. */
   dated?: boolean;
+  /** Accounts backing this goal and their progress; filled by /api/plan. */
+  accountShares?: {
+    accountId: number;
+    name: string;
+    sharePct: number;
+    balance: number;
+    asOf: string;
+  }[];
+  progress?: {
+    savedByShares: number;
+    progressPct: number;
+    asOf: string | null;
+  };
+  /** Median monthly contribution over six complete months, or null. */
+  pace?: number | null;
 }
 
 export const POLICY_KINDS = [

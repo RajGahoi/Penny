@@ -39,6 +39,23 @@ export function TrackersView() {
       queryFn: () => getSummary({ from: x.from, to: x.to }),
     })),
   });
+  const spendQueries = useQueries({
+    queries: trackers.map((x) => ({
+      queryKey: ["tracker-spend", x.dimension, x.target, x.from, x.to],
+      enabled: !!x.dimension && x.dimension !== "category" && !!x.target,
+      queryFn: async () => {
+        const params = new URLSearchParams({
+          dimension: x.dimension ?? "category",
+          target: x.target ?? "",
+          from: x.from,
+          to: x.to,
+        });
+        const response = await fetch(`/api/trackers/spend?${params}`, { cache: "no-store" });
+        if (!response.ok) throw new Error("tracker spend");
+        return (await response.json()) as { spent: number };
+      },
+    })),
+  });
   const [draft, setDraft] = useState<Tracker | null>(null);
   const now = today();
   const money = (n: number) => shekels(Math.round(n), locale);
@@ -102,6 +119,38 @@ export function TrackersView() {
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
             />
           </label>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className="space-y-1.5 text-sm font-medium sm:col-span-1">
+              {t("dimension")}
+              <select
+                className="min-h-11 w-full rounded-lg border border-border bg-card px-2 text-sm"
+                value={draft.dimension ?? "category"}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    dimension: e.target.value as Tracker["dimension"],
+                  })
+                }
+              >
+                <option value="category">{t("dimCategory")}</option>
+                <option value="tag">{t("dimTag")}</option>
+                <option value="account">{t("dimAccount")}</option>
+                <option value="payee">{t("dimPayee")}</option>
+              </select>
+            </label>
+            {(draft.dimension ?? "category") !== "category" && (
+              <label className="space-y-1.5 text-sm font-medium sm:col-span-2">
+                {t("target")}
+                <Input
+                  required
+                  value={draft.target ?? ""}
+                  placeholder={t("targetPlaceholder")}
+                  onChange={(e) => setDraft({ ...draft, target: e.target.value })}
+                />
+              </label>
+            )}
+          </div>
+
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="space-y-1.5 text-sm font-medium">
               {t("from")}
@@ -175,7 +224,9 @@ export function TrackersView() {
               type="submit"
               disabled={
                 !draft.name.trim() ||
-                !draft.categoryIds.length ||
+                ((draft.dimension ?? "category") === "category"
+                  ? !draft.categoryIds.length
+                  : !draft.target?.trim()) ||
                 !(draft.limit > 0) ||
                 draft.to < draft.from
               }
@@ -212,15 +263,25 @@ export function TrackersView() {
             <ul className="divide-y divide-border">
               {trackers.map((x, i) => {
                 const data = summaries[i]?.data;
-                const s = trackerStatus(
-                  x,
-                  (data?.categoriesWithData ?? []).map((c) => ({
-                    categoryId: c.categoryId,
-                    parentId: c.parentId,
-                    spent: c.spent,
-                  })),
-                  now,
-                );
+                const nonCategory = !!x.dimension && x.dimension !== "category";
+                const external = spendQueries[i]?.data;
+                const rows = nonCategory
+                  ? [{ categoryId: -1, parentId: null, spent: external?.spent ?? 0 }]
+                  : (data?.categoriesWithData ?? []).map((c) => ({
+                      categoryId: c.categoryId,
+                      parentId: c.parentId,
+                      spent: c.spent,
+                    }));
+                const ready = nonCategory ? external !== undefined : !!data;
+                const s = trackerStatus(x, rows, now);
+                const dimensionLabel =
+                  x.dimension === "tag"
+                    ? t("dimTag")
+                    : x.dimension === "account"
+                      ? t("dimAccount")
+                      : x.dimension === "payee"
+                        ? t("dimPayee")
+                        : t("dimCategory");
                 const pct = Math.round(s.used * 100);
                 const chip =
                   s.state === "ended"
@@ -241,10 +302,16 @@ export function TrackersView() {
                       </p>
                       <p
                         className="truncate text-xs text-muted-foreground"
-                        title={x.categoryIds.map(catName).join(", ")}
+                        title={
+                          nonCategory
+                            ? `${dimensionLabel}: ${x.target}`
+                            : x.categoryIds.map(catName).join(", ")
+                        }
                       >
                         {date(x.from)} – {date(x.to)} ·{" "}
-                        {x.categoryIds.map(catName).filter(Boolean).join(", ")}
+                        {nonCategory
+                          ? `${dimensionLabel}: ${x.target}`
+                          : x.categoryIds.map(catName).filter(Boolean).join(", ")}
                       </p>
                     </div>
                     <div>
@@ -254,7 +321,7 @@ export function TrackersView() {
                           <bdi
                             className={`font-semibold tabular-nums ${s.over ? "text-expense" : ""}`}
                           >
-                            {data ? `${pct}%` : "…"}
+                            {ready ? `${pct}%` : "..."}
                           </bdi>
                           <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px]">
                             {chip}
