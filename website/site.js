@@ -43,6 +43,15 @@ for (const list of document.querySelectorAll('[role="tablist"]')) {
   });
 }
 
+// A control elsewhere on the page can open a tab (the offer tiles do).
+for (const opener of document.querySelectorAll("[data-tab-target]")) {
+  opener.addEventListener("click", () => {
+    const tab = document.getElementById(opener.dataset.tabTarget);
+    tab?.click();
+    tab?.scrollIntoView({ block: "start", behavior: "smooth" });
+  });
+}
+
 // Copy buttons next to install commands.
 for (const btn of document.querySelectorAll("[data-copy]")) {
   const label = btn.textContent;
