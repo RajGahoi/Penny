@@ -1,5 +1,6 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
+import { readBoundedFormData } from "@/server/lib/import/request";
 import {
   addReceipt,
   listReceipts,
@@ -30,8 +31,8 @@ export const POST = handle(
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const id = await idOf(params);
     if (!id) return NextResponse.json({ error: "invalid id" }, { status: 400 });
-    const form = await request.formData().catch(() => null);
-    const file = form?.get("file");
+    const form = await readBoundedFormData(request, MAX_RECEIPT_FILE + 1024 * 1024);
+    const file = form.get("file");
     if (!(file instanceof File))
       return NextResponse.json({ error: "a file is required" }, { status: 400 });
     if (!RECEIPT_MIME.includes(file.type))

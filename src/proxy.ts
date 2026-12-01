@@ -25,6 +25,16 @@ import { DEMO_BLOCKED_MESSAGE, isHostedDemo } from "@/server/demo/mode";
  */
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+const DEFAULT_API_BODY_BYTES = 16 * 1024 * 1024;
+const API_BODY_BYTES: [RegExp, number][] = [
+  [/^\/api\/backup\/restore$/, 128 * 1024 * 1024],
+  [/^\/api\/insurance\/[^/]+\/documents$/, 41 * 1024 * 1024],
+  [/^\/api\/transactions\/[^/]+\/receipts$/, 41 * 1024 * 1024],
+  [/^\/api\/integrations\/[^/]+\/wise-statement$/, 2 * 1024 * 1024],
+  [/^\/api\/import\/(parse|inbox|document)$/, 17 * 1024 * 1024],
+];
+const apiBodyLimit = (path: string): number =>
+  API_BODY_BYTES.find(([pattern]) => pattern.test(path))?.[1] ?? DEFAULT_API_BODY_BYTES;
 // GET routes with side effects: the Ollama model list makes the server fetch a URL (and may start Ollama).
 const ORIGIN_CHECKED_GETS = new Set(["/api/ai/ollama/models"]);
 const QUICK_ADD = "/api/quick-add";
@@ -62,6 +72,14 @@ export function proxy(request: NextRequest) {
       ),
     );
   }
+  const pathname = request.nextUrl.pathname;
+  const declaredLength = Number(request.headers.get("content-length") ?? 0);
+  if (
+    pathname.startsWith("/api/") &&
+    Number.isFinite(declaredLength) &&
+    declaredLength > apiBodyLimit(pathname)
+  )
+    return finish(NextResponse.json({ error: "Request body is too large" }, { status: 413 }));
   // The public demo is shared by every visitor: nothing may lock it, wipe it or change who can use it.
   if (
     isHostedDemo() &&

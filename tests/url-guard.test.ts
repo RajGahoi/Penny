@@ -1,5 +1,29 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { normalizeOllamaUrl, OLLAMA_URL_ERROR } from "@/lib/url-guard";
+import { normalizeOllamaUrl, OLLAMA_URL_ERROR, safeNextPath } from "@/lib/url-guard";
+
+describe("safeNextPath", () => {
+  it("keeps same-app paths with their query and hash", () => {
+    expect(safeNextPath("/transactions?month=1#top")).toBe("/transactions?month=1#top");
+    expect(safeNextPath("/")).toBe("/");
+  });
+
+  it("refuses absolute, protocol-relative, backslash and malformed paths", () => {
+    for (const value of [
+      "https://evil.example",
+      "http://evil.example/x",
+      "//evil.example",
+      "/\\evil.example",
+      "/\\evil.example?x=1",
+      "/%5Cevil.example",
+      "javascript:alert(1)",
+      "",
+      "not-a-path",
+      null,
+      42,
+    ])
+      expect(safeNextPath(value)).toBe("/");
+  });
+});
 
 describe("normalizeOllamaUrl", () => {
   it("accepts loopback hosts and returns only the origin", () => {

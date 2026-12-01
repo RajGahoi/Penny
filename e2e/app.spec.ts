@@ -172,15 +172,16 @@ test.describe("money features", () => {
     page,
     request,
     baseURL,
-  }) => {
+  }, testInfo) => {
     const headers = { origin: baseURL! };
     const day = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" });
+    const description = `פיצה QA ${testInfo.project.name} ${testInfo.repeatEachIndex} ${testInfo.retry}`;
     await request.post("/api/transactions/manual", {
       headers,
-      data: { kind: "expense", amount: 200, date: day, description: "פיצה QA", tags: ["חופשה"] },
+      data: { kind: "expense", amount: 200, date: day, description, tags: ["חופשה"] },
     });
-    await page.goto("/transactions?search=QA");
-    await page.getByRole("button", { name: "עריכת פיצה QA" }).click();
+    await page.goto(`/transactions?search=${encodeURIComponent(description)}`);
+    await page.getByRole("button", { name: `עריכת ${description}` }).click();
     const sheet = page.getByRole("dialog");
     const more = sheet.locator("details").first();
     if (!(await more.evaluate((d) => (d as HTMLDetailsElement).open)))

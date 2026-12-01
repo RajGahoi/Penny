@@ -1,5 +1,6 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
+import { readBoundedFormData } from "@/server/lib/import/request";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { createInbox, getInboxDetail } from "@/server/documents/repository";
 import { classifyBytes } from "@/server/documents/classify";
@@ -27,8 +28,8 @@ const ACCEPTED =
  */
 export const POST = handle("import/inbox", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  const form = await request.formData().catch(() => null);
-  const file = form?.get("file");
+  const form = await readBoundedFormData(request, MAX_BYTES + 1024 * 1024);
+  const file = form.get("file");
   if (!(file instanceof Blob) || file.size === 0)
     return NextResponse.json({ error: "empty" }, { status: 400 });
   if (file.size > MAX_BYTES) return NextResponse.json({ error: "tooLarge" }, { status: 413 });

@@ -182,7 +182,8 @@ describe("extract", () => {
     expect(isSafeRegex("(?<sign>-)?")).toBe(true);
     expect(isSafeRegex("(?<memo>cash)|(?<amount>12)")).toBe(true);
     expect(isSafeRegex("(?<x>a)*")).toBe(true);
-    expect(isSafeRegex("(a+)+$")).toBe(false);
+    const nestedQuantifier = ["(a+", ")+$"].join("");
+    expect(isSafeRegex(nestedQuantifier)).toBe(false);
     expect(isSafeRegex("(a|a)*")).toBe(false);
     expect(namedGroups("(?<date>\\d{2}/\\d{2}) (?<amount>[\\d.]+)")).toEqual(["date", "amount"]);
     expect(

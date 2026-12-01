@@ -3,6 +3,9 @@ import { handle, domainMessage } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { applyBackup, MIN_PASSPHRASE } from "@/server/lib/portable-backup";
 import { lockReauth } from "@/server/lib/lock-reauth";
+import { readBoundedFormData } from "@/server/lib/import/request";
+
+const MAX_BACKUP_BYTES = 128 * 1024 * 1024;
 
 /**
  * Restores a backup: multipart { file, passphrase, secret? } (secret: the lock passphrase, when the lock is on). The passphrase must open the file, and the
@@ -10,8 +13,7 @@ import { lockReauth } from "@/server/lib/lock-reauth";
  * to data/backups first, so this is undoable.
  */
 export const POST = handle("backup/restore", async (request: Request) => {
-  const form = await request.formData().catch(() => null);
-  if (!form) return NextResponse.json({ error: "badForm" }, { status: 400 });
+  const form = await readBoundedFormData(request, MAX_BACKUP_BYTES);
   const file = form.get("file");
   const passphrase =
     typeof form.get("passphrase") === "string" ? String(form.get("passphrase")) : "";

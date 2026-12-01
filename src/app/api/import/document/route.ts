@@ -4,6 +4,7 @@ import { extractText, getDocumentProxy } from "unpdf";
 import { aiSupportsImages, completeAI } from "@/server/ai/ask";
 import { israelToday } from "@/server/lib/date-utils";
 import { redact } from "@/server/lib/redact";
+import { readBoundedFormData } from "@/server/lib/import/request";
 import { sniffFileKind } from "@/lib/csv";
 import {
   EXTRACT_SYSTEM,
@@ -23,8 +24,8 @@ const fail = (error: string, status: number) => NextResponse.json({ error }, { s
  * provider. Rows come back for the sheet import's preview; nothing is saved here.
  */
 export const POST = handle("import/document", async (request: Request) => {
-  const form = await request.formData().catch(() => null);
-  const file = form?.get("file");
+  const form = await readBoundedFormData(request, MAX_BYTES + 1024 * 1024);
+  const file = form.get("file");
   if (!(file instanceof Blob) || file.size === 0) return fail("empty", 400);
   if (file.size > MAX_BYTES) return fail("tooLarge", 413);
   const bytes = new Uint8Array(await file.arrayBuffer());

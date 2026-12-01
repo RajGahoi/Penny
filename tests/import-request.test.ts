@@ -3,6 +3,7 @@ import { ApiError } from "@/server/lib/api-error";
 import {
   coerceNormalizedRows,
   readBoundedBytes,
+  readBoundedFormData,
   readBoundedJson,
 } from "@/server/lib/import/request";
 import type { NormalizedRow } from "@/lib/import/types";
@@ -109,5 +110,31 @@ describe("bounded request bodies", () => {
     const error = await readBoundedJson(request).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).status).toBe(400);
+  });
+
+  it("parses a multipart form under the cap", async () => {
+    const form = new FormData();
+    form.set("file", new File([new Uint8Array(8)], "receipt.pdf", { type: "application/pdf" }));
+    const request = new Request("http://127.0.0.1/api/upload", { method: "POST", body: form });
+    const parsed = await readBoundedFormData(request, 1024 * 1024);
+    expect(parsed.get("file")).toBeInstanceOf(File);
+  });
+
+  it("stops a multipart body that crosses the cap", async () => {
+    const request = new Request("http://127.0.0.1/api/upload", {
+      method: "POST",
+      headers: { "content-type": "multipart/form-data; boundary=x" },
+      body: new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new Uint8Array(64));
+          controller.close();
+        },
+      }),
+      duplex: "half",
+    } as RequestInit & { duplex: "half" });
+    request.headers.delete("content-length");
+    const error = await readBoundedFormData(request, 32).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).status).toBe(413);
   });
 });

@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Lock } from "lucide-react";
 import { headers } from "next/headers";
 import { LockForm } from "@/components/settings/lock-form";
+import { safeNextPath } from "@/lib/url-guard";
 import { listPasskeys } from "@/server/lib/app-lock";
 
 export const dynamic = "force-dynamic";
@@ -13,8 +14,7 @@ export default async function LockPage({
 }) {
   const t = await getTranslations("lock");
   const { next } = await searchParams;
-  // Only same-app paths, never "//host" or a full URL.
-  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const safeNext = safeNextPath(next);
   // Passkeys are bound to the host they were made on; offer the button only where one works.
   const host = ((await headers()).get("host") ?? "").split(":")[0].toLowerCase();
   const passkeyHere = listPasskeys().some((k) => k.rpID === host);

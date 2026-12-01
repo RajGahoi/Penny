@@ -1,4 +1,5 @@
 import { beforeEach, afterEach, it, expect, vi } from "vitest";
+import crypto from "node:crypto";
 import Database from "better-sqlite3";
 const holder = vi.hoisted(() => ({ db: null as unknown as Database.Database }));
 vi.mock("@/server/db", () => ({ getDb: () => holder.db }));
@@ -42,6 +43,19 @@ it("hashes credentials, authenticates sessions and enforces workspace isolation"
     password_hash: "another-passphrase-123",
   });
 });
+it("rehashes a legacy password hash with the current scrypt cost on login", () => {
+  const id = createUser("Legacy", "legacy", "long-passphrase-123");
+  const salt = crypto.randomBytes(16).toString("hex");
+  const legacy = `${salt}:${crypto.scryptSync("long-passphrase-123", salt, 64).toString("hex")}`;
+  holder.db.prepare("UPDATE app_users SET password_hash=? WHERE id=?").run(legacy, id);
+  loginUser("legacy", "long-passphrase-123");
+  const stored = holder.db.prepare("SELECT password_hash FROM app_users WHERE id=?").get(id) as {
+    password_hash: string;
+  };
+  expect(stored.password_hash).toMatch(/^scrypt\$17\$/);
+  expect(stored.password_hash).not.toBe(legacy);
+});
+
 it("viewers cannot mutate financial data and editors cannot reach admin routes", () => {
   expect(allowedMemberRoute("/api/transactions/edit", "POST", "viewer")).toBe(false);
   expect(allowedMemberRoute("/api/transactions/edit", "POST", "editor")).toBe(true);

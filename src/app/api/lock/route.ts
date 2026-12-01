@@ -45,11 +45,11 @@ type Body = {
   prfOutput?: unknown;
 };
 
-const NEEDS_CURRENT = ["change", "disable", "recovery", "passkey-options"];
+const NEEDS_CURRENT = ["change", "disable", "recovery", "passkey-options", "passkey-remove"];
 
 /**
  * enable | change | disable | lock | recovery | passkey-options | passkey-add | passkey-remove.
- * Change, disable, a new recovery code and passkey options need the current passphrase (or recovery code).
+ * Change, disable, a new recovery code, passkey options and passkey removal need the current passphrase (or recovery code).
  */
 export const POST = handle("lock", async (request: Request) => {
   const body = (await request.json().catch(() => ({}))) as Body;
@@ -82,10 +82,6 @@ export const POST = handle("lock", async (request: Request) => {
     addPasskey(ok.stored, ok.prfOutput);
     return NextResponse.json({ ok: true });
   }
-  if (body.action === "passkey-remove") {
-    removePasskey(String(body.id ?? ""));
-    return NextResponse.json({ ok: true });
-  }
   if (!NEEDS_CURRENT.includes(body.action ?? ""))
     return NextResponse.json({ error: "bad_action" }, { status: 400 });
 
@@ -96,6 +92,10 @@ export const POST = handle("lock", async (request: Request) => {
       { status: check.reason === "wait" ? 429 : 401 },
     );
   const current = body.current as string;
+  if (body.action === "passkey-remove") {
+    removePasskey(String(body.id ?? ""));
+    return NextResponse.json({ ok: true });
+  }
   if (body.action === "recovery")
     return NextResponse.json({ ok: true, recoveryCode: regenerateRecovery() });
   if (body.action === "passkey-options")

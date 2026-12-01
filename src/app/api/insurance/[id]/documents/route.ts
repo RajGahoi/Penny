@@ -1,5 +1,6 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
+import { readBoundedFormData } from "@/server/lib/import/request";
 import {
   addInsuranceDocument,
   INSURANCE_MIME,
@@ -21,9 +22,9 @@ export const POST = handle(
     if (!Number.isInteger(policyId))
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
 
-    const form = await request.formData().catch(() => null);
-    const file = form?.get("file");
-    if (!form || !(file instanceof File))
+    const form = await readBoundedFormData(request, MAX_INSURANCE_FILE + 1024 * 1024);
+    const file = form.get("file");
+    if (!(file instanceof File))
       return NextResponse.json({ error: "a file is required" }, { status: 400 });
     if (!INSURANCE_MIME.includes(file.type))
       return NextResponse.json({ error: "only PDF or image files" }, { status: 415 });

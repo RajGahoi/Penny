@@ -66,7 +66,7 @@ export function AppLockCard() {
   const passkey = useMutation({
     mutationFn: (id?: string) =>
       id
-        ? postLock("/api/lock", { action: "passkey-remove", id }).then(() => {})
+        ? postLock("/api/lock", { action: "passkey-remove", id, current }).then(() => {})
         : registerPasskey(current),
     onSuccess: () => done(),
   });
@@ -203,7 +203,7 @@ export function AppLockCard() {
                 <Button
                   type="button"
                   variant="ghost"
-                  disabled={busy}
+                  disabled={busy || !current}
                   onClick={() => passkey.mutate(p.id)}
                 >
                   {t("passkeyRemove")}

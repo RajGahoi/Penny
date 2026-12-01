@@ -15,6 +15,7 @@ import {
   statementProfile,
 } from "@/server/wise/client";
 import { readStatementTable } from "@/lib/file-import";
+import { readBoundedFormData } from "@/server/lib/import/request";
 import { parseWiseStatement } from "@/lib/wise-statement";
 
 const MAX_FILE = 1024 * 1024;
@@ -41,8 +42,8 @@ export const POST = handle(
     const credentials = getBankCredentials(workspaceId, credentialId);
     if (!credentials) return fail("no credentials for this connection", 404);
 
-    const form = await request.formData().catch(() => null);
-    const file = form?.get("file");
+    const form = await readBoundedFormData(request, MAX_FILE + 256 * 1024);
+    const file = form.get("file");
     if (!(file instanceof File) || file.size === 0) return fail("a file is required");
     if (file.size > MAX_FILE) return fail("file is too large", 413);
 

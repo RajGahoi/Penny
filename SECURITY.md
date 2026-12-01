@@ -202,19 +202,21 @@ Run `npm run security:audit` to check for known vulnerabilities, and
 `npm run security:outdated` to see if anything is out of date. Re-audit
 after every upgrade.
 
-### Known audit findings (checked 2026-11-22)
+### Known audit findings (checked 2026-12-01)
 
-`npm audit --omit=dev` reports 12 high-severity advisories, all inherited from the
-`puppeteer` tree that both bank scraper libraries drive. None of them is on a path Penny
-runs:
+`npm audit --omit=dev` reports 6 high-severity advisories, all from the `extract-zip`
+advisory inherited by the `puppeteer` tree that both bank scraper libraries drive. None of
+them is on a path Penny runs: `extract-zip` is reachable only from `@puppeteer/browsers`,
+which downloads and unpacks a browser. Penny never downloads a browser
+(`PUPPETEER_SKIP_DOWNLOAD`, system Chromium via `PUPPETEER_EXECUTABLE_PATH`), so the
+archive path is never called. No patched `extract-zip` release exists yet.
 
-- `extract-zip`, `basic-ftp`, `get-uri`, `proxy-agent`, `pac-proxy-agent`: reachable only
-  from `@puppeteer/browsers`, which downloads and unpacks a browser or reads a proxy
-  config. Penny never downloads a browser (`PUPPETEER_SKIP_DOWNLOAD`, system Chromium via
-  `PUPPETEER_EXECUTABLE_PATH`) and sets no proxy, so these functions are never called.
-- `zod` inside `chromium-bidi`: validates messages from the local browser process over the
-  WebDriver BiDi transport. The scrapers speak CDP to a local Chromium, so BiDi is off.
+The full `npm audit` (development dependencies included) also reports moderate findings in
+`minimatch` through `electron-builder`, `@stryker-mutator/core` and `@electron/universal`.
+Those tools run only on a developer machine or in CI; they never ship in the app or handle
+user input, and no non-breaking update removes them yet.
 
+`npm audit fix` (without `--force`) updated `qs` to 6.17.1, closing both `qs` advisories.
 `@sergienko4/israeli-bank-scrapers` is on 10.1.1, which is browserless: it took
 `camoufox-js`, `playwright`, `glob` and `minimatch` out of the tree, and the four moderate
 advisories with them.

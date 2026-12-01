@@ -6,6 +6,43 @@ import { getDb } from "@/server/db";
 export const USER_COOKIE = "penny-user";
 export type AppUser = { id: number; name: string; username: string; isAdmin: boolean };
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
+const SCRYPT_COST = 17;
+const SCRYPT_MIN = 14;
+const SCRYPT_MAX = 17;
+const DUMMY_SALT = "00000000000000000000000000000000";
+const DUMMY_HASH = "00".repeat(64);
+const scryptOptions = (cost: number) => ({
+  N: 2 ** cost,
+  r: 8,
+  p: 1,
+  maxmem: 128 * 2 ** cost * 8 * 2,
+});
+const hashPassword = (password: string, salt: string) =>
+  `scrypt$${SCRYPT_COST}$${salt}$${scryptSync(password, salt, 64, scryptOptions(SCRYPT_COST)).toString("hex")}`;
+function verifyPassword(password: string, stored: string): boolean {
+  let cost = SCRYPT_COST;
+  let salt = DUMMY_SALT;
+  let hash = DUMMY_HASH;
+  const [scheme, costText, storedSalt, storedHash] = stored.split("$");
+  if (scheme === "scrypt" && storedSalt && storedHash && Number.isInteger(Number(costText))) {
+    const parsed = Number(costText);
+    if (parsed >= SCRYPT_MIN && parsed <= SCRYPT_MAX) {
+      cost = parsed;
+      salt = storedSalt;
+      hash = storedHash;
+    }
+  } else {
+    const [legacySalt, legacyHash] = stored.split(":");
+    if (legacySalt && legacyHash) {
+      cost = SCRYPT_MIN;
+      salt = legacySalt;
+      hash = legacyHash;
+    }
+  }
+  const expected = Buffer.from(hash, "hex");
+  if (expected.length !== 64) return false;
+  return timingSafeEqual(scryptSync(password, salt, 64, scryptOptions(cost)), expected);
+}
 export const accessEnabled = () => !!getDb().prepare("SELECT 1 FROM app_users LIMIT 1").get();
 function cookieToken(request: Request) {
   return (
@@ -65,12 +102,12 @@ export function createUser(name: unknown, username: unknown, password: unknown, 
       "Use a name, a 3–50 character username and a password of at least 12 characters",
       400,
     );
-  const salt = randomBytes(16).toString("hex"),
-    hash = scryptSync(password, salt, 64).toString("hex");
+  const salt = randomBytes(16).toString("hex");
   return Number(
     getDb()
       .prepare("INSERT INTO app_users(name,username,password_hash,is_admin) VALUES (?,?,?,?)")
-      .run(name.trim(), username.toLowerCase(), `${salt}:${hash}`, admin ? 1 : 0).lastInsertRowid,
+      .run(name.trim(), username.toLowerCase(), hashPassword(password, salt), admin ? 1 : 0)
+      .lastInsertRowid,
   );
 }
 export function newSession(userId: number) {
@@ -100,10 +137,8 @@ export function loginUser(username: unknown, password: unknown) {
   const user = db
     .prepare("SELECT id,password_hash FROM app_users WHERE username=? AND disabled=0")
     .get(key) as { id: number; password_hash: string } | undefined;
-  const [salt, hash] = (
-    user?.password_hash ?? "00000000000000000000000000000000:" + "00".repeat(64)
-  ).split(":");
-  const valid = timingSafeEqual(scryptSync(password, salt, 64), Buffer.from(hash, "hex"));
+  const stored = user?.password_hash ?? `scrypt$${SCRYPT_COST}$${DUMMY_SALT}$${DUMMY_HASH}`;
+  const valid = verifyPassword(password, stored);
   if (!user || !valid) {
     const failures = (attempt?.failures ?? 0) + 1;
     db.prepare(
@@ -112,6 +147,11 @@ export function loginUser(username: unknown, password: unknown) {
     throw new ApiError("Invalid credentials", 401);
   }
   db.prepare("DELETE FROM access_attempts WHERE username=?").run(key);
+  if (!stored.startsWith(`scrypt$${SCRYPT_COST}$`))
+    db.prepare("UPDATE app_users SET password_hash=? WHERE id=?").run(
+      hashPassword(password, randomBytes(16).toString("hex")),
+      user.id,
+    );
   return newSession(user.id);
 }
 export function endUserSession(request: Request) {

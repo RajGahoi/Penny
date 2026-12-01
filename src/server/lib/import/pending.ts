@@ -43,9 +43,10 @@ export async function ignorePending(workspaceId: number, pendingId: number): Pro
   const root = path.resolve(getFolderImportConfig().dir);
   const targetDir = path.join(root, "ignored");
   await fs.mkdir(targetDir, { recursive: true });
-  const ext = path.extname(pending.fileName);
-  const stem = pending.fileName.slice(0, pending.fileName.length - ext.length);
-  let target = path.join(targetDir, pending.fileName);
+  const fileName = path.basename(pending.fileName);
+  const ext = path.extname(fileName);
+  const stem = fileName.slice(0, fileName.length - ext.length);
+  let target = path.join(targetDir, fileName);
   for (let i = 1; i < 1000; i++) {
     try {
       await fs.access(target);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -22,9 +22,12 @@ export function SharesField({ transactionId, total }: { transactionId: number; t
   const [open, setOpen] = useState(false);
   const [person, setPerson] = useState("");
   const [amount, setAmount] = useState(String(Math.round((Math.abs(total) / 2) * 100) / 100));
+  const personRef = useRef<HTMLInputElement>(null);
+  const amountRef = useRef<HTMLInputElement>(null);
   const fail = () => toast.error(t("failed"));
   const add = useMutation({
-    mutationFn: () => addShare(transactionId, person.trim(), Number(amount)),
+    mutationFn: (input: { person: string; amount: number }) =>
+      addShare(transactionId, input.person, input.amount),
     onSuccess: () => {
       refresh();
       setPerson("");
@@ -111,13 +114,20 @@ export function SharesField({ transactionId, total }: { transactionId: number; t
             if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") {
               e.preventDefault();
               e.stopPropagation();
-              if (valid && !add.isPending) add.mutate();
+              const nextPerson = personRef.current?.value.trim() ?? "";
+              const nextAmount = Number(amountRef.current?.value ?? amount);
+              const nextLeft =
+                Math.round((Math.abs(total) - shares.reduce((sum, x) => sum + x.amount, 0)) * 100) /
+                100;
+              if (nextPerson && nextAmount > 0 && nextAmount <= nextLeft + 0.005 && !add.isPending)
+                add.mutate({ person: nextPerson, amount: nextAmount });
             }
           }}
         >
           <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-muted-foreground">
             {t("person")}
             <input
+              ref={personRef}
               className={field}
               value={person}
               maxLength={80}
@@ -128,6 +138,7 @@ export function SharesField({ transactionId, total }: { transactionId: number; t
           <label className="flex w-28 flex-col gap-1 text-xs text-muted-foreground">
             {t("amount")}
             <input
+              ref={amountRef}
               className={field}
               inputMode="decimal"
               value={amount}
@@ -138,7 +149,7 @@ export function SharesField({ transactionId, total }: { transactionId: number; t
           </label>
           <button
             type="button"
-            onClick={() => add.mutate()}
+            onClick={() => add.mutate({ person: person.trim(), amount: Number(amount) })}
             disabled={!valid || add.isPending}
             className="h-11 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-ring"
           >

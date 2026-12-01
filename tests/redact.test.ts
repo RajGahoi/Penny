@@ -3,10 +3,11 @@ import { redact, redactError } from "@/server/lib/redact";
 
 describe("redact", () => {
   it("removes secrets, emails and long numbers", () => {
+    const botToken = `123456789:${"A".repeat(35)}`;
     const s = redact(
-      'fail {"password":"hunter2"} id=123456789 sk-ant-api03-abcdefghijklmnopqrstuv me@x.co 1234-5678-9012-3456 bot 123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsawq',
+      `fail {"password":"hunter2"} id=123456789 sk-ant-api03-abcdefghijklmnopqrstuv me@x.co 1234-5678-9012-3456 bot ${botToken}`,
     );
-    expect(s).not.toMatch(/hunter2|123456789|abcdefghij|me@x\.co|9012|AAHdq/);
+    expect(s).not.toMatch(/hunter2|123456789|abcdefghij|me@x\.co|9012|A{35}/);
   });
 
   it("keeps amounts and dates", () => {

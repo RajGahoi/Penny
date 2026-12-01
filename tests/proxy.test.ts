@@ -36,6 +36,25 @@ describe("proxy", () => {
     expect(proxy(req("/api/sync", "POST", { origin: "null" })).status).toBe(403);
     expect(proxy(req("/api/sync", "POST", { origin: "http://127.0.0.1:3000" })).status).toBe(200);
   });
+
+  it("rejects an API body over the route limit before it is buffered", () => {
+    const origin = { origin: "http://127.0.0.1:3000" };
+    expect(
+      proxy(req("/api/settings", "POST", { ...origin, "content-length": String(17 * 1024 * 1024) }))
+        .status,
+    ).toBe(413);
+    expect(
+      proxy(
+        req("/api/backup/restore", "POST", {
+          ...origin,
+          "content-length": String(129 * 1024 * 1024),
+        }),
+      ).status,
+    ).toBe(413);
+    expect(
+      proxy(req("/api/import/inbox", "POST", { ...origin, "content-length": String(1024) })).status,
+    ).toBe(200);
+  });
 });
 
 describe("proxy: MCP token with the app lock on", () => {
