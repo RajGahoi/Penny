@@ -17,6 +17,7 @@ added here before its spec is written; a change that removes a P0 row needs a re
 | 7   | Sync through the browser stream: progress, success, error, 2FA, and 409                  | A stream that never ends leaves the app syncing forever | `e2e/sync.spec.ts`                           | `npm run e2e:p0` | Backend owner  |
 | 8   | Every core route renders with one H1, no overflow and no framework error                 | A blank or broken shell hides the money screens         | `e2e/routes.spec.ts` (Tier B)                | `npm run e2e:p0` | UI owner       |
 | 9   | Reach the always-on host from a phone in the tailnet; refuse a non-listed user          | A broken remote gate exposes or locks out the money     | `docs/self-host-remote.md` (manual)          | `scripts/self-host/verify.sh` | Ops owner      |
+| 10  | Add a manual transaction from an insecure LAN origin (`crypto.randomUUID` missing)      | A secure-context-only API used to throw before every mutation, so the phone could add nothing | `e2e/lan-http.spec.ts`                       | `npm run e2e:p0` | Web/UI owner   |
 
 ## Manual charter: Tailscale remote access
 

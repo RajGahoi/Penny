@@ -2,6 +2,33 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
+## [1.1.1] - 2026-12-02
+
+Stability, bugfix and security-hardening release. No new features and no database migration. Tagging
+still waits for the acceptance gates in `docs/reviews/stability-v1.1.1.md`; the version is set so the
+release commit is identifiable.
+
+### Fixed
+
+- LAN phone over plain HTTP: `crypto.randomUUID` is a secure-context API, so every mutation from
+  `http://<lan-ip>:41234` could throw before `fetch`. A shared `src/lib/random-id.ts` now uses
+  `randomUUID` when present, then `crypto.getRandomValues`, and all client call sites use it. This
+  covers manual transactions, splits, import, saved views, trackers, ventures and Pip.
+- Clipboard and PWA on an insecure origin: clipboard buttons are hidden with a textarea fallback
+  note, and the install card only appears when the browser offers installation.
+
+### Changed
+
+- `qa:all` and CI run `check:encoding`, which fails on U+FFFD or UTF-8-read-as-Latin-1 mojibake.
+  The CHANGELOG em dash and the Pip truncation ellipsis are repaired.
+- `docs/qa/security-findings.md` is the single register for npm audit, Trivy, Dependabot, Code
+  Scanning, Secret Scanning, ZAP and ASVS findings; `SECURITY.md` now matches the actual direct
+  (25.17.0) and nested (24.43.1) Puppeteer copies.
+- ESLint stays on 9.x because the Next.js plugins still declare `<=9` peers; `proxy-agent@8.0.3`
+  is pinned as a dev dependency so the tree is valid and `npm sbom` can produce the CycloneDX SBOM.
+- Coverage floors ratcheted to 86/75/88/88 (statements/branches/functions/lines) and component
+  lines to 7; `check:encoding` now runs in `qa:all` and CI.
+
 ## [1.1.0] - 2026-12-02
 
 Configuration only; there is no database migration.
@@ -63,7 +90,7 @@ deferred (not needed), `098` external identity, `099` budget metadata, `100` pay
 - An aggregator registry and capability matrix documents available, partnership and import-only
   providers (`docs/open-banking-providers.md`, `docs/connections.md`).
 
-### Wave 3 — Pip
+### Wave 3 â€” Pip
 
 - The existing local Pip, approvals and read-only MCP remain the baseline; no write tool is enabled.
 - Sign-in sessions record address/user agent; `/settings/devices` lists devices and revokes one immediately.

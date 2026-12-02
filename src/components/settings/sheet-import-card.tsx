@@ -96,7 +96,15 @@ export function SheetImportCard({ defaultAccount = "" }: { defaultAccount?: stri
   const [excluded, setExcluded] = useState<Set<number>>(new Set());
   const [applyDate, setApplyDate] = useState("");
   const [suggestions, setSuggestions] = useState<Map<number, string>>(new Map());
+  const [clipboard, setClipboard] = useState(false);
   const appliedDefault = useRef("");
+
+  useEffect(() => {
+    // navigator.clipboard needs HTTPS or localhost; a phone over http://<lan-ip>:41234 does not
+    // get it, so hide the two clipboard buttons rather than offer a button that always fails.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- capability read once after hydration
+    setClipboard(typeof navigator !== "undefined" && !!navigator.clipboard);
+  }, []);
 
   useEffect(() => {
     if (defaultAccount && defaultAccount !== appliedDefault.current) {
@@ -513,18 +521,25 @@ export function SheetImportCard({ defaultAccount = "" }: { defaultAccount?: stri
                   }}
                 />
               </label>
-              <Button type="button" variant="outline" onClick={() => void pasteFromClipboard()}>
-                {t("fromClipboard")}
-              </Button>
+              {clipboard && (
+                <Button type="button" variant="outline" onClick={() => void pasteFromClipboard()}>
+                  {t("fromClipboard")}
+                </Button>
+              )}
               <Button type="button" variant="ghost" onClick={downloadTemplate}>
                 <Download className="size-4" aria-hidden />
                 {t("template")}
               </Button>
-              <Button type="button" variant="ghost" onClick={() => void copyHeader()}>
-                <Copy className="size-4" aria-hidden />
-                {t("copyHeader")}
-              </Button>
+              {clipboard && (
+                <Button type="button" variant="ghost" onClick={() => void copyHeader()}>
+                  <Copy className="size-4" aria-hidden />
+                  {t("copyHeader")}
+                </Button>
+              )}
             </div>
+            {!clipboard && (
+              <p className="text-caption text-muted-foreground">{t("clipboardUnavailable")}</p>
+            )}
             <p className="text-caption text-muted-foreground">{t("pasteHint")}</p>
           </div>
         )}

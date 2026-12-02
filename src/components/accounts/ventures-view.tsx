@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Plus, Rocket, Trash2 } from "lucide-react";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
+import { randomId } from "@/lib/random-id";
 import { parseVentures, ventureSummary, VENTURE_STATUSES, type Venture } from "@/lib/ventures";
 import { shekels } from "@/lib/money";
 import { Button } from "@/components/ui/button";
@@ -52,7 +53,7 @@ export function VenturesView() {
           <Button
             onClick={() =>
               setDraft({
-                id: crypto.randomUUID(),
+                id: randomId(),
                 name: "",
                 platform: "",
                 principal: 0,

@@ -39,6 +39,7 @@ jobs:
           PENNY_UPDATE_CHECK: "0"
           PENNY_E2E_FAIL_ON_FLAKY: "1"
           PENNY_ROUTE_TIER: full
+          PENNY_E2E_CHANNEL: "chromium"
       - run: npm run check:flake
         if: always()
       - run: npm run restore:drill
@@ -66,6 +67,7 @@ jobs:
         env:
           CI: "1"
           PENNY_UPDATE_CHECK: "0"
+          PENNY_E2E_CHANNEL: "chromium"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

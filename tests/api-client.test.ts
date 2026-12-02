@@ -1,3 +1,4 @@
+import { webcrypto } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import * as api from "@/lib/api";
 
@@ -238,6 +239,28 @@ describe("fetchJSON", () => {
 
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
     await expect(api.fetchJSON("/api/x", { method: "DELETE" })).resolves.toBeUndefined();
+  });
+
+  it("sends an idempotency key when randomUUID is unavailable (LAN phone over HTTP)", async () => {
+    const original = globalThis.crypto;
+    vi.stubGlobal("crypto", {
+      getRandomValues: (array: Uint8Array): Uint8Array => {
+        const bytes = new Uint8Array(array.length);
+        webcrypto.getRandomValues(bytes);
+        array.set(bytes);
+        return array;
+      },
+    });
+    try {
+      fetchMock.mockClear();
+      await api.fetchJSON("/api/x", { method: "POST", body: "{}" });
+      const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+      expect(new Headers(init.headers).get("idempotency-key")).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+      );
+    } finally {
+      vi.stubGlobal("crypto", original);
+    }
   });
 
   it("maps a network failure to an ApiError with status network", async () => {

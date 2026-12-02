@@ -31,6 +31,7 @@ export function GroupsTable() {
     try {
       const raw = JSON.parse(localStorage.getItem(SAVED_GROUPS_KEY) ?? "[]") as unknown;
       if (Array.isArray(raw)) {
+        // Loading a local preset once after mount is the intended external-system read.
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setSaved(
           raw.filter(

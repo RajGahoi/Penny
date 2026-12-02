@@ -27,6 +27,7 @@ FROM base AS runtime
 RUN apt-get update \
  && apt-get upgrade -y \
  && apt-get install -y --no-install-recommends chromium fonts-noto-core ca-certificates \
+ && apt-get install -y --only-upgrade libcups2 zlib1g \
  && rm -rf /var/lib/apt/lists/* \
  && mkdir -p /data && chown node:node /data \
  && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \

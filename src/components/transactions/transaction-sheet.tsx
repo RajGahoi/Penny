@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
+import { randomId } from "@/lib/random-id";
 import { parseTemplates, upsertTemplate, type TxnTemplate } from "@/lib/transaction-templates";
 import { shekels } from "@/lib/money";
 import { BookmarkPlus, ChevronDown, Lock, X } from "lucide-react";
@@ -554,7 +555,7 @@ function Form({
             onClick={() =>
               void storeTemplates(
                 upsertTemplate(templates, {
-                  id: crypto.randomUUID(),
+                  id: randomId(),
                   description: description.trim(),
                   kind,
                   amount: value,

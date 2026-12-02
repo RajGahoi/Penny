@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Bookmark, BookmarkPlus, X } from "lucide-react";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
+import { randomId } from "@/lib/random-id";
 import type { TransactionKindFilter } from "@/lib/api";
 
 /** A saved set of filters; the month is left out so a view works on whichever month is open. */
@@ -108,7 +109,7 @@ export function TransactionViews({
             e.preventDefault();
             const name = naming.trim();
             if (!name) return;
-            save([...views, { id: crypto.randomUUID(), name, ...current }]);
+            save([...views, { id: randomId(), name, ...current }]);
             setNaming(null);
             toast.success(t("saved"));
           }}

@@ -32,13 +32,18 @@ export function writeReport(name, report) {
 
 export function summarize(result, budget) {
   const latency = result.latency ?? {};
-  const requests = result.requests ?? 0;
+  // autocannon returns `requests` as its statistics object, not a number. Treating it as a number
+  // produced NaN error rates, so a dead server looked green (H-03).
+  const stats = result.requests;
+  const requests =
+    typeof stats === "number" ? stats : Number(stats?.total ?? stats?.sent ?? 0) || 0;
   const errors = (result.non2xx ?? 0) + (result.errors ?? 0) + (result.timeouts ?? 0);
   return {
     requests,
     errors,
-    errorRate: requests ? errors / requests : 0,
-    rps: result.requests?.average ?? 0,
+    // No completed requests plus errors means every attempt failed; report 100%, not 0%.
+    errorRate: requests > 0 ? errors / requests : errors > 0 ? 1 : 0,
+    rps: stats?.average ?? 0,
     p50Ms: latency.p50 ?? 0,
     p95Ms: latency.p97_5 ?? latency.p99 ?? 0,
     p99Ms: latency.p99 ?? 0,

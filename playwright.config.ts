@@ -5,11 +5,13 @@ import { defineConfig, devices } from "@playwright/test";
 // stateless projects and run in an ordered chain after them.
 const SHARED_STATE = /(profiles|passkey|a11y|onboarding|import-text|backup|visual|auth)\.spec\.ts$/;
 const PORT = Number(process.env.PENNY_E2E_PORT ?? 3100);
+// Local runs use the installed Chrome; CI sets PENNY_E2E_CHANNEL=chromium and uses the browser
+// bundled with the pinned Playwright image, so the visual baselines are reproducible.
+const CHANNEL = process.env.PENNY_E2E_CHANNEL === "chromium" ? undefined : ("chrome" as const);
 // npm sets the script name on every platform, so the tier does not depend on shell quoting.
 const SCRIPT = process.env.npm_lifecycle_event;
 // The second PR invocation runs immediately after the first built the same commit.
 const BUILD = process.env.PENNY_E2E_SKIP_BUILD === "1" ? "" : "npx next build && ";
-const chrome = process.env.CI ? undefined : "chrome";
 
 // Runs against a production server with its own empty data folder, so tests never touch your real database.
 // Project order is a dependency chain, not a preference:
@@ -34,8 +36,8 @@ export default defineConfig({
   ],
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
-    // System Chrome, so no browser download is needed; CI can switch to bundled Chromium.
-    channel: chrome,
+    // System Chrome locally; CI uses bundled Chromium from the pinned Playwright image.
+    channel: CHANNEL,
     locale: "he-IL",
     // The app is Israel-time; the browser must agree, especially around midnight/weekends.
     timezoneId: "Asia/Jerusalem",
@@ -47,24 +49,24 @@ export default defineConfig({
     {
       name: "desktop",
       testIgnore: SHARED_STATE,
-      use: { ...devices["Desktop Chrome"], channel: chrome },
+      use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
     {
       name: "mobile",
       testIgnore: SHARED_STATE,
-      use: { ...devices["Pixel 7"], channel: chrome },
+      use: { ...devices["Pixel 7"], channel: CHANNEL },
     },
     {
       name: "a11y",
       testMatch: /a11y\.spec\.ts$/,
-      use: { ...devices["Desktop Chrome"], channel: chrome },
+      use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
     {
       // Onboarding resets household data, so it runs after the stateless projects.
       name: "flows",
       testMatch: /onboarding\.spec\.ts$/,
       dependencies: ["desktop", "mobile", "a11y"],
-      use: { ...devices["Desktop Chrome"], channel: chrome },
+      use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
     {
       // A separate project, not a second file in `flows`: Playwright runs files in one project in
@@ -73,26 +75,26 @@ export default defineConfig({
       name: "imports",
       testMatch: /import-text\.spec\.ts$/,
       dependencies: ["flows"],
-      use: { ...devices["Desktop Chrome"], channel: chrome },
+      use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
     {
       name: "lock",
       testMatch: /passkey\.spec\.ts$/,
       dependencies: ["imports"],
-      use: { ...devices["Desktop Chrome"], channel: chrome },
+      use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
     {
       name: "profiles",
       testMatch: /profiles\.spec\.ts$/,
       dependencies: ["lock"],
-      use: { ...devices["Desktop Chrome"], channel: chrome },
+      use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
     {
       // A restore replaces the database; nothing after it may depend on data made before it.
       name: "backup",
       testMatch: /backup\.spec\.ts$/,
       dependencies: ["profiles"],
-      use: { ...devices["Desktop Chrome"], channel: chrome },
+      use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
     {
       // Baselines are Linux-generated in the pinned Playwright image; the spec skips on a machine
@@ -100,14 +102,14 @@ export default defineConfig({
       name: "visual",
       testMatch: /visual\.spec\.ts$/,
       dependencies: ["backup"],
-      use: { ...devices["Desktop Chrome"], channel: chrome },
+      use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
     {
       // auth runs last because it leaves app_users behind; the next invocation deletes e2e/.data.
       name: "auth",
       testMatch: /auth\.spec\.ts$/,
       dependencies: ["visual"],
-      use: { ...devices["Desktop Chrome"], channel: chrome },
+      use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
   ],
   webServer: {

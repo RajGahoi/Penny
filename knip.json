@@ -20,7 +20,8 @@
     "electron-builder",
     "@electron/rebuild",
     "sharp",
-    "@lhci/cli"
+    "@lhci/cli",
+    "proxy-agent"
   ],
   "ignoreFiles": [
     "src/components/dashboard/hero-card.tsx",

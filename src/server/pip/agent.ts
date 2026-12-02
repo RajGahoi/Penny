@@ -44,7 +44,7 @@ function usageOf(text: string): number {
 
 function minimize(value: unknown): unknown {
   if (value == null) return value;
-  if (typeof value === "string") return value.length > 240 ? `${value.slice(0, 240)}â€¦` : value;
+  if (typeof value === "string") return value.length > 240 ? `${value.slice(0, 240)}…` : value;
   if (typeof value === "number" || typeof value === "boolean") return value;
   if (Array.isArray(value)) return value.slice(0, 8).map(minimize);
   if (typeof value === "object") {

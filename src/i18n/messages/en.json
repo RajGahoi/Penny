@@ -3432,6 +3432,7 @@
     "pasteEmpty": "Nothing was pasted. Try again.",
     "tooMany": "Up to {max} rows per import. Split the sheet by period.",
     "clipboardDenied": "No permission to read the clipboard. Paste into the box instead.",
+    "clipboardUnavailable": "Reading the clipboard and copying the header need HTTPS or localhost. On a phone over home Wi-Fi, paste into the box instead.",
     "account": "Default account",
     "accountNone": "Choose",
     "accountCash": "Cash (manual row)",

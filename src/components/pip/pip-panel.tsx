@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fetchJSON } from "@/lib/api";
+import { randomId } from "@/lib/random-id";
 import { getActiveProfileIdSync, getActiveWorkspaceIdSync } from "@/lib/workspace-store";
 import type {
   PipConsent,
@@ -95,7 +96,7 @@ function headersFor(): Headers {
   if (workspaceId != null) headers.set("x-workspace-id", String(workspaceId));
   const profileId = getActiveProfileIdSync();
   if (profileId != null) headers.set("x-profile-id", String(profileId));
-  headers.set("idempotency-key", crypto.randomUUID());
+  headers.set("idempotency-key", randomId());
   return headers;
 }
 

@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Plus, Target, Trash2 } from "lucide-react";
 import { getCategories, getSummary } from "@/lib/api";
+import { randomId } from "@/lib/random-id";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
 import { parseTrackers, trackerStatus, type Tracker } from "@/lib/trackers";
 import { shekels } from "@/lib/money";
@@ -83,7 +84,7 @@ export function TrackersView() {
           <Button
             onClick={() =>
               setDraft({
-                id: crypto.randomUUID(),
+                id: randomId(),
                 name: "",
                 categoryIds: [],
                 from: now,

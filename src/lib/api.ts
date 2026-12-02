@@ -25,6 +25,7 @@ import type {
   PlanPayload,
   InsurancePayload,
 } from "./types";
+import { randomId } from "./random-id";
 import { getActiveProfileIdSync, getActiveWorkspaceIdSync } from "./workspace-store";
 
 const BASE = "";
@@ -41,7 +42,7 @@ function withWorkspaceHeader(init?: RequestInit): RequestInit {
   // Every first-party mutation carries a key so a retried request replays instead of repeating.
   const method = (init?.method ?? "GET").toUpperCase();
   if (method !== "GET" && method !== "HEAD" && !headers.has("idempotency-key")) {
-    headers.set("idempotency-key", crypto.randomUUID());
+    headers.set("idempotency-key", randomId());
   }
   return { ...init, headers };
 }

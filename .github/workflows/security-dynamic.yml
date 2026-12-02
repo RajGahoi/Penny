@@ -45,7 +45,7 @@ jobs:
         with:
           target: "http://127.0.0.1:3000"
           rules_file_name: "security/zap/rules.tsv"
-          cmd_options: "-c security/zap/baseline.conf"
+          cmd_options: '-z "-configfile /zap/wrk/security/zap/baseline.conf"'
           allow_issue_writing: false
           fail_action: true
           artifact_name: zap-baseline
@@ -55,7 +55,8 @@ jobs:
           target: "docs/api/openapi.json"
           format: openapi
           rules_file_name: "security/zap/rules.tsv"
-          cmd_options: "-c security/zap/api.conf"
+          # -S keeps the API job to a safe baseline; active scanning is tracked in the register.
+          cmd_options: '-S -z "-configfile /zap/wrk/security/zap/api.conf"'
           allow_issue_writing: false
           fail_action: true
           artifact_name: zap-api

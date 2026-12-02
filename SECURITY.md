@@ -110,6 +110,13 @@ open `http://<private-ip>:41234`.
   Wi-Fi) can take the session and read the financial data behind it. Use it
   only on a network you control, never on public Wi-Fi. The in-app card says
   this too; treat it as a real limit, not a disclaimer.
+- **Some browser APIs need HTTPS or localhost.** A LAN address is not a secure
+  context, so `crypto.randomUUID` is unavailable and `navigator.clipboard` and
+  service-worker/PWA installation are restricted. Since v1.1.1 the client id
+  helper (`src/lib/random-id.ts`) falls back to `crypto.getRandomValues`, so
+  mutations still work over HTTP. Clipboard buttons are hidden and the sheet
+  import falls back to its textarea; PWA installation is offered only where
+  the browser supports it (HTTPS or localhost).
 - With the app lock on, the key on disk is the PIN-wrapped key: see
   "What's NOT protected at rest".
 
@@ -214,14 +221,17 @@ Run `npm run security:audit` to check for known vulnerabilities, and
 `npm run security:outdated` to see if anything is out of date. Re-audit
 after every upgrade.
 
-### Known audit findings (checked 2026-12-01)
+### Known audit findings (re-checked 2026-12-02)
 
-`npm audit --omit=dev` reports 6 high-severity advisories, all from the `extract-zip`
-advisory inherited by the `puppeteer` tree that both bank scraper libraries drive. None of
-them is on a path Penny runs: `extract-zip` is reachable only from `@puppeteer/browsers`,
-which downloads and unpacks a browser. Penny never downloads a browser
-(`PUPPETEER_SKIP_DOWNLOAD`, system Chromium via `PUPPETEER_EXECUTABLE_PATH`), so the
-archive path is never called. No patched `extract-zip` release exists yet.
+`npm audit --omit=dev` reports **two high-severity advisories** that fan out to six
+package-level high findings: `GHSA-jmr9-qjv8-65gv` (unvalidated symlink path traversal) and
+`GHSA-7pqw-9j4j-h8q3` (arbitrary file write through symlink entries) in `extract-zip@2.0.1`.
+Trivy names the same package path with two CVE ids (`CVE-2026-19693`, `CVE-2026-56876`); the
+counts differ because npm counts advisories/packages and Trivy counts CVEs. None of the paths
+runs in Penny: `extract-zip` is reachable only from `@puppeteer/browsers`, which downloads and
+unpacks a browser. Penny never downloads a browser (`PUPPETEER_SKIP_DOWNLOAD`, system Chromium
+via `PUPPETEER_EXECUTABLE_PATH`), so the archive path is never called. No patched `extract-zip`
+release exists yet. The full register is `docs/qa/security-findings.md`.
 
 The full `npm audit` (development dependencies included) also reports moderate findings in
 `minimatch` through `electron-builder`, `@stryker-mutator/core` and `@electron/universal`.
@@ -233,10 +243,13 @@ user input, and no non-breaking update removes them yet.
 `camoufox-js`, `playwright`, `glob` and `minimatch` out of the tree, and the four moderate
 advisories with them.
 
-The rest go away only with Puppeteer 25, which both scraper libraries exclude (`^24`) and
-which is ESM-only, while `puppeteer-extra` (the pension scraper) patches Puppeteer internals
-through CommonJS `require`. Forcing it would put the pension sync at risk for no reachable
-gain, so the tree stays on 24 until those libraries ship support.
+Penny's direct `puppeteer` dependency is **25.17.0** (ESM-only). Both scraper libraries pin
+`puppeteer@^24`, so npm installs **24.43.1 nested** under `israeli-bank-scrapers` and
+`israeli-pension-scrapers`; that nested copy owns `@puppeteer/browsers` and `extract-zip`. The
+earlier wording here said "the tree stays on 24", which contradicted `package.json` (H-04). A
+single version would require the scrapers to accept Puppeteer 25; `puppeteer-extra` (the pension
+scraper) still patches Puppeteer internals through CommonJS `require`, so forcing it would put
+pension sync at risk for no reachable gain.
 
 Do not run `npm audit fix --force`: it downgrades `israeli-bank-scrapers` to 6.7.1. CI fails
 on any new **critical** advisory through `npm run security:audit:gate`.

@@ -35,13 +35,13 @@ export default defineConfig({
         // Vendored shadcn primitives: covered through the business components and E2E.
         "src/components/ui/**",
       ],
-      // Measured after the access/backup/wipe component round: 6.36 / 4.54 / 4.45 / 6.72.
+      // Measured on 2026-12-02 after the sheet-import capability test: 6.96 / 4.93 / 4.82 / 7.35.
       // Ratchet only: raise these floors when coverage rises, never lower them to green a build.
       thresholds: {
         statements: 6,
         branches: 4,
         functions: 4,
-        lines: 6,
+        lines: 7,
       },
     },
   },

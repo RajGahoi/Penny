@@ -14,7 +14,11 @@ a signed tag. No gate is waived for a release; a gate that cannot run blocks it.
 - [ ] `npm run qa:chaos` passes and `npm run check:flake` is under 1% from the nightly report.
 - [ ] `npm run restore:drill` restores a fresh encrypted backup.
 - [ ] ZAP baseline and API scan report no High; every Medium has an owner and an expiry.
+- [ ] `docs/qa/security-findings.md` is complete: Dependabot, Code Scanning and Secret Scanning
+      were exported by a maintainer, and every reachable High/Critical has a fix or a documented
+      accepted risk with an owner, proof of unreachability and an expiry.
 - [ ] `npm run security:gate` and `dependency-review` are green.
+- [ ] `npm run check:encoding` is green (no U+FFFD or mojibake in docs, messages or release notes).
 - [ ] OpenAPI drift is clean (`npm run check:openapi`) and no breaking diff was merged without a
       version note.
 - [ ] `docs/qa/scorecard.md` reflects the commit, with no unexplained red row.

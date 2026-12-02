@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Loader2, Plus, RotateCcw, Undo2 } from "lucide-react";
 import { israelToday } from "@/lib/dates";
+import { randomId } from "@/lib/random-id";
 import { clearDefaultAccountStamp, statementBalanceAccount } from "@/lib/import/draft";
 import { normalizeImportRow } from "@/lib/import/normalize";
 import { SourcePicker } from "@/components/import/source-picker";
@@ -585,8 +586,8 @@ export function ImportWorkbench({ defaultAccountLabel }: { defaultAccountLabel?:
         groups.set(row.accountId, list);
       }
       const needsGroup = normalized.length > chunkSize || groups.size > 1;
-      const groupId = pendingSave?.groupId ?? (needsGroup ? `g_${crypto.randomUUID()}` : null);
-      const token = pendingSave?.token ?? crypto.randomUUID();
+      const groupId = pendingSave?.groupId ?? (needsGroup ? `g_${randomId()}` : null);
+      const token = pendingSave?.token ?? randomId();
       // Keep the same token and group across a retry so already-committed chunks replay instead
       // of becoming a second batch.
       setPendingSave({ groupId, token, fingerprint });
