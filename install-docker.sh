@@ -10,6 +10,30 @@ REPO="Sergey-Bar/Penny"
 DIR="${PENNY_DIR:-$HOME/Penny}"
 
 say() { printf '%s\n' "$*"; }
+die() { say "Refusing: $*"; exit 1; }
+
+# download() deletes everything in $DIR except imports/ and .env. Refuse a destructive target:
+# the filesystem root, a drive root, the home directory, the development repository, or a
+# non-empty folder that is not recognisably a Penny install.
+guard_cleanup_dir() {
+  local target="$1" normalized home
+  [ -n "$target" ] || die "PENNY_DIR is empty."
+  normalized="$(printf '%s' "$target" | sed 's:/*$::')"
+  [ -n "$normalized" ] || die "PENNY_DIR is the filesystem root."
+  case "$normalized" in
+    /|[A-Za-z]:|[A-Za-z]:/) die "PENNY_DIR=$target is a filesystem/drive root." ;;
+  esac
+  home="$(printf '%s' "${HOME:-}" | sed 's:/*$::')"
+  [ -z "$home" ] || [ "$normalized" != "$home" ] || die "PENNY_DIR=$target is your home directory."
+  if [ -f "$normalized/package.json" ] && [ -d "$normalized/src/server" ] &&
+     [ -d "$normalized/.git" ] && [ ! -f "$normalized/.penny-version" ]; then
+    die "PENNY_DIR=$target is the Penny development repository."
+  fi
+  if [ -d "$normalized" ] && [ -n "$(ls -A "$normalized" 2>/dev/null)" ]; then
+    [ -f "$normalized/.penny-version" ] || [ -f "$normalized/docker-compose.yml" ] ||
+      die "PENNY_DIR=$target is not empty and does not look like a Penny install."
+  fi
+}
 # Reads from the terminal even when this script arrives through a pipe.
 ask() {
   local reply=""
@@ -27,6 +51,7 @@ run() {
 }
 
 download() { # $1 = tag: replaces the code in $DIR, keeps imports/ and .env
+  guard_cleanup_dir "$DIR" || return 1
   local tmp
   tmp="$(mktemp -d)" || return 1
   curl -fsSL "https://github.com/$REPO/archive/refs/tags/$1.tar.gz" | tar -xz -C "$tmp" --strip-components=1 || { rm -rf "$tmp"; return 1; }
@@ -69,6 +94,8 @@ main() {
     docker version >/dev/null 2>&1 || { say "Docker is installed but not running (or you lack permission). Start it and run this again."; exit 1; }
   fi
   docker compose version >/dev/null 2>&1 || { say "Docker Compose v2 is missing. Update Docker and run this again."; exit 1; }
+
+  guard_cleanup_dir "$DIR"
 
   # 2. Newest release.
   local latest have

@@ -75,14 +75,14 @@ export default defineConfig({
       // Floors that lock in the current suite. They sit just under the measured numbers:
       // raise them when coverage rises, never lower them to green a build.
       thresholds: {
-        // Measured on 2026-12-02 on stability/v1.1.1 (`vitest run --coverage`):
-        // 86.49 / 75.82 / 88.05 / 88.99. The floors are those values rounded down. The 90/85
-        // target is tracked in docs/qa/scorecard.md; the remaining gap is the browser scrapers,
-        // the Telegram bot, jobs and component coverage.
-        statements: 86,
-        branches: 75,
+        // Measured on 2026-12-02 after the install/manual-entry pass (`vitest run --coverage`):
+        // 87.47 / 77.03 / 88.75 / 90.03. The floors are those values rounded down, so the line
+        // target (90) is now enforced. The branch target (85) is still tracked in
+        // docs/qa/scorecard.md; the remaining gap is the browser scrapers and the Telegram bot.
+        statements: 87,
+        branches: 77,
         functions: 88,
-        lines: 88,
+        lines: 90,
         // The core that must not lose money or data gets its own floor per file, set to the
         // measured value rounded down (a ratchet). The target is 90 lines / 85 branches.
         "src/lib/random-id.ts": { statements: 100, branches: 77, functions: 100, lines: 100 },

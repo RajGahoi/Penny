@@ -154,13 +154,16 @@ export function insertTransactions(
   const adoptStmt = db.prepare(`
     UPDATE transactions SET
       date = @date, processed_date = @processedDate, original_amount = @originalAmount, original_currency = @originalCurrency,
-      charged_amount = @chargedAmount, charged_currency = @chargedCurrency, description = @description,
+      charged_amount = @chargedAmount, charged_currency = @chargedCurrency,
+      description = CASE WHEN transactions.description_source = 'user' THEN transactions.description ELSE @description END,
+      description_source = CASE WHEN transactions.description_source = 'user' THEN 'user' ELSE 'sync' END,
       memo = CASE WHEN transactions.memo_source = 'user' THEN transactions.memo ELSE @memo END,
       memo_source = CASE WHEN transactions.memo_source = 'user' THEN 'user' ELSE 'sync' END,
       type = @type, status = @status, identifier = @identifier, installment_number = @installmentNumber,
       installment_total = @installmentTotal, provider = @provider, credential_id = @credentialId,
       sync_run_id = @syncRunId, dedup_hash = @dedupHash, dedup_sequence = @dedupSequence, updated_at = datetime('now'),
-      origin = 'sync', adopted_at = datetime('now'), merchant_key = @merchantKey,
+      origin = 'sync', adopted_at = datetime('now'),
+      merchant_key = CASE WHEN transactions.description_source = 'user' THEN transactions.merchant_key ELSE @merchantKey END,
       account_id = COALESCE(@accountId, account_id)
     WHERE id = @id`);
 
@@ -1380,8 +1383,9 @@ export function insertCashExpense(
   const r = db
     .prepare(
       `INSERT INTO transactions (workspace_id, account_number, date, processed_date, original_amount, original_currency,
-         charged_amount, charged_currency, description, type, status, provider, sync_run_id, dedup_hash, kind, owner, merchant_key)
-       VALUES (?, 'cash', ?, ?, ?, 'ILS', ?, 'ILS', ?, 'normal', 'completed', 'cash', ?, ?, 'expense', ?, ?)`,
+         charged_amount, charged_currency, description, type, status, provider, sync_run_id, dedup_hash, kind, owner, merchant_key,
+         description_source)
+       VALUES (?, 'cash', ?, ?, ?, 'ILS', ?, 'ILS', ?, 'normal', 'completed', 'cash', ?, ?, 'expense', ?, ?, 'user')`,
     )
     .run(
       workspaceId,

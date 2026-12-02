@@ -1,6 +1,6 @@
 {
   "name": "penny",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "engines": {
     "node": ">=22"
   },
@@ -65,6 +65,11 @@
     "test:changed": "vitest related --run",
     "test:coverage": "vitest run --coverage",
     "check:diff-coverage": "node scripts/check-diff-coverage.mjs",
+    "coverage:gaps": "node scripts/qa/coverage-gaps.mjs",
+    "qa:install": "node scripts/qa/install-matrix.mjs",
+    "sonar:scan": "node scripts/qa/sonar-scan.mjs",
+    "sonar:issues": "node scripts/qa/sonar-issues.mjs",
+    "sonar:gate": "node scripts/qa/sonar-gate.mjs",
     "test:mutation": "stryker run",
     "test:load": "node scripts/load-test.mjs",
     "test:soak": "node scripts/soak-test.mjs",

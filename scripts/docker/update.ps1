@@ -2,10 +2,14 @@
 # switch to it, and roll back to the previous image if it does not come up healthy.
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..\..")
+$container = if ($env:PENNY_CONTAINER_NAME) { $env:PENNY_CONTAINER_NAME } else { "penny" }
+$volume = if ($env:PENNY_VOLUME_NAME) { $env:PENNY_VOLUME_NAME } else { "penny-data" }
+$image = "penny:" + $(if ($env:PENNY_IMAGE_TAG) { $env:PENNY_IMAGE_TAG } else { "latest" })
+$previous = "penny:previous"
 
 function Wait-Healthy {
     for ($i = 0; $i -lt 40; $i++) {
-        if ((docker inspect --format "{{.State.Health.Status}}" penny 2>$null) -eq "healthy") { return $true }
+        if ((docker inspect --format "{{.State.Health.Status}}" $container 2>$null) -eq "healthy") { return $true }
         Start-Sleep 3
     }
     return $false
@@ -29,7 +33,7 @@ if (git remote) {
 }
 
 # 2. Back up the database and encryption key inside the data volume (newest five are kept).
-$running = @("penny") | Where-Object { (docker inspect --format "{{.State.Running}}" $_ 2>$null) -eq "true" } | Select-Object -First 1
+$running = @($container) | Where-Object { (docker inspect --format "{{.State.Running}}" $_ 2>$null) -eq "true" } | Select-Object -First 1
 if ($running) {
     docker exec $running node scripts/backup-data.mjs /data
     if ($LASTEXITCODE -ne 0) { Write-Host "Backup failed. Nothing was changed."; exit 1 }
@@ -39,21 +43,21 @@ if ($running) {
 # so the database is consistent; the old volume is removed only after the new one comes up healthy.
 $script:OldVolume = $null
 function Move-DataVolume {
-    docker volume inspect penny-data *> $null
+    docker volume inspect $volume *> $null
     if ($LASTEXITCODE -eq 0) { return $true }
-    $old = docker inspect penny --format '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}' 2>$null
-    if (-not $old -or $old -eq "penny-data") { return $true }
+    $old = docker inspect $container --format '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}' 2>$null
+    if (-not $old -or $old -eq $volume) { return $true }
     Write-Host "Moving your data to the penny-data volume (one time)..."
-    docker stop penny *> $null
-    docker volume create penny-data *> $null
-    docker run --rm --user 0 --entrypoint sh -v "${old}:/from:ro" -v penny-data:/to penny:latest -c "cp -a /from/. /to/"
+    docker stop $container *> $null
+    docker volume create $volume *> $null
+    docker run --rm --user 0 --entrypoint sh -v "${old}:/from:ro" -v "${volume}:/to" $image -c "cp -a /from/. /to/"
     if ($LASTEXITCODE -ne 0) {
-        docker volume rm penny-data *> $null
+        docker volume rm $volume *> $null
         Write-Host "Could not copy your data. Nothing was changed."
         return $false
     }
     # The old container still holds the name and the old volume; compose makes a new one.
-    docker rm penny *> $null
+    docker rm $container *> $null
     $script:OldVolume = $old
     return $true
 }
@@ -64,16 +68,16 @@ function Remove-OldVolume {
 if (-not (Move-DataVolume)) { exit 1 }
 
 # 3. Keep the current image so we can go back to it.
-$current = @("penny:latest") | Where-Object { docker image inspect $_ *> $null; $LASTEXITCODE -eq 0 } | Select-Object -First 1
+$current = @($image) | Where-Object { docker image inspect $_ *> $null; $LASTEXITCODE -eq 0 } | Select-Object -First 1
 $hadPrevious = [bool]$current
-if ($hadPrevious) { docker tag $current penny:previous }
+if ($hadPrevious) { docker tag $current $previous }
 
 # 4. Build. If the new version's tests fail, no image is produced and the running version is untouched.
 $env:PENNY_COMMIT = (git rev-parse --short HEAD 2>$null)
 if (-not $env:PENNY_COMMIT) { $env:PENNY_COMMIT = "unknown" }
 docker compose build
 if ($LASTEXITCODE -ne 0) {
-    if ($hadPrevious) { docker tag penny:previous penny:latest }
+    if ($hadPrevious) { docker tag $previous $image }
     Write-Host "Build or tests failed. Penny keeps running the previous version."
     exit 1
 }
@@ -88,7 +92,7 @@ if (Wait-Healthy) {
 Write-Host "The new version did not become healthy. Rolling back."
 docker compose logs --tail 30 penny
 if ($hadPrevious) {
-    docker tag penny:previous penny:latest
+    docker tag $previous $image
     docker compose up -d --no-build
     if (Wait-Healthy) { Write-Host "Rolled back to the previous version." } else { Write-Host "Rollback did not come up healthy either. Your data is backed up in the volume under /data/backups." }
 }

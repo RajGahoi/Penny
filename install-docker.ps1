@@ -11,6 +11,32 @@ function Install-Penny {
     $repo = "Sergey-Bar/Penny"
     $dir = if ($env:PENNY_DIR) { $env:PENNY_DIR } else { Join-Path $HOME "Penny" }
 
+    # Get-Release deletes the contents of $dir. Refuse a destructive target: a drive root,
+    # the home directory, the development repository, or a non-empty folder that is not a
+    # recognisable Penny install.
+    function Assert-SafePennyDir($target) {
+        if ([string]::IsNullOrWhiteSpace($target)) { throw "Refusing: PENNY_DIR is empty." }
+        $trimChars = [char[]]@([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)
+        $full = [IO.Path]::GetFullPath($target).TrimEnd($trimChars)
+        $root = [IO.Path]::GetPathRoot($full).TrimEnd($trimChars)
+        if (-not $full -or $full -eq $root) { throw "Refusing: PENNY_DIR=$target is a filesystem/drive root." }
+        $homeDir = [IO.Path]::GetFullPath($HOME).TrimEnd($trimChars)
+        if ($full -eq $homeDir) { throw "Refusing: PENNY_DIR=$target is your home directory." }
+        if ((Test-Path (Join-Path $full "package.json")) -and
+            (Test-Path (Join-Path $full "src\server")) -and
+            (Test-Path (Join-Path $full ".git")) -and
+            -not (Test-Path (Join-Path $full ".penny-version"))) {
+            throw "Refusing: PENNY_DIR=$target is the Penny development repository."
+        }
+        if ((Test-Path $full) -and (Get-ChildItem -Force $full | Select-Object -First 1)) {
+            if (-not (Test-Path (Join-Path $full ".penny-version")) -and
+                -not (Test-Path (Join-Path $full "docker-compose.yml"))) {
+                throw "Refusing: PENNY_DIR=$target is not empty and does not look like a Penny install."
+            }
+        }
+    }
+    Assert-SafePennyDir $dir
+
     function Confirm-Step($question) {
         $reply = Read-Host "$question [Y/n]"
         return -not ($reply -match '^[nN]')
@@ -51,6 +77,7 @@ function Install-Penny {
 
     # Replaces the code in $dir with a release, keeping imports\ and .env.
     function Get-Release($tag) {
+        Assert-SafePennyDir $dir
         $tmp = Join-Path ([IO.Path]::GetTempPath()) ("penny-" + [guid]::NewGuid())
         New-Item -ItemType Directory $tmp | Out-Null
         $zip = Join-Path $tmp "src.zip"

@@ -10,6 +10,52 @@ All notable changes to Penny. Versions follow [Semantic Versioning](https://semv
   9.x/10.x copies, clearing the 18 development-only Dependabot alerts. `npm audit` now reports only
   the unreachable extract-zip production chain; `qa:all` and a full Windows `desktop:build` pass.
 
+## [1.1.2] - 2026-12-02
+
+Stability and QA release candidate. No new features. Tagging waits for the release-owner rows in
+`docs/reviews/qa-2026-12-02-full.md`.
+
+### Fixed
+
+- Sync no longer overwrites a description the person typed. Migration 106 adds
+  `transactions.description_source` with a conservative backfill (`cash`/`manual` → `user`,
+  everything else → `bank`). Adoption keeps a user description and its `merchant_key`.
+- Editing a bank row's note sets `memo_source='user'`, so the next sync keeps it. Editing a
+  description refreshes `merchant_key`. Changing the account moves the row to that account's
+  credential.
+- A texted card charge now matches the card by an exact last-four suffix; an ambiguous suffix falls
+  back to the cash wallet instead of the wrong card. Three-decimal SMS amounts round to agorot.
+- Manual entry accepts a JSON number only; a numeric string is no longer coerced. The accepted
+  maximum is below 10,000,000 (9,999,999.99 is the largest row).
+- The Docker installer refuses `/`, a drive root, the home directory, the development repository and
+  a non-empty folder that is not a Penny install before deleting anything. `PENNY_DIR` paths with
+  spaces are quoted.
+- `setup.mjs` checks the platform and Node version before building or installing, and importing the
+  module no longer starts an install.
+- The managed hosts block removes an orphan start marker and duplicate blocks; the Windows netstat
+  parser no longer mistakes `:412340` for `:41234` or a wildcard bind for loopback.
+- `docker-compose.yml` and the start/update scripts accept `PENNY_CONTAINER_NAME`,
+  `PENNY_VOLUME_NAME` and `PENNY_IMAGE_TAG` for parallel installs and tests.
+
+### Added
+
+- `tests/install/*`: setup order/platform, hosts idempotency and orphan handling, netstat parsing,
+  installer guards and the `$null` contract.
+- `tests/manual-entry-contract.test.ts`, `tests/description-source-migration.test.ts` and
+  `e2e/manual-entry.spec.ts` (desktop + mobile viewport, idempotency, validation, edit).
+- `scripts/qa/install-matrix.mjs` with `source`, `docker`, `upgrade`, `uninstall` and `failure`
+  scopes, a JSON report and `--dry-run`; CI jobs `install-contracts` (Windows) and `install-docker`
+  (Ubuntu).
+- `scripts/qa/coverage-gaps.mjs` (`npm run coverage:gaps`).
+- Self-hosted SonarQube support: `scripts/qa/sonar-scan/issues/gate.mjs`, `npm run sonar:*`,
+  `sonar-project.properties` for 1.1.2 and `.github/workflows/sonar.yml`. The server and token are
+  release-owner actions.
+
+### Changed
+
+- Version is `1.1.2`. Coverage and mutation floors were not lowered. Server line coverage now
+  meets the 90% target and the blocking floor is raised to 90; branches are 77.02 vs the 85 target.
+
 ## [1.1.1] - 2026-12-02
 
 Stability, bugfix and security-hardening release. No new features and no database migration. Tagging

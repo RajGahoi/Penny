@@ -8,7 +8,7 @@ human decision remains.
 
 | Threat | Control in this repository |
 |---|---|
-| Pull-request code reads secrets | PR workflows receive no secrets; a fork token is read-only; `permissions: contents: read` on every PR workflow; `persist-credentials: false` |
+| Pull-request code reads secrets | PR workflows receive no secrets; a fork token is read-only; `permissions: contents: read` on every PR workflow; `persist-credentials: false`. The SonarQube job skips a fork PR because it needs `SONAR_TOKEN`; push to `main` and the nightly scan the merged code. |
 | `pull_request_target` or `workflow_run` reaches secrets | Neither trigger is used; zizmor fails an unpinned action or excessive permission |
 | Installing a dependency runs code | `npm ci --ignore-scripts`, `.npmrc` with `ignore-scripts=true`, the `allowScripts` map in `package.json` |
 | A malicious dependency release | Reviewed allowlist and signatures (`security:deps`, `security:signatures`), audit gate, `dependency-review`, Dependabot cooldown, exact pins for the scraper stack |
