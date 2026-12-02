@@ -57,6 +57,32 @@ or plain `docker compose up -d --build`.
 - **Ollama on the host:** set `PENNY_ALLOW_REMOTE_OLLAMA=1` and use `http://host.docker.internal:11434`.
 - **Egress allowlist (optional):** `docker compose -f docker-compose.yml -f docker/egress/compose.yml up -d --build` lets the container reach only the hosts in `docker/egress/allowlist.txt`. See [security.md](security.md#12a-docker-egress-allowlist-optional-off-by-default).
 
+## Always-on home server with Tailscale
+
+For a phone that reaches Penny while your personal computer is off, run Penny on a Linux machine that
+stays on, encrypt the whole disk with LUKS, and publish it only inside your Tailscale tailnet. There is
+no domain and no public port.
+
+```bash
+git clone --branch vX.Y.Z https://github.com/Sergey-Bar/Penny.git Penny
+cd Penny
+sudo bash scripts/self-host/install.sh --version vX.Y.Z \
+  --host penny.tailnet-name.ts.net --users you@example.com,partner@example.com
+```
+
+The script checks LUKS, installs/starts Docker and Tailscale, writes `.env` with mode `600`, builds,
+waits for health, configures `tailscale serve`, and installs daily backup and verify timers. It never
+deletes data, `.env`, `backups` or `imports`, and refuses an unencrypted disk unless
+`--allow-unencrypted` is passed.
+
+Then use an SSH tunnel (`ssh -L 41234:127.0.0.1:41234 user@server`) for the first visit, restore a
+`.pennybak`, turn on the app lock, and register a passkey on the Tailscale hostname. A phone in the
+tailnet opens `https://<host>.ts.net`; a user outside the allowlist gets 403.
+
+See [self-host-remote.md](self-host-remote.md) for LUKS/TPM, the Tailscale ACL, migration from the old
+computer, real-backup verification, rclone retention, updates and rollback. Use Serve only: Funnel,
+port forwarding and a public DNS record are refused.
+
 ## From source
 
 ```bash

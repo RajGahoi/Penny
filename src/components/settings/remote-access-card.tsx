@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SettingCard, StatusChip } from "@/components/settings/section-shell";
 import { fetchJSON } from "@/lib/api";
-import type { RemoteAccessStatus } from "@/lib/remote-access";
+import { normalizeRemoteUsers, type RemoteAccessStatus } from "@/lib/remote-access";
 
 type Mode = RemoteAccessStatus["mode"];
 
@@ -19,6 +19,7 @@ export function RemoteAccessCard() {
   const [host, setHost] = useState("");
   const [teamDomain, setTeamDomain] = useState("");
   const [aud, setAud] = useState("");
+  const [users, setUsers] = useState("");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -32,6 +33,7 @@ export function RemoteAccessCard() {
         setHost(value.host ?? "");
         setTeamDomain(value.teamDomain ?? "");
         setAud(value.aud ?? "");
+        setUsers(value.users.join(", "));
       })
       .catch(() => undefined);
     return () => {
@@ -46,9 +48,19 @@ export function RemoteAccessCard() {
       const next = await fetchJSON<RemoteAccessStatus>("/api/remote-access", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode, host, teamDomain, aud }),
+        body: JSON.stringify({
+          mode,
+          host,
+          teamDomain,
+          aud,
+          users: users
+            .split(/[\s,;]+/)
+            .map((entry) => entry.trim())
+            .filter(Boolean),
+        }),
       });
       setStatus(next);
+      setUsers(next.users.join(", "));
       setMessage(t("saved"));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : t("lockRequired"));
@@ -64,6 +76,7 @@ export function RemoteAccessCard() {
       const next = await fetchJSON<RemoteAccessStatus>("/api/remote-access", { method: "DELETE" });
       setStatus(next);
       setMode("off");
+      setUsers("");
       setMessage(t("saved"));
     } catch {
       setMessage(t("lockRequired"));
@@ -75,6 +88,7 @@ export function RemoteAccessCard() {
   if (!status) return null;
   const envManaged = status.source === "env";
   const active = status.mode !== "off";
+  const proxyNeedsUsers = mode === "proxy" && normalizeRemoteUsers(users).length === 0;
 
   return (
     <SettingCard
@@ -111,6 +125,7 @@ export function RemoteAccessCard() {
               className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
             >
               <option value="off">{t("modeOff")}</option>
+              <option value="proxy">{t("modeProxy")}</option>
               <option value="quick">{t("modeQuick")}</option>
               <option value="named">{t("modeNamed")}</option>
             </select>
@@ -122,8 +137,9 @@ export function RemoteAccessCard() {
               value={host}
               disabled={envManaged || mode === "off"}
               onChange={(event) => setHost(event.target.value)}
-              placeholder={t("hostHint")}
+              placeholder={mode === "proxy" ? t("hostTailscaleHint") : t("hostHint")}
               dir="ltr"
+              className={mode === "proxy" ? "font-mono" : undefined}
             />
           </div>
           {mode === "named" && (
@@ -151,6 +167,24 @@ export function RemoteAccessCard() {
               </div>
             </>
           )}
+          {mode === "proxy" && (
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="remote-users">{t("users")}</Label>
+              <Input
+                id="remote-users"
+                value={users}
+                disabled={envManaged}
+                onChange={(event) => setUsers(event.target.value)}
+                placeholder={t("usersHint")}
+                dir="ltr"
+                className="font-mono"
+                aria-describedby="remote-users-help"
+              />
+              <p id="remote-users-help" className="text-footnote text-muted-foreground">
+                {t("usersHelp")}
+              </p>
+            </div>
+          )}
         </div>
         {mode === "quick" && (
           <p className="rounded-xl border border-status-heads-up/40 bg-status-heads-up/10 p-3 text-footnote">
@@ -159,6 +193,19 @@ export function RemoteAccessCard() {
         )}
         {mode === "named" && (
           <p className="text-footnote text-muted-foreground">{t("namedHelp")}</p>
+        )}
+        {mode === "proxy" && (
+          <div className="space-y-2">
+            <p className="text-footnote text-muted-foreground">{t("proxyHelp")}</p>
+            <p className="rounded-xl border border-status-heads-up/40 bg-status-heads-up/10 p-3 text-footnote">
+              {t("proxyNoFunnel")}
+            </p>
+            {proxyNeedsUsers && (
+              <p className="text-footnote text-destructive" role="alert">
+                {t("usersRequired")}
+              </p>
+            )}
+          </div>
         )}
         <div className="flex flex-wrap items-center gap-2">
           <Button onClick={() => void save()} disabled={saving || envManaged}>

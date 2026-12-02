@@ -83,6 +83,23 @@ irm https://raw.githubusercontent.com/Sergey-Bar/Penny/main/install-docker.ps1 |
 </details>
 
 <details>
+<summary><b>שרת ביתי תמיד-דלוק וגישה פרטית מהטלפון (לינוקס + Tailscale)</b></summary>
+<br>
+
+מריצים את Penny על מחשב לינוקס שנשאר דלוק, מצפינים את הדיסק עם LUKS, ומגיעים אליו מהטלפון בתוך ה-tailnet של Tailscale. בלי דומיין, בלי פורט ציבורי ובלי מסד נתונים בענן.
+
+```bash
+git clone --branch vX.Y.Z https://github.com/Sergey-Bar/Penny.git Penny
+cd Penny
+sudo bash scripts/self-host/install.sh --version vX.Y.Z \
+  --host penny.tailnet-name.ts.net --users you@example.com,partner@example.com
+```
+
+הסקריפט מסרב לדיסק לא מוצפן, כותב `.env` בהרשאות `600`, מפרסם רק `127.0.0.1:41234`, מגדיר `tailscale serve` (ולא Funnel), ומתקין טיימרים יומיים לגיבוי ולבדיקה. ראו [docs/self-host-remote.md](docs/self-host-remote.md) ל-LUKS/TPM, ל-ACL של Tailscale, להעברת נתונים, לגיבויים ולשחזור.
+
+</details>
+
+<details>
 <summary><b>הרצה מקוד המקור (למפתחים)</b></summary>
 <br>
 

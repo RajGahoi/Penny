@@ -20,6 +20,7 @@ import { hourlyBackupStatus } from "@/server/lib/hourly-backup";
 import { getAutoBackupConfig } from "@/server/lib/auto-backup";
 import { getNextRunAt } from "@/server/sync/scheduler";
 import { getPipMode, isPipKillSwitch } from "@/server/lib/pip-mode";
+import { remoteAccessStatus } from "@/server/remote-access/config";
 
 export const dynamic = "force-dynamic";
 
@@ -78,6 +79,10 @@ export const GET = handle("diagnostics", async () => {
       backendV2: getBackendMode(),
       pipV2: getPipMode(),
       pipKillSwitch: isPipKillSwitch(),
+      remoteAccess: (() => {
+        const remote = remoteAccessStatus();
+        return { mode: remote.mode, host: remote.host, configured: remote.accessConfigured };
+      })(),
     },
     operations: {
       worker: workerStatus(),

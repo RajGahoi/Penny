@@ -3,7 +3,7 @@
 Each row is green only when the evidence exists on `main`. This file is the honest snapshot, not
 a target list. Update it with the measured value and the run, not with a claim.
 
-Last updated: 2026-12-01.
+Last updated: 2026-12-02.
 
 | #   | Dimension             | Target                                                                  | Status  | Evidence                                                                                                                                                                                                                                                                          | Remaining work                                                                                                                                                    |
 | --- | --------------------- | ----------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -14,9 +14,23 @@ Last updated: 2026-12-01.
 | 5   | Visual                | 20 screens x 4 combinations, no unapproved diff                         | Green   | 80 Linux baselines committed under `e2e/visual.spec.ts-snapshots`; `npm run visual` 81/81 in `mcr.microsoft.com/playwright:v1.64.1-noble` twice; fixed clock, seeded household, reduced motion, network settle, alert badge masked, update banner pinned                          | Regenerate with `npm run visual:update` only in the same image; review every changed image                                                                        |
 | 6   | Security              | ASVS L2 mapped, DAST 0 High, full authz matrix, 0 fuzz crashes          | Partial | `docs/qa/asvs-l2.md`, `tests/security/`, `tests/fuzz/`, `security-dynamic.yml`, `e2e/auth.spec.ts` member boundary; per-IP lockout and per-request nonce CSP landed with tests                                                                                                     | keychain, SQLCipher; no external penetration test                                                                                                                 |
 | 7   | Reliability           | Restore drill, chaos, concurrency, soak, flake below 1%                 | Partial | `tests/resilience.test.ts`, `tests/restore-safety.test.ts`, `tests/chaos/`, `scripts/qa/flake-report.mjs`, nightly P0 x3                                                                                                                                                          | chaos and flake evidence from the nightly job                                                                                                                     |
-| 8   | Performance           | Every p95 budget met, regression below 10%                              | Partial | `qa:profile-home` and the perf gate exist; this PR does not carry the home-query optimization or a filled `qa/perf-baseline.json` (a separate perf branch measured 69ms for `/api/home`)                                                                                          | Record the first reference baseline on this branch; the separate perf branch measured 69ms for `/api/home`                                                        |
+| 8   | Performance           | Every p95 budget met, regression below 10%                              | Partial | `qa:profile-home` and the perf gate exist. The Home cache is no longer invalidated by HTTP metrics (metrics use their own SQLite connection): 36k-row load measured `/api/home` p95 2ms at one connection and 29ms at ten, versus 699ms before the fix. | Run the nightly load at the one-connection baseline, then record the Linux p95 values on `main` |
 | 9   | Contributor readiness | Docs, templates, CODEOWNERS, required checks, 10 good-first-test issues | Partial | Live `main-protection` ruleset + classic protection: PR, 1 approval, CODEOWNERS, stale dismissal, linear history, signed commits, up-to-date 8 checks; `release-tags` ruleset; Actions selected/SHA-pinned; fork PR approval; `docs/qa/p0-flows.md`, flaky template, `CODEOWNERS` | Owner has a pull-request-only bypass until a second maintainer exists; `visual`/`dependency-review` become required after this PR and a fork trial; the 10 issues |
 | 10  | Operations            | One `qa:all`, artifacts, SBOM, provenance, release gate                 | Partial | `package.json`, `release.yml` gate and attestation, `docs/qa/release.md`                                                                                                                                                                                                          | signed-tag rule is a repository setting; verify provenance on a clean machine                                                                                     |
+
+## Security exceptions
+
+ZAP baseline warnings are Medium, not High. Each has an owner and an expiry in
+`security/zap/rules.tsv`; remove it or fix the finding by the expiry.
+
+| Rule | Reason | Owner | Expiry |
+| --- | --- | --- | --- |
+| 10044 | `/` and `/focus` send a short 307 to the real page; the body is not sensitive | Security owner | 2027-03-01 |
+| 10049 | API and authenticated pages intentionally send `Cache-Control: no-store` | Security owner | 2027-03-01 |
+| 10055 | React style attributes need `style-src 'unsafe-inline'`; a nonce does not cover them | Security owner | 2027-03-01 |
+| 90004 | COEP is not enabled because Penny loads no cross-origin isolated resources | Security owner | 2027-03-01 |
+| 2 | The OpenAPI document names `127.0.0.1:3000`, the disposable local scan target | Security owner | 2027-03-01 |
+| 100001 | ZAP flags 401/403 and JSON error bodies as an unexpected content type; the API contract is JSON and those auth responses are expected | Security owner | 2027-03-01 |
 
 ## What is already real
 

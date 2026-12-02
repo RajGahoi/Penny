@@ -77,6 +77,23 @@ To update, run the same command again. It backs up your data first and rolls bac
 </details>
 
 <details>
+<summary><b>Always-on home server with private phone access (Linux + Tailscale)</b></summary>
+<br>
+
+Run Penny on a Linux machine that stays on, encrypt the disk with LUKS, and reach it from a phone in your Tailscale tailnet. No domain, no public port, no cloud database.
+
+```bash
+git clone --branch vX.Y.Z https://github.com/Sergey-Bar/Penny.git Penny
+cd Penny
+sudo bash scripts/self-host/install.sh --version vX.Y.Z \
+  --host penny.tailnet-name.ts.net --users you@example.com,partner@example.com
+```
+
+The script refuses an unencrypted disk, writes `.env` with mode `600`, publishes only `127.0.0.1:41234`, configures `tailscale serve` (never Funnel), and installs daily backup and verify timers. See [docs/self-host-remote.md](docs/self-host-remote.md) for LUKS/TPM, the Tailscale ACL, migration, backups and rollback.
+
+</details>
+
+<details>
 <summary><b>Run from source (developers)</b></summary>
 <br>
 

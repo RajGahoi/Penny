@@ -1,0 +1,16 @@
+services:
+  penny:
+    restart: unless-stopped
+    environment:
+      # Durable mode: the hourly backup.check and maintenance jobs run, giving a one-hour RPO.
+      PENNY_BACKEND_V2: "on"
+      # Portable .pennybak files are written beside the volume; rclone copies them offsite.
+      PENNY_BACKUP_DIR: /backups
+      # Tailscale Serve identity mode. Both values come from .env and are required.
+      PENNY_REMOTE_ACCESS: ${PENNY_REMOTE_ACCESS:-proxy}
+      PENNY_REMOTE_HOST: ${PENNY_REMOTE_HOST:?PENNY_REMOTE_HOST must be a *.ts.net MagicDNS name}
+      PENNY_REMOTE_USERS: ${PENNY_REMOTE_USERS:?PENNY_REMOTE_USERS must list at least one email}
+      TZ: ${TZ:-Asia/Jerusalem}
+    volumes:
+      # Owned by UID 1000 (the container's node user), mode 0700.
+      - ./backups:/backups

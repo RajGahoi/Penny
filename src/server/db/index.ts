@@ -5,6 +5,7 @@ import fs from "fs";
 import { runMigrations } from "./migrate";
 import { dataDir, dbPath } from "../lib/data-dir";
 import { ensureDemoData } from "../demo/seed";
+import { closeMetricsDb } from "../observability/metrics";
 
 const DB_DIR = dataDir();
 const DB_PATH = dbPath(DB_DIR);
@@ -51,6 +52,7 @@ export function getDb(): Database.Database {
 
 /** Closes the shared connection so a restore can replace the file; the next getDb() reopens it. */
 export function closeDb(): void {
+  closeMetricsDb();
   globalThis._db?.close();
   globalThis._db = undefined;
   migratedConnection = undefined;

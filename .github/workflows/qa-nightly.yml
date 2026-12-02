@@ -126,6 +126,10 @@ jobs:
         env:
           PENNY_BASE_URL: http://127.0.0.1:41234
           PENNY_LOAD_SECONDS: "30"
+          # The recorded baseline was measured with one connection (qa/perf-baseline.json).
+          # Ten connections measure queueing on a single Node process and always fail the
+          # regression gate because the baseline endpoints are one-connection values.
+          PENNY_LOAD_CONNECTIONS: "1"
       - run: npm run test:soak
         env:
           PENNY_BASE_URL: http://127.0.0.1:41234

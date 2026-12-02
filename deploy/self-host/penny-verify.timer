@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Penny self-host health check
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=15m
+Unit=penny-verify.service
+
+[Install]
+WantedBy=timers.target

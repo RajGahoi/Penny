@@ -16,6 +16,22 @@ added here before its spec is written; a change that removes a P0 row needs a re
 | 6   | Bootstrap the first owner, sign out and back in, refuse an admin-only action to a member | A broken auth boundary is an access breach              | `e2e/auth.spec.ts`                           | `npm run e2e:p0` | Security owner |
 | 7   | Sync through the browser stream: progress, success, error, 2FA, and 409                  | A stream that never ends leaves the app syncing forever | `e2e/sync.spec.ts`                           | `npm run e2e:p0` | Backend owner  |
 | 8   | Every core route renders with one H1, no overflow and no framework error                 | A blank or broken shell hides the money screens         | `e2e/routes.spec.ts` (Tier B)                | `npm run e2e:p0` | UI owner       |
+| 9   | Reach the always-on host from a phone in the tailnet; refuse a non-listed user          | A broken remote gate exposes or locks out the money     | `docs/self-host-remote.md` (manual)          | `scripts/self-host/verify.sh` | Ops owner      |
+
+## Manual charter: Tailscale remote access
+
+Tailscale Serve cannot run in CI. This row is signed off on real hardware before a release that
+touches `proxy`:
+
+1. Phone in the tailnet opens `https://<host>.ts.net` and sees the lock screen; unlock succeeds.
+2. Remove the phone from the allowed users (or use a second tailnet user): the app answers 403.
+3. Send the remote host a request without `Tailscale-Headers-Info`: 403 `remote_proxy_marker_missing`.
+4. Turn the app lock off: remote answers 403; turn it back on.
+5. `tailscale serve status` shows Serve, `tailscale funnel status` shows no Funnel, and both survive a
+   reboot.
+6. `scripts/self-host/verify.sh` prints no FAIL for health, LUKS, Docker loopback, backup age and disk.
+
+Owner: Ops owner. Evidence: command output and the tailnet user tested, pasted into the release PR.
 
 ## Projects and order
 

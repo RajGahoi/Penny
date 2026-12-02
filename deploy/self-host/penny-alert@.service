@@ -1,0 +1,7 @@
+[Unit]
+Description=Penny failure notification for %i
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/opt/penny/.env
+ExecStart=/usr/bin/env bash /opt/penny/scripts/self-host/alert.sh %i

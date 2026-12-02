@@ -1,11 +1,36 @@
 import "server-only";
 
-import { getDb } from "@/server/db";
+import Database from "better-sqlite3";
+import { dataDir, dbPath } from "@/server/lib/data-dir";
 import { israelToday } from "@/server/lib/date-utils";
 import { logError } from "@/server/lib/log";
 
 export interface MetricLabels {
   [key: string]: string | number | boolean;
+}
+
+/**
+ * Metrics use their own SQLite connection. The Home cache invalidates when the app connection's
+ * `total_changes()` moves; recording an HTTP metric on that connection would invalidate the cache
+ * after every request, so the dashboard would never hit under load.
+ */
+let metricsDb: Database.Database | undefined;
+
+function getMetricsDb(): Database.Database | null {
+  // Never reopen a database the app just closed (wipe/restore).
+  if (!globalThis._db) return null;
+  if (!metricsDb) {
+    metricsDb = new Database(dbPath(dataDir()));
+    metricsDb.pragma("journal_mode = WAL");
+    metricsDb.pragma("busy_timeout = 5000");
+  }
+  return metricsDb;
+}
+
+/** Called by closeDb before the main connection closes, so a restore can replace the file. */
+export function closeMetricsDb(): void {
+  metricsDb?.close();
+  metricsDb = undefined;
 }
 
 /** Bounded label values keep metric cardinality low (route, status, lane, type). */
@@ -30,20 +55,17 @@ function normalizeLabels(labels: MetricLabels = {}): Record<string, string> {
  */
 export function recordMetric(name: string, labels: MetricLabels = {}, count = 1, sum = 0): void {
   try {
-    // Never reopen a database the app just closed (wipe/restore): a metric must not
-    // resurrect files or run migrations behind the operation's back.
-    if (!globalThis._db) return;
+    const db = getMetricsDb();
+    if (!db) return;
     const day = israelToday();
     const labelsJson = JSON.stringify(normalizeLabels(labels));
-    getDb()
-      .prepare(
-        `INSERT INTO metrics_daily (day, name, labels_json, count, sum)
-         VALUES (?, ?, ?, ?, ?)
-         ON CONFLICT(day, name, labels_json) DO UPDATE SET
-           count = metrics_daily.count + excluded.count,
-           sum = metrics_daily.sum + excluded.sum`,
-      )
-      .run(day, name, labelsJson, Math.max(0, Math.trunc(count)), Number.isFinite(sum) ? sum : 0);
+    db.prepare(
+      `INSERT INTO metrics_daily (day, name, labels_json, count, sum)
+       VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(day, name, labels_json) DO UPDATE SET
+         count = metrics_daily.count + excluded.count,
+         sum = metrics_daily.sum + excluded.sum`,
+    ).run(day, name, labelsJson, Math.max(0, Math.trunc(count)), Number.isFinite(sum) ? sum : 0);
   } catch (error) {
     logError("metrics", error, { name });
   }

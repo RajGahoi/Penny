@@ -9,7 +9,7 @@ import {
 import { isAllowedHost, allowedHostsFromEnv } from "@/lib/host-guard";
 import { isLockEnabled, SESSION_COOKIE, touchSession } from "@/server/lib/app-lock";
 import { isLanEnabled } from "@/server/lib/lan-access";
-import { getRemoteAccess } from "@/server/remote-access/config";
+import { getRemoteAccess, isRemoteHost } from "@/server/remote-access/config";
 import { remoteAccessCheck } from "@/server/remote-access";
 import { isMcpToken, MCP_TOKEN_HEADER } from "@/server/lib/mcp-token";
 import { DEMO_BLOCKED_MESSAGE, isHostedDemo } from "@/server/demo/mode";
@@ -52,14 +52,20 @@ export function proxy(request: NextRequest) {
   requestHeaders.set("x-request-id", requestId);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
+  const remote = getRemoteAccess();
+  const remoteHost = isRemoteHost(request.headers.get("host"), remote.host);
+  // next.config.ts computes HSTS at build time, and a proxy-mode install usually sets the host at
+  // runtime. Send the header from here whenever this request arrived on the configured remote host.
+  const hsts = remote.mode !== "off" && remoteHost;
   const finish = (response: NextResponse): NextResponse => {
     response.headers.set("X-Request-Id", requestId);
     response.headers.set("Content-Security-Policy", csp);
+    if (hsts)
+      response.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
     return response;
   };
   // Every request, page or API, must be addressed to localhost (blocks DNS rebinding).
   // Phone access admits private LAN hosts, but only while the app lock guards every request.
-  const remote = getRemoteAccess();
   if (
     !isAllowedHost(
       request.headers.get("host"),
@@ -69,9 +75,17 @@ export function proxy(request: NextRequest) {
   ) {
     return finish(new NextResponse("Forbidden: unexpected host", { status: 403 }));
   }
+  // Tailscale Serve adds these headers on its own loopback hop and removes client-supplied copies.
+  // A request that is not on the configured remote host must never reach a route with a forged one.
+  if (!remoteHost) {
+    requestHeaders.delete("tailscale-user-login");
+    requestHeaders.delete("tailscale-headers-info");
+  }
   const remoteCheck = remoteAccessCheck({
     host: request.headers.get("host"),
     jwt: request.headers.get("cf-access-jwt-assertion"),
+    proxyUser: request.headers.get("tailscale-user-login"),
+    proxyHeadersInfo: request.headers.get("tailscale-headers-info"),
   });
   if (!remoteCheck.ok) {
     return finish(

@@ -103,6 +103,12 @@ search, sorting and aggregation in SQL; SQLCipher (`better-sqlite3-multiple-ciph
 route and pairs with the key work above. **Open.** Until then the privacy page tells users to enable
 BitLocker/FileVault.
 
+On an always-on self-host server, full-disk LUKS is **required**:
+[`self-host-remote.md`](self-host-remote.md) documents the recovery key, TPM2 auto-unlock and the boot
+test. The app lock wraps the data key, but it is not a substitute for disk encryption: a copied disk
+still contains the wrapped key and an offline guessing target. `scripts/self-host/verify.sh` fails when
+the root filesystem is not encrypted.
+
 ## 5. Logs
 
 New `src/server/lib/redact.ts` scrubs API keys, Telegram tokens, bearer values, `password/otp/id/...`

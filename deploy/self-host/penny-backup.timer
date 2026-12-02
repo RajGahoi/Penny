@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Penny backup copy to rclone
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=30m
+Unit=penny-backup.service
+
+[Install]
+WantedBy=timers.target

@@ -123,8 +123,15 @@ suggestions. `integrity.check` runs daily per enabled workspace.
   settings status is shown in ops status.
 - Actual RPO: 1 hour local, 24 hours offsite. RTO measured by the drill: a local restore is
   seconds, and the target is under 10 minutes including a portable restore.
+- Self-host always-on: keep `PENNY_BACKEND_V2=on` (the `deploy/self-host/compose.yml` overlay does).
+  With the backend off there is no hourly snapshot, so local RPO becomes 24 hours and
+  `scripts/self-host/verify.sh` warns about the older backup. The `.pennybak` files are copied
+  offsite daily by `scripts/self-host/backup-sync.sh`; it keeps the newest 30 archives (≈30 daily
+  backups) and never prunes below that, so a stalled backup cannot empty the remote copy.
 - Drill: `npm run restore:drill` builds a snapshot, restores it, exercises the portable
-  encrypt/decrypt path and verifies quick_check, foreign keys, migration count and row counts.
+  encrypt/decrypt path and verifies quick_check, foreign keys, migration count and row counts. It
+  uses a synthetic `PENNYBK1` fixture; verify a real encrypted backup with
+  `scripts/self-host/verify-backup.mjs`, which also checks `quick_check`, foreign keys and counts.
 
 ## Observability
 

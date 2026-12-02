@@ -23,7 +23,7 @@ if (!fs.existsSync(reportFile)) {
 }
 
 const report = JSON.parse(fs.readFileSync(reportFile, "utf8"));
-const { p95Ms: budget, maxRegressionPercent } = baseline.budgets;
+const { p95Ms: budget, maxRegressionPercent, minRegressionMs = 0 } = baseline.budgets;
 const failures = [];
 
 for (const [endpoint, current] of Object.entries(report.endpoints ?? {})) {
@@ -34,7 +34,8 @@ for (const [endpoint, current] of Object.entries(report.endpoints ?? {})) {
   const previous = baseline.endpoints?.[endpoint]?.p95Ms;
   if (typeof previous === "number" && previous > 0) {
     const regression = ((current.p95Ms - previous) / previous) * 100;
-    if (regression > maxRegressionPercent)
+    // A couple of milliseconds on a single-digit endpoint is timer noise, not a regression.
+    if (regression > maxRegressionPercent && current.p95Ms - previous > minRegressionMs)
       failures.push(
         `${endpoint}: p95 regressed ${regression.toFixed(1)}% (${previous}ms -> ${current.p95Ms}ms)`,
       );

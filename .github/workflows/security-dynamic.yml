@@ -33,9 +33,9 @@ jobs:
           PENNY_UPDATE_CHECK: "0"
       - name: Start a disposable server
         run: |
-          PENNY_DATA_DIR=.zap-data PENNY_UPDATE_CHECK=0 npx next start -H 127.0.0.1 -p 3100 > /tmp/penny.log 2>&1 &
+          PENNY_DATA_DIR=.zap-data PENNY_UPDATE_CHECK=0 npx next start -H 127.0.0.1 -p 3000 > /tmp/penny.log 2>&1 &
           for i in $(seq 1 60); do
-            if curl -fsS http://127.0.0.1:3100/api/health > /dev/null; then exit 0; fi
+            if curl -fsS http://127.0.0.1:3000/api/health > /dev/null; then exit 0; fi
             sleep 2
           done
           cat /tmp/penny.log
@@ -43,7 +43,7 @@ jobs:
       - name: ZAP baseline (passive)
         uses: zaproxy/action-baseline@7c4deb10e6261301961c86d65d54a516394f9aed # v0.14.0
         with:
-          target: "http://127.0.0.1:3100"
+          target: "http://127.0.0.1:3000"
           rules_file_name: "security/zap/rules.tsv"
           cmd_options: "-c security/zap/baseline.conf"
           allow_issue_writing: false
@@ -54,6 +54,7 @@ jobs:
         with:
           target: "docs/api/openapi.json"
           format: openapi
+          rules_file_name: "security/zap/rules.tsv"
           cmd_options: "-c security/zap/api.conf"
           allow_issue_writing: false
           fail_action: true

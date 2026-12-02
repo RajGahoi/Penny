@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs";
+import path from "node:path";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { NextRequest } from "next/server";
 import { proxy } from "@/proxy";
@@ -13,6 +14,9 @@ import {
 const team = "team.cloudflareaccess.com";
 const aud = "aud-tag-123";
 const host = "penny.example.com";
+const tsHost = "penny.tailnet.ts.net";
+const tsUser = "owner@example.com";
+const serveMarker = "tailscale.com/s/serve-headers";
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const jwk = publicKey.export({ format: "jwk" }) as Jwk;
 jwk.kid = "proxy-test";
@@ -24,6 +28,7 @@ const previous = {
   team: process.env.PENNY_CF_ACCESS_TEAM_DOMAIN,
   aud: process.env.PENNY_CF_ACCESS_AUD,
   ack: process.env.PENNY_REMOTE_QUICK_ACK,
+  users: process.env.PENNY_REMOTE_USERS,
 };
 
 function token(): string {
@@ -50,21 +55,38 @@ const remoteReq = (extra: Record<string, string> = {}) =>
     headers: { host, ...extra },
   });
 
+const tailscaleReq = (extra: Record<string, string> = {}) =>
+  new NextRequest(`http://127.0.0.1:3000/api/health`, {
+    method: "GET",
+    headers: { host: tsHost, ...extra },
+  });
+
 function setNamedEnv(): void {
   process.env.PENNY_REMOTE_ACCESS = "named";
   process.env.PENNY_REMOTE_HOST = host;
   process.env.PENNY_CF_ACCESS_TEAM_DOMAIN = team;
   process.env.PENNY_CF_ACCESS_AUD = aud;
+  delete process.env.PENNY_REMOTE_USERS;
+}
+
+function setProxyEnv(users = tsUser): void {
+  process.env.PENNY_REMOTE_ACCESS = "proxy";
+  process.env.PENNY_REMOTE_HOST = tsHost;
+  process.env.PENNY_REMOTE_USERS = users;
+  delete process.env.PENNY_CF_ACCESS_TEAM_DOMAIN;
+  delete process.env.PENNY_CF_ACCESS_AUD;
 }
 
 describe("proxy: remote access", () => {
   beforeAll(() => {
+    fs.rmSync(path.join(process.env.PENNY_DATA_DIR!, "remote-access.json"), { force: true });
     fs.writeFileSync(lockFilePath(), "{}");
     setAccessJwksForTests(team, [jwk]);
     setNamedEnv();
   });
   afterAll(() => {
     fs.rmSync(lockFilePath(), { force: true });
+    fs.rmSync(path.join(process.env.PENNY_DATA_DIR!, "remote-access.json"), { force: true });
     clearAccessJwksCache();
     for (const [key, value] of Object.entries(previous)) {
       const name =
@@ -76,7 +98,9 @@ describe("proxy: remote access", () => {
               ? "PENNY_CF_ACCESS_TEAM_DOMAIN"
               : key === "aud"
                 ? "PENNY_CF_ACCESS_AUD"
-                : "PENNY_REMOTE_QUICK_ACK";
+                : key === "users"
+                  ? "PENNY_REMOTE_USERS"
+                  : "PENNY_REMOTE_QUICK_ACK";
       if (value === undefined) delete process.env[name];
       else process.env[name] = value;
     }
@@ -124,5 +148,118 @@ describe("proxy: remote access", () => {
     process.env.PENNY_REMOTE_QUICK_ACK = "1";
     expect(proxy(remoteReq()).status).toBe(200);
     setNamedEnv();
+  });
+
+  it("refuses a Tailscale request without the Serve marker or a user", () => {
+    setProxyEnv();
+    try {
+      expect(proxy(tailscaleReq()).status).toBe(403);
+      expect(proxy(tailscaleReq({ "tailscale-user-login": tsUser })).status).toBe(403);
+      expect(proxy(tailscaleReq({ "tailscale-headers-info": "not-tailscale" })).status).toBe(403);
+      expect(
+        proxy(tailscaleReq({ "tailscale-user-login": tsUser, "tailscale-headers-info": "spoof" }))
+          .status,
+      ).toBe(403);
+    } finally {
+      setNamedEnv();
+    }
+  });
+
+  it("refuses a Tailscale user outside the allowlist and accepts a listed one", () => {
+    setProxyEnv();
+    try {
+      expect(
+        proxy(
+          tailscaleReq({
+            "tailscale-user-login": "stranger@example.com",
+            "tailscale-headers-info": serveMarker,
+          }),
+        ).status,
+      ).toBe(403);
+      const res = proxy(
+        tailscaleReq({
+          "tailscale-user-login": "Owner@Example.com",
+          "tailscale-headers-info": serveMarker,
+        }),
+      );
+      expect(res.status).toBe(200);
+      expect(res.headers.get("strict-transport-security")).toContain("max-age=31536000");
+    } finally {
+      setNamedEnv();
+    }
+  });
+
+  it("fails closed when proxy mode has no users, and never trusts a non-tailnet host", () => {
+    setProxyEnv("");
+    try {
+      expect(
+        proxy(
+          tailscaleReq({
+            "tailscale-user-login": tsUser,
+            "tailscale-headers-info": serveMarker,
+          }),
+        ).status,
+      ).toBe(503);
+      expect(proxy(tailscaleReq({ "tailscale-headers-info": serveMarker })).status).toBe(503);
+      expect(proxy(remoteReq()).status).toBe(403);
+    } finally {
+      setNamedEnv();
+    }
+  });
+
+  it("does not send HSTS to a local request while proxy mode is on", () => {
+    setProxyEnv();
+    try {
+      const res = proxy(
+        new NextRequest("http://127.0.0.1:3000/api/health", {
+          method: "GET",
+          headers: { host: "127.0.0.1" },
+        }),
+      );
+      expect(res.status).toBe(200);
+      expect(res.headers.get("strict-transport-security")).toBeNull();
+    } finally {
+      setNamedEnv();
+    }
+  });
+
+  it("drops every Tailscale header when the host is not the configured remote host", () => {
+    setProxyEnv();
+    try {
+      // The forged headers must not even reach the check: the host guard rejects first.
+      expect(
+        proxy(
+          remoteReq({
+            "tailscale-user-login": tsUser,
+            "tailscale-headers-info": serveMarker,
+          }),
+        ).status,
+      ).toBe(403);
+      const off = new NextRequest("http://127.0.0.1:3000/api/health", {
+        method: "GET",
+        headers: { host: "127.0.0.1", "tailscale-user-login": tsUser },
+      });
+      expect(proxy(off).status).toBe(200);
+    } finally {
+      setNamedEnv();
+    }
+  });
+
+  it("turns the allowlist into a kill switch when the environment says off", () => {
+    setProxyEnv("");
+    try {
+      expect(proxy(tailscaleReq({ "tailscale-headers-info": serveMarker })).status).toBe(503);
+      process.env.PENNY_REMOTE_ACCESS = "off";
+      expect(
+        proxy(
+          tailscaleReq({
+            "tailscale-user-login": tsUser,
+            "tailscale-headers-info": serveMarker,
+          }),
+        ).status,
+      ).toBe(403);
+    } finally {
+      setNamedEnv();
+    }
   });
 });

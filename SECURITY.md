@@ -115,20 +115,32 @@ open `http://<private-ip>:41234`.
 
 ## Remote access
 
-Settings -> Privacy & security -> Remote access is off by default. It uses a
-Cloudflare tunnel so a phone can reach the same local app without opening a
-port. The app lock must be on.
+Settings -> Privacy & security -> Remote access is off by default. It reaches the
+same local app without opening a public port. The app lock must be on.
 
-- Named mode verifies the `Cf-Access-Jwt-Assertion` header against the
+- `proxy` mode is for an always-on Linux host on Tailscale. Serve terminates
+  TLS inside the tailnet and proxies to `127.0.0.1:41234`. Penny requires
+  `Tailscale-Headers-Info: tailscale.com/s/serve-headers` and a listed,
+  lowercased `Tailscale-User-Login`. A missing marker, an unlisted user, a
+  non-`.ts.net` host or an IP address is refused. Funnel is reset and refused.
+- `named` mode verifies the `Cf-Access-Jwt-Assertion` header against the
   Cloudflare Access JWKS: signature, issuer, audience and expiry. If the key
   cache is empty or stale, the request fails closed.
-- The tunnel hostname is added to the host guard only when it is configured;
-  wildcards are rejected.
+- The remote hostname is added to the host guard only when it is configured;
+  wildcards are rejected. Tailscale headers are stripped on any other host.
+- HSTS is sent at runtime for the configured remote host.
+- `PENNY_REMOTE_ACCESS=off` does not merge a saved host or user list; it is a
+  real kill switch. A full rollback also resets Serve/Funnel and removes
+  `data/remote-access.json`.
 - Quick tunnels are development-only, require the app lock and an explicit
   `PENNY_REMOTE_QUICK_ACK=1`, and must not be left running.
-- Cloudflare terminates TLS and sees request content in transit. It does not
-  receive the database, the key file or the tunnel token. The tunnel token is
-  read by the connector, not by Penny.
+- Tailscale sees connection metadata; WireGuard encrypts traffic and Serve
+  terminates TLS on the server. Cloudflare terminates TLS and sees request
+  content in transit. Neither receives the database, the key file or the tunnel
+  token.
+- An always-on host requires LUKS; see
+  [docs/self-host-remote.md](docs/self-host-remote.md). The app lock wraps the
+  key but does not protect an unencrypted disk.
 - Setup and recovery: [docs/remote-access.md](docs/remote-access.md).
 
 ## Chromium sandbox

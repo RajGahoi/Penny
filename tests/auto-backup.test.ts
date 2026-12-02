@@ -67,4 +67,32 @@ describe("automatic backup", () => {
     lib.updateAutoBackupConfig({ dir: good });
     expect(lib.runAutoBackup()).toMatchObject({ status: "ok", error: null, errorAt: null });
   });
+
+  it("PENNY_BACKUP_DIR wins over the saved folder and writes owner-only files", () => {
+    const savedDir = path.join(root, "saved-backups");
+    const envDir = path.join(root, "env-backups");
+    lib.updateAutoBackupConfig({ dir: savedDir });
+    try {
+      process.env.PENNY_BACKUP_DIR = envDir;
+      expect(lib.getAutoBackupConfig().dir).toBe(path.resolve(envDir));
+      const config = lib.runAutoBackup();
+      expect(config.status).toBe("ok");
+      const file = path.join(envDir, fs.readdirSync(envDir)[0]);
+      if (process.platform !== "win32") {
+        expect(fs.statSync(envDir).mode & 0o777).toBe(0o700);
+        expect(fs.statSync(file).mode & 0o777).toBe(0o600);
+      }
+      process.env.PENNY_BACKUP_DIR = "relative/folder";
+      expect(lib.getAutoBackupConfig().dir).toBe(path.resolve(savedDir));
+      // A folder chosen while the env var is set is persisted; the env value still wins until removed.
+      process.env.PENNY_BACKUP_DIR = envDir;
+      const patched = path.join(root, "patched-backups");
+      lib.updateAutoBackupConfig({ dir: patched });
+      expect(lib.getAutoBackupConfig().dir).toBe(path.resolve(envDir));
+      delete process.env.PENNY_BACKUP_DIR;
+      expect(lib.getAutoBackupConfig().dir).toBe(path.resolve(patched));
+    } finally {
+      delete process.env.PENNY_BACKUP_DIR;
+    }
+  });
 });

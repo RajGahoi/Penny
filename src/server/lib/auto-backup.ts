@@ -39,6 +39,17 @@ export interface AutoBackupConfig {
 
 export const defaultBackupDir = () => path.join(os.homedir(), "Documents", "Penny backups");
 
+/** An absolute PENNY_BACKUP_DIR wins over the saved folder; an unusable value falls back silently. */
+export function backupDirFromEnv(): string | null {
+  const raw = process.env.PENNY_BACKUP_DIR?.trim();
+  if (!raw) return null;
+  try {
+    return validateDir(raw);
+  } catch {
+    return null;
+  }
+}
+
 /** True when a backup is due: never made, or the period has passed (an hour early is fine, the check is hourly). */
 export function backupDue(
   lastAt: string | null,
@@ -62,10 +73,11 @@ export function getAutoBackupConfig(): AutoBackupConfig {
     // Unreadable stored value: start from the default.
   }
   const defaultDir = defaultBackupDir();
+  const envDir = backupDirFromEnv();
   return {
     enabled: saved.enabled === true,
     frequency: saved.frequency === "weekly" ? "weekly" : "daily",
-    dir: typeof saved.dir === "string" && saved.dir ? saved.dir : defaultDir,
+    dir: envDir ?? (typeof saved.dir === "string" && saved.dir ? saved.dir : defaultDir),
     defaultDir,
     hasPassphrase: !!getGlobalSetting(SECRET),
     lastAt: saved.lastAt ?? null,
@@ -77,16 +89,29 @@ export function getAutoBackupConfig(): AutoBackupConfig {
 }
 
 function save(c: AutoBackupConfig) {
-  const rest = {
+  const rest: Record<string, unknown> = {
     enabled: c.enabled,
     frequency: c.frequency,
-    dir: c.dir,
     lastAt: c.lastAt,
     lastFile: c.lastFile,
     status: c.status,
     error: c.error,
     errorAt: c.errorAt,
   };
+  // Do not copy a folder supplied by the environment into the saved settings: removing the
+  // environment variable must bring back the folder the person chose in the app. A dir patched
+  // while the env var is set is persisted, so that choice survives removing the variable.
+  const envDir = backupDirFromEnv();
+  if (!envDir) rest.dir = c.dir;
+  else if (c.dir && c.dir !== envDir) rest.dir = c.dir;
+  else {
+    try {
+      const previous = JSON.parse(getGlobalSetting(KEY) ?? "{}") as { dir?: unknown };
+      if (typeof previous.dir === "string" && previous.dir) rest.dir = previous.dir;
+    } catch {
+      // An unreadable saved value is replaced by the default on the next read.
+    }
+  }
   setGlobalSetting(KEY, JSON.stringify(rest));
   return getAutoBackupConfig();
 }
@@ -140,12 +165,18 @@ export function runAutoBackup(): AutoBackupConfig {
     const secret = passphrase();
     if (!secret) throw new Error("noPassphrase");
     const root = validateDir(c.dir);
-    fs.mkdirSync(root, { recursive: true });
+    fs.mkdirSync(root, { recursive: true, mode: 0o700 });
+    // The folder holds encrypted archives; keep it owner-only even when it already existed.
+    try {
+      fs.chmodSync(root, 0o700);
+    } catch {
+      // Windows ignores POSIX modes; the owner-only ACL comes from the profile directory.
+    }
     const { bytes, fileName } = createBackup(secret);
     const file = path.join(root, fileName);
     if (path.dirname(file) !== root) throw new Error("outside"); // never write outside the chosen folder
-    // Write then rename, so a sync client never uploads a half-written file.
-    fs.writeFileSync(`${file}.tmp`, bytes);
+    // Write then rename, so a sync client never uploads a half-written file. The file itself is 0600.
+    fs.writeFileSync(`${file}.tmp`, bytes, { mode: 0o600 });
     fs.renameSync(`${file}.tmp`, file);
     for (const old of backupsToPrune(fs.readdirSync(root))) fs.unlinkSync(path.join(root, old));
     return save({

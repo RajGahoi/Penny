@@ -62,9 +62,10 @@ Pip has two layers. The companion keeps its mood and care list. The assistant an
 ## Remote access
 
 - **Off by default.** The app keeps listening locally.
-- **Named Cloudflare tunnel with Access:** the recommended way to reach Penny from a phone. The proxy verifies the Access JWT and still requires the app lock.
+- **Tailscale Serve (`proxy`):** for an always-on home host. The proxy requires the Serve marker and a listed Tailscale login, accepts only a `.ts.net` host, and still requires the app lock. See [self-host-remote.md](self-host-remote.md).
+- **Named Cloudflare tunnel with Access:** for households with a domain. The proxy verifies the Access JWT and still requires the app lock.
 - **Quick tunnel:** development only, explicitly acknowledged and never the default.
-- **No wildcard hosts.** A remote hostname is added to the host guard only after it is configured, and a failed token check refuses the request before any route runs.
+- **No wildcard hosts.** A remote hostname is added to the host guard only after it is configured, and a failed identity check refuses the request before any route runs. Funnel, port forwarding and `0.0.0.0` publishes are refused.
 
 ## Household
 
@@ -159,7 +160,7 @@ flowchart LR
 |---|---|
 | Credentials at rest | AES-256-GCM; the key file must be mode `0600` or the server refuses to start |
 | Network exposure | Bound to `127.0.0.1` only. Phone access on your Wi-Fi is opt-in and protected by an access code |
-| Remote access | Off by default; named Cloudflare Access JWT verification plus the app lock, or an explicitly acknowledged development quick tunnel |
+| Remote access | Off by default; Tailscale Serve identity + allowlist (always-on home host) or named Cloudflare Access JWT, always with the app lock; quick tunnel only with explicit development acknowledgement |
 | Browser CSRF | Origin / Referer checks on every request; destructive endpoints need an explicit confirmation |
 | App lock | Optional passcode lock with automatic timeout |
 | Bot detection | Chromium sandbox on by default (`PENNY_DISABLE_CHROMIUM_SANDBOX=1` to opt out) |

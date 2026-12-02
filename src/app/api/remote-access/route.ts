@@ -11,10 +11,11 @@ import {
 export const dynamic = "force-dynamic";
 
 const schema = z.object({
-  mode: z.enum(["off", "quick", "named"]),
+  mode: z.enum(["off", "quick", "named", "proxy"]),
   host: z.string().trim().max(253).optional(),
   teamDomain: z.string().trim().max(253).optional(),
   aud: z.string().trim().max(128).optional(),
+  users: z.array(z.string().trim().max(254)).max(20).optional(),
 });
 
 export const GET = handle("remote-access", async () => {

@@ -2,7 +2,31 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-02
+
+Configuration only; there is no database migration.
+
+### Always-on home host and Tailscale remote access
+
+- New `proxy` remote-access mode verifies `Tailscale-User-Login` and the Serve marker
+  (`tailscale.com/s/serve-headers`) against a lowercased allowlist, requires a `.ts.net` MagicDNS host,
+  and fails closed when the marker, user or configuration is missing. `PENNY_REMOTE_ACCESS=off` no
+  longer merges a saved host or users.
+- HSTS is emitted at runtime for the configured remote host; Tailscale headers are removed before a
+  route sees a request on any other host.
+- `PENNY_BACKUP_DIR` is validated and takes precedence over the saved folder; `.pennybak` files are
+  written `0600` inside a `0700` folder. `/api/diagnostics` now reports the remote mode, host and
+  configured flag.
+- New `docs/self-host-remote.md`, ADR 0003, `scripts/self-host/*` (install, Serve, backup sync, verify,
+  update, real-backup verifier, alert), `deploy/self-host/compose.yml` and systemd timers.
+- Docs: remote access, install, security, backend operations and the P0 manual charter cover LUKS/TPM,
+  Tailscale ACL, migration order, Telegram relink and a real-backup restore drill.
+- Performance: HTTP metrics use a separate SQLite connection, so recording a metric no longer
+  invalidates the Home cache on every request. The 36k-row load gate measured `/api/home` p95 2ms at
+  the one-connection baseline (29ms at ten) instead of 699ms. Nightly load runs at that baseline so
+  `check:perf` compares like for like.
+- Security: `X-Powered-By` is disabled; the reviewed ZAP Medium warnings have rules and owners with an
+  expiry in `docs/qa/scorecard.md`, while High findings still fail the scan.
 
 ## [1.0.0] - 2026-12-01
 
@@ -542,7 +566,7 @@ place on first start, and a copy of the database is saved to `data/backups` befo
 
 - Charges dated the 1st of a month (sent by banks as the evening before in UTC) fell out of both months' totals.
   Dates are now stored as the Israeli day; migration 073 rewrites stored rows without re-importing anything.
-- With Max connected, the bank's Max bill ("מקס איט פיננסים", "לאומי קארד") was counted as spending on top of the
+- With Max connected, the bank's Max bill ("מקס םיט פיננסים", "לםומי קםרד") was counted as spending on top of the
   card's own charges. Migration 075 fixes stored rows.
 - Installment plans were counted twice when the first payment differed by an agora (333.34 / 333.33).
 - Card forecasts put a subscription on the bill its charge date fell in, not the one it is billed on.
@@ -607,5 +631,6 @@ place on first start, and a copy of the database is saved to `data/backups` befo
 
 First public release.
 
+[1.1.0]: https://github.com/Sergey-Bar/Penny/releases/tag/v1.1.0
 [0.2.0]: https://github.com/Sergey-Bar/Penny/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Sergey-Bar/Penny/releases/tag/v0.1.0

@@ -6,6 +6,7 @@ import { endAllSessions, shred, shredLegacyKey } from "@/server/lib/app-lock";
 import { lockReauth } from "@/server/lib/lock-reauth";
 import { keyPath, lockFilePath, setKeyInMemory } from "@/server/lib/encryption";
 import { dataDir } from "@/server/lib/data-dir";
+import { closeDb } from "@/server/db";
 import { LAN_FLAG } from "@/server/lib/lan-access";
 import { withSession } from "../../lock/session-cookie";
 
@@ -40,8 +41,8 @@ export const POST = handle("data/wipe", async (request: Request) => {
   globalThis.__pennyBot = undefined;
   // A bot that fails to stop cleanly is dropped anyway: the wipe must go on.
   await bot?.stop().catch(() => undefined);
-  globalThis._db?.close();
-  globalThis._db = undefined;
+  // Close both the app and metrics connections; either one would lock the files on Windows.
+  closeDb();
 
   const dir = dataDir();
   const dbFiles = ["penny.db", "penny.db-wal", "penny.db-shm"];

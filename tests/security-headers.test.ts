@@ -16,6 +16,8 @@ const headersFor = async (source: string): Promise<Record<string, string>> => {
 
 describe("security headers", () => {
   it("locks the app down for every path", async () => {
+    // ZAP 10037: never advertise the framework version.
+    expect(nextConfig.poweredByHeader).toBe(false);
     const h = await headersFor("/:path*");
     expect(h["X-Frame-Options"]).toBe("DENY");
     expect(h["X-Content-Type-Options"]).toBe("nosniff");

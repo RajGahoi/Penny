@@ -130,7 +130,8 @@ that server, runs the load and soak gates, then `check-perf`, and uploads `qa/re
 `scripts/load-test.mjs` uses autocannon and fails above the p95 budget in `qa/perf-baseline.json`.
 `scripts/soak-test.mjs` runs mixed reads for the configured window and fails on any error or a p95
 breach. `scripts/check-perf.mjs` compares the latest report with the recorded baseline and fails a
-regression above 10%. A budget is never raised to green a build. When the budget fails,
+regression above 10% and more than 5ms absolute (the floor ignores timer noise on single-digit
+endpoints). A budget is never raised to green a build. When the budget fails,
 `npm run qa:profile-home` prints each `getHome` section's query plan and average time against the
 same 36k seed.
 

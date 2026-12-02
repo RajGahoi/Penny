@@ -532,9 +532,9 @@ const pages = [
     related: ["privacy", "telegram", "household"],
     he: {
       h1: "רצה איפה שנוח לכם.",
-      desc: "Penny כאפליקציה ל-Windows ול-Mac, כשירות ברקע, ב-Docker על שרת ביתי או נאס, ובטלפון ברשת הביתית. מחוץ לבית, בוט הטלגרם מעדכן.",
+      desc: "Penny כאפליקציה ל-Windows ול-Mac, כשירות ברקע, ב-Docker על שרת ביתי או נאס, ובטלפון ברשת הביתית או דרך Tailscale. מחוץ לבית, בוט הטלגרם מעדכן.",
       intro:
-        "אפליקציה למחשב לרוב הבתים, קונטיינר למחשב שתמיד דולק, והטלפון שלכם ברשת הביתית. בכל המקרים הנתונים נשארים אצלכם.",
+        "אפליקציה למחשב לרוב הבתים, קונטיינר למחשב שתמיד דולק, והטלפון שלכם ברשת הביתית או ב-tailnet פרטי. בכל המקרים הנתונים נשארים אצלכם.",
       sections: [
         {
           h: "אפליקציה למחשב",
@@ -551,27 +551,28 @@ const pages = [
             "Penny, הסקרייפרים ו-Chromium בקונטיינר, מבודדים מהמחשב",
             "עדכון מגבה קודם, וחוזר לגרסה הקודמת אם החדשה לא תקינה",
             "על מחשב שתמיד דולק נכנסים לפי הכתובת שלו, שרשומה ב-PENNY_ALLOWED_HOSTS, עם נעילה",
+            "לינוקס תמיד-דלוק עם Tailscale Serve: גישה מרחוק פרטית בלי דומיין ובלי פורט ציבורי",
           ],
         },
         {
-          h: "הטלפון, בבית",
-          p: "מפעילים גישה מהטלפון מאחורי הנעילה, פותחים את Penny ברשת הביתית ומוסיפים אותה למסך הבית.",
+          h: "הטלפון, בבית וב-tailnet",
+          p: "מפעילים גישה מהטלפון מאחורי הנעילה, פותחים את Penny ברשת הביתית או דרך Tailscale, ומוסיפים אותה למסך הבית.",
         },
         {
           h: "מחוץ לבית",
-          p: `בוט הטלגרם הוא החלון החוצה: סיכומים, תזכורות וסנכרון לפי בקשה, בלי לפתוח את האפליקציה לאינטרנט. <a href="feature-telegram-bot.html">עוד על הבוט</a>.`,
+          p: `בוט הטלגרם הוא חלון החוצה, ואפשר גם שרת ביתי עם Tailscale Serve שגישה אליו רק בתוך ה-tailnet. <a href="feature-telegram-bot.html">עוד על הבוט</a>.`,
         },
       ],
       know: [
-        "אין אפליקציה בחנות, ואין גישה מחוץ לבית, בכוונה.",
+        "אין אפליקציה בחנות, ואין פורט ציבורי או Funnel, בכוונה.",
         "הסנכרון רץ כשהמחשב דולק.",
-        "גישה מהטלפון כבויה כברירת מחדל ודורשת נעילה. ברשת הביתית התעבורה אינה מוצפנת, אז מפעילים אותה רק ברשת שאתם סומכים עליה.",
+        "גישה מהטלפון כבויה כברירת מחדל ודורשת נעילה. ברשת הביתית התעבורה אינה מוצפנת; Tailscale Serve מוסיף הצפנה וזהות.",
         "למשק בית עם כמה משתמשים יש סביבות עבודה עם כניסה, והרשאות צפייה או עריכה.",
       ],
       faq: [
         [
           "יש אפליקציה לטלפון?",
-          "אין אפליקציה בחנות, אבל אפשר לפתוח את Penny מהטלפון ברשת הביתית (בהפעלה מפורשת ועם נעילה) ולהתקין אותה למסך הבית. מחוץ לבית, בוט הטלגרם מעדכן אתכם.",
+          "אין אפליקציה בחנות, אבל אפשר לפתוח את Penny מהטלפון ברשת הביתית או ב-tailnet פרטי של Tailscale (בהפעלה מפורשת ועם נעילה) ולהתקין אותה למסך הבית. מחוץ לבית, בוט הטלגרם מעדכן אתכם.",
         ],
         ["צריך להבין במחשבים?", "לא. ב-Windows וב-Mac מורידים קובץ התקנה ומפעילים, בלי טרמינל."],
         [
@@ -586,9 +587,9 @@ const pages = [
     },
     en: {
       h1: "Runs where you want it.",
-      desc: "Penny as a Windows and Mac app, as a background service, in Docker on a home server or NAS, and on your phone on the home network. Away from home, the Telegram bot keeps you posted.",
+      desc: "Penny as a Windows and Mac app, as a background service, in Docker on a home server or NAS, and on your phone on the home network or through Tailscale. Away from home, the Telegram bot keeps you posted.",
       intro:
-        "A desktop app for most homes, a container for the always-on computer, and your phone on the home network. In every case your data stays with you.",
+        "A desktop app for most homes, a container for the always-on computer, and your phone on the home network or in a private tailnet. In every case your data stays with you.",
       sections: [
         {
           h: "A desktop app",
@@ -605,27 +606,28 @@ const pages = [
             "Penny, its scrapers and Chromium in a container, isolated from your machine",
             "An update backs up first, and rolls back if the new version isn't healthy",
             "On an always-on machine, reach it by its address, listed in PENNY_ALLOWED_HOSTS, with the lock on",
+            "On an always-on Linux host, Tailscale Serve gives private remote access with no domain and no public port",
           ],
         },
         {
-          h: "Your phone, at home",
-          p: "Turn on phone access behind the app lock, open Penny on your home network and add it to the home screen.",
+          h: "Your phone, at home or in the tailnet",
+          p: "Turn on phone access behind the app lock, open Penny on your home network or through Tailscale, and add it to the home screen.",
         },
         {
           h: "Away from home",
-          p: `The Telegram bot is your window out: summaries, reminders and a sync on request, without opening the app to the internet. <a href="feature-telegram-bot.html">More on the bot</a>.`,
+          p: `The Telegram bot is your window out, and an always-on home server can be reached privately through Tailscale Serve. <a href="feature-telegram-bot.html">More on the bot</a>.`,
         },
       ],
       know: [
-        "There is no store app and no access from outside your home, on purpose.",
+        "There is no store app and no public port or Funnel, on purpose.",
         "Sync runs while the computer is on.",
-        "Phone access is off by default and needs the app lock. Traffic on the home network is not encrypted, so turn it on only on a network you trust.",
+        "Phone access is off by default and needs the app lock. Home-network traffic is not encrypted; Tailscale Serve adds encryption and identity.",
         "For a household with several users there are workspaces with sign-in, and viewer or editor permissions.",
       ],
       faq: [
         [
           "Is there a phone app?",
-          "There is no store app, but you can open Penny from your phone on the home network (turned on explicitly, with the lock) and install it to the home screen. Away from home, the Telegram bot keeps you posted.",
+          "There is no store app, but you can open Penny from your phone on the home network or through a private Tailscale tailnet (turned on explicitly, with the lock) and install it to the home screen. Away from home, the Telegram bot keeps you posted.",
         ],
         [
           "Do I need to be technical?",

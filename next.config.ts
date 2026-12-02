@@ -35,6 +35,8 @@ const SECURITY_HEADERS = [
 const nextConfig: NextConfig = {
   // The desktop build (npm run desktop:build) ships a self-contained server.
   output: process.env.PENNY_STANDALONE ? "standalone" : undefined,
+  // Do not advertise the framework in every response (ZAP 10037).
+  poweredByHeader: false,
   // Never trace user data or repo-only folders into the standalone build (it is shipped inside the installer).
   outputFileTracingExcludes: {
     "*": ["data/**", "reports/**", "research_notes/**", "docs/**", "tests/**", "e2e/**", "scripts/**", "desktop/**", "dist-desktop/**", ".claude/**", "*.md", "Dockerfile", "docker-compose.yml", "*.bat", "*.ps1", "*.tsbuildinfo"],
