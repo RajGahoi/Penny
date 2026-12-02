@@ -60,10 +60,10 @@
 - Accessibility, PWA, backup verification and test coverage in money paths.
 
 **Why this is a 10/10 roadmap:**
-- 29 epics, each with a starting file, a test command and 3 "done" conditions.
+- 43 epics: 29 foundational and 14 life-stage epics, each with a starting file, a test command and 3 "done" conditions.
 - Every epic is split into 2-4 child issues, and every child is one PR.
 - One source of truth for Status: the Project. One narrative: this document.
-- 12 real starter tasks, each with a file and a test, not "ideas".
+- 18 real starter tasks, each with a file and a test, not "ideas".
 - Success measures, anti-goals, and privacy and security rules.
 - Hebrew and English, RTL, and every number has a source or an as-of date.
 
@@ -105,6 +105,8 @@ A direction table, not a copy. Each row is a general product pattern, and the Is
 | v1.2 | 30 days | Trust and contributors | C1.1, C1.2, C1.3, C1.4, C8.1, C8.3, C6.1 foundation |
 | v1.3 | 90 days | Israeli depth | C2.2, C5.1, C5.2, C5.3, C6.1 full, C6.2, C7.1 |
 | v1.4 | 180 days | Daily habit | C3.1, C3.3, C4.1, C4.2, C2.1, C2.3 |
+| v1.5 | 270 days | Life stages, part 1 | L1, L2, L3, L5, L6, L9, L12 |
+| v1.6 | 360 days | Life stages, part 2 | L4, L7, L8, L10, L11, L13, L14 |
 | v2.0 | Later | One-stop shop | C2.4, C3.2, C5.4, C7.2, C7.3, C8.2, C8.4, C8.5 |
 
 **Timing rule:** a release does not close because the date arrived. It closes when "done" is true.
@@ -178,6 +180,53 @@ A direction table, not a copy. Each row is a general product pattern, and the Is
 - `P1` = next 90 days. Israeli depth.
 - `P2` = later. Expansion.
 - `P3` = idea. Not planned, not labelled.
+
+---
+
+## 7.5 Life stages and 360 coverage
+
+The foundational epics cover the product. The life-stage layer covers the household, from birth to estate. The full gap register, competitive parity table and epic cards are in [LIFE-STAGES.md](docs/roadmap/LIFE-STAGES.md).
+
+| Stage | Age | What Penny must answer | Epic |
+|---|---|---|---|
+| Birth and childhood | 0-12 | Child savings, allowance, education, childcare, cover, rights | L1 |
+| Teens and first money | 13-18 | First account, card, allowance, saving, scams | L1 |
+| Service and first career | 18-27 | Soldier pay, release grant, study fund, first job, tax coordination | L2, L3 |
+| Couple and family | 25-40 | Joint or separate, wedding, birth, parental leave, childcare, insurance | L5 |
+| Home purchase | 30-45 | Equity, purchase tax, mortgage, closing costs, renovation, ownership costs | L6 |
+| Peak career and family | 35-55 | Payslip, equity, self-employed, side income, education, debt, tax | L3, L4, L8, L10 |
+| Pre-retirement | 55-67 | Retirement gap, fees, annuity, bridge to 67, sequence risk, LTC | L11 |
+| Retirement | 67-80 | Income sources, National Insurance, withdrawal order, tax, health | L11 |
+| Late life | 80+ | Care, guardianship, power of attorney, digital legacy, funeral | L11, L12 |
+| Death and inheritance | Any | Will, beneficiaries, probate, inherited assets, digital closure | L11, L12 |
+| Cross-life shocks | Any | Job loss, divorce, illness, reserves, market crash, fraud | L9, L13 |
+| Business and mixed household | Any | Business or personal, tax reserve, pension, concentration | L4, L14 |
+
+### Life-stage epics at a glance
+
+| Epic | Focus | Priority | Release |
+|---|---|---|---|
+| L1 | Child and teen money hub | P1 | v1.5 |
+| L2 | Service and first career transition | P1 | v1.5 |
+| L3 | Payslip and employee benefits decoder | P1 | v1.5 |
+| L4 | Self-employed and equity cockpit | P1 | v1.6 |
+| L5 | Couple and family formation | P1 | v1.5 |
+| L6 | Home purchase and mortgage cockpit | P1 | v1.5 |
+| L7 | Property investment, sale and renewal | P2 | v1.6 |
+| L8 | Full wealth and alternatives | P1 | v1.6 |
+| L9 | Protection, debt and resilience | P1 | v1.5 |
+| L10 | Tax lifecycle and rights engine | P1 | v1.6 |
+| L11 | Estate, late life and long-term care | P1 | v1.6 |
+| L12 | Family document vault | P1 | v1.5 |
+| L13 | Life-stage coaching and scenarios | P1 | v1.6 |
+| L14 | Cash, FX and wallet 360 | P2 | v1.6 |
+
+**No over-engineering rules:**
+- Build the decision layer, not the transaction layer.
+- Integrate or import, do not custody.
+- Calculate and explain, do not advise.
+- Use a checklist and a document vault for legal and estate events.
+- If a feature needs a licence, a partner or a professional, do not fake it.
 
 ---
 
@@ -263,12 +312,13 @@ A direction table, not a copy. Each row is a general product pattern, and the Is
 
 ## 12. Links
 
-- [Detailed epics in English](docs/roadmap/FEATURES.en.md)
-- [Detailed epics in Hebrew](docs/roadmap/FEATURES.he.md)
+- [Life stages and 360 coverage](docs/roadmap/LIFE-STAGES.md)
+- [Foundational epics in English](docs/roadmap/FEATURES.en.md)
+- [Foundational epics in Hebrew](docs/roadmap/FEATURES.he.md)
 - [Hebrew roadmap](ROADMAP.he.md)
 - [Issue and Project guide](docs/roadmap/ISSUE-PROJECTS.md)
 - [Contributor playbook](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md)
-- [12 starter tasks](docs/roadmap/GOOD-FIRST-ISSUES.md)
+- [18 starter tasks](docs/roadmap/GOOD-FIRST-ISSUES.md)
 - [Epic template](.github/ISSUE_TEMPLATE/roadmap_epic.yml)
 - [Task template](.github/ISSUE_TEMPLATE/roadmap_task.yml)
 - [Testing](docs/testing.md)

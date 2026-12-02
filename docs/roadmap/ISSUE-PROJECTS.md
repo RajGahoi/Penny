@@ -85,7 +85,7 @@ Use the milestone as the release field. Do not add a duplicate `Release` custom 
 3. Link each child with "Add sub-issue".
 4. Add each parent to the Project.
 5. Set Category, Priority, Size, Difficulty, Skill and Milestone.
-6. Create a pinned Issue called `Roadmap index` with links to all 29 epics.
+6. Create a pinned Issue called `Roadmap index` with links to all 43 epics: the 29 foundational epics and the 14 life-stage epics.
 7. Add `roadmap` to every issue so the auto-add workflow picks it up.
 
 ---
@@ -96,6 +96,7 @@ Use the milestone as the release field. Do not add a duplicate `Release` custom 
 |---|---|---|---|
 | Status | Single select | Backlog, Ready, In progress, In review, Blocked, Done | Yes |
 | Category | Single select | Community, Connections, Daily cash flow, Budget and goals, Wealth and pension, Tax and rights, Life planning, Trust and platforms | Yes |
+| Life stage | Single select | Childhood, Teens, Service, Studies, Couple and family, Home, Peak career, Pre-retirement, Retirement, Late life, Estate, Cross-life, Business | For L epics |
 | Priority | Single select | P0, P1, P2, P3 | Yes |
 | Size | Single select | XS, S, M, L, XL | Yes |
 | Difficulty | Single select | Good first, Intermediate, Advanced | Yes |

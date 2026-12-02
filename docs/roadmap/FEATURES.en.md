@@ -1,6 +1,6 @@
 # Detailed epics - English
 
-This is the full detail behind the 29 epics in [ROADMAP](../../ROADMAP.md). Each epic is a parent Issue. Each child task is one PR.
+This is the full detail behind the 29 foundational epics in [ROADMAP](../../ROADMAP.md). The 14 life-stage epics are in [LIFE-STAGES](LIFE-STAGES.md). Each epic is a parent Issue. Each child task is one PR.
 
 **How to read a card:**
 1. Read "One line" and "Why".

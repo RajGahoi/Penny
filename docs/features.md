@@ -172,7 +172,7 @@ flowchart LR
 
 ## Roadmap
 
-The short product checklist is below. The living contributor roadmap, with 29 epics, first slices and test commands, is in [ROADMAP.md](../ROADMAP.md).
+The short product checklist is below. The living contributor roadmap, with 43 epics (29 foundational and 14 life-stage), first slices and test commands, is in [ROADMAP.md](../ROADMAP.md). The full life-stage gap map is in [docs/roadmap/LIFE-STAGES.md](roadmap/LIFE-STAGES.md).
 
 - [x] Hebrew-first UI with full right-to-left layout
 - [x] 18 banks and card companies, plus statement-file import

@@ -1,6 +1,6 @@
-# 12 good first issues
+# 18 good first issues
 
-**בעברית:** 12 משימות פתיחה. לכל אחת קובץ, פקודת בדיקה ו-3 תנאי "גמור". בחר אחת, כתוב "אני לוקח את זה", ופתח PR קטן.
+**בעברית:** 18 משימות פתיחה. לכל אחת קובץ, פקודת בדיקה ו-3 תנאי "גמור". בחר אחת, כתוב "אני לוקח את זה", ופתח PR קטן.
 
 These are real, small tasks. Each one is 30-120 minutes, touches one file or two, and has a clear test. They are designed for a first contribution.
 
@@ -295,6 +295,114 @@ npm test -- tests/pension.test.ts
 - [ ] Hebrew, English and mixed labels are covered.
 - [ ] The unknown fallback is explicit.
 - [ ] An empty label does not throw.
+
+---
+
+## GF-13 · Child savings and birth grant source brief
+
+**Time:** 90 minutes · **Difficulty:** Good first · **Area:** Life stages
+**File:** `docs/roadmap/research/child-savings.md`
+**Why:** The child stage needs a source, not a guess.
+
+**Task:**
+- Find the official source for the national child savings plan and the birth grant.
+- Write eligibility, amount, tax, withdrawal rules and a 5-line parent checklist.
+- Add the source URL, the year and the date checked.
+
+**Done when:**
+- [ ] Every claim has an official link and a year.
+- [ ] The checklist is 5 lines, not an article.
+- [ ] There is no advice and no real personal data.
+
+---
+
+## GF-14 · Release grant and service rights brief
+
+**Time:** 90 minutes · **Difficulty:** Good first · **Area:** Life stages
+**File:** `docs/roadmap/research/release-grant.md`
+**Why:** Service leavers face time-limited rights and grants.
+
+**Task:**
+- Find the official sources for the release grant, study fund and service rights.
+- Write eligibility, timing, documents and a 5-line checklist.
+- Add the source URL, the year and the date checked.
+
+**Done when:**
+- [ ] Every claim has an official link and a year.
+- [ ] The checklist names the next action.
+- [ ] There is no advice and no real personal data.
+
+---
+
+## GF-15 · Home purchase costs brief
+
+**Time:** 90 minutes · **Difficulty:** Good first · **Area:** Life stages
+**File:** `docs/roadmap/research/home-purchase-costs.md`
+**Why:** Buyers underestimate purchase tax, closing costs and first-year ownership costs.
+
+**Task:**
+- Find the official sources for purchase tax, betterment levy and closing costs.
+- Write a cost checklist: tax, lawyer, broker, inspection, renovation, arnona, vaad bayit, insurance.
+- Add the source URL, the year and the date checked.
+
+**Done when:**
+- [ ] Every cost has a source or a labelled estimate.
+- [ ] The checklist fits on one screen.
+- [ ] There is no advice and no real personal data.
+
+---
+
+## GF-16 · Estate and probate checklist brief
+
+**Time:** 90 minutes · **Difficulty:** Good first · **Area:** Life stages
+**File:** `docs/roadmap/research/estate-checklist.md`
+**Why:** The last life stage is the least documented and the most expensive to improvise.
+
+**Task:**
+- Find the official sources for a will, probate, beneficiaries and power of attorney.
+- Write a 7-line checklist and a document list.
+- Add the source URL, the year and the date checked.
+
+**Done when:**
+- [ ] The checklist says what to prepare, not how to draft a will.
+- [ ] Every claim has an official link and a year.
+- [ ] There is no legal advice and no real personal data.
+
+---
+
+## GF-17 · Long-term care and disability rights brief
+
+**Time:** 90 minutes · **Difficulty:** Good first · **Area:** Life stages
+**File:** `docs/roadmap/research/ltc-rights.md`
+**Why:** Families discover care rights only after a crisis.
+
+**Task:**
+- Find the official sources for long-term care insurance, disability rights and support.
+- Write a 5-line checklist and a list of documents.
+- Add the source URL, the year and the date checked.
+
+**Done when:**
+- [ ] The checklist distinguishes insurance, National Insurance and private cover.
+- [ ] Every claim has an official link and a year.
+- [ ] There is no advice and no real personal data.
+
+---
+
+## GF-18 · Self-employed tax reserve brief
+
+**Time:** 90 minutes · **Difficulty:** Good first · **Area:** Life stages
+**File:** `docs/roadmap/research/self-employed-tax.md`
+**Why:** Freelancers often spend money that is already committed to tax.
+
+**Task:**
+- Find the official sources for VAT, advance tax and the tax reserve.
+- Write a simple reserve formula and a 5-line checklist.
+- Add the source URL, the year and the date checked.
+
+**Done when:**
+- [ ] The formula has inputs, assumptions and a source.
+- [ ] The checklist names the next action.
+- [ ] There is no tax advice and no real personal data.
 
 ---
 
