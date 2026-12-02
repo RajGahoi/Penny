@@ -1,203 +1,45 @@
-name: דיווח על באג
-description: משהו ב-Penny לא עובד כפי שהוא צריך
-title: "[באג] "
-labels: ["type:bug", "needs-triage"]
+name: Bug report
+description: Something does not work as it should
+labels: [type:bug]
 body:
   - type: markdown
     attributes:
       value: |
-        תודה שאתם מדווחים. דיווח מדויק וממוקד הוא הדרך המהירה ביותר לתיקון.
-
-        **אל תדביקו סיסמאות בנק, מספרי חשבון, מספרי כרטיס, יתרות, תנועות אמיתיות או צילומי מסך לא מסוננים.** החליפו אותם בערכים בדויים.
-
-        **אם יש חשש לאובדן נתונים:** עצרו, צרו גיבוי, ורק אז המשיכו בבדיקה.
-
-        **זו בעיית אבטחה?** אל תפתחו פנייה ציבורית. השתמשו ב[דיווח פרטי על פגיעות](https://github.com/Sergey-Bar/Penny/security/advisories/new) כמתואר ב-SECURITY.md.
-
-        אפשר לכתוב בעברית או באנגלית.
-  - type: checkboxes
-    id: preflight
-    attributes:
-      label: לפני פתיחת הפנייה
-      options:
-        - label: חיפשתי בפניות הפתוחות והסגורות ואין כאן כפילות.
-          required: true
-        - label: אני על הגרסה האחרונה או על `main`.
-          required: true
-        - label: הסרתי מהדיווח כל סיסמה, טוקן, מספר חשבון, סכום אמיתי ופרט אישי.
-          required: true
-        - label: אם מדובר בבעיית אבטחה, אפתח דיווח פרטי ולא פנייה ציבורית.
-          required: true
+        **Never paste bank passwords, account numbers, card numbers, or real transactions.** Replace amounts and names with made-up ones.
+        Security problem? Do not open an issue; see [SECURITY.md](https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md).
   - type: textarea
     id: what
     attributes:
-      label: מה קרה, ומה היה צריך לקרות?
-      description: תארו מה ראיתם ומה היה אמור לקרות במקום.
+      label: What happened, and what did you expect?
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: איך לשחזר את הבעיה
-      description: הרצף הקצר ביותר שמראה את הבעיה.
-      placeholder: |
-        1. פותחים את ...
-        2. לוחצים על ...
-        3. רואים ...
-    validations:
-      required: true
-  - type: dropdown
-    id: area
-    attributes:
-      label: באיזה אזור באפליקציה?
-      options:
-        - מסך הבית
-        - תנועות
-        - תקציב ותחזית
-        - ייבוא, גיבוי ושחזור
-        - פנסיה והשקעות
-        - מחשבונים
-        - התראות וטלגרם
-        - AI ו-MCP
-        - הגדרות ופרופילים
-        - התקנה ועדכון
-        - אפליקציית שולחן העבודה
-        - תיעוד והאתר
-        - אחר או לא בטוח
-    validations:
-      required: true
-  - type: dropdown
-    id: frequency
-    attributes:
-      label: באיזו תדירות זה קורה?
-      options:
-        - כל פעם
-        - רוב הפעמים
-        - לפעמים
-        - פעם אחת, ולא הצלחתי לשחזר
-    validations:
-      required: true
-  - type: dropdown
-    id: impact
-    attributes:
-      label: כמה זה חוסם אתכם?
-      options:
-        - אי אפשר להשתמש ב-Penny בכלל
-        - פיצ'ר מרכזי שבור
-        - הפרעה קטנה או בעיה קוסמטית
-        - לא בטוח
-    validations:
-      required: true
-  - type: dropdown
-    id: data_loss
-    attributes:
-      label: האם נפגעו נתונים?
-      options:
-        - לא
-        - כן, תנועות חסרות או כפולות
-        - כן, יתרות או חישובים לא נכונים
-        - כן, קובץ הנתונים או הגיבוי ניזוקו
-        - לא בטוח
-    validations:
-      required: true
-  - type: dropdown
-    id: regression
-    attributes:
-      label: האם זה עבד בעבר?
-      options:
-        - כן, וזה נשבר אחרי עדכון
-        - כן, וזה נשבר בלי עדכון
-        - לא, זה מעולם לא עבד
-        - לא בטוח
+      label: Steps to reproduce
+      placeholder: "1. Open ...\n2. Click ...\n3. See ..."
     validations:
       required: true
   - type: dropdown
     id: install
     attributes:
-      label: איך אתם מריצים את Penny?
-      options:
-        - אפליקציית Windows
-        - אפליקציית Mac
-        - Docker
-        - מהקוד (source)
-    validations:
-      required: true
-  - type: dropdown
-    id: access
-    attributes:
-      label: איך אתם ניגשים ל-Penny?
-      options:
-        - מהמחשב שמריץ אותה
-        - מהטלפון ברשת הביתית
-        - מרחוק דרך Tailscale או Cloudflare
-        - לא בטוח
+      label: How do you run Penny?
+      options: [Windows app, Mac app, Docker, From source]
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: גרסת Penny
-      description: מופיעה בהגדרות, או תג הגרסה שהורדתם.
-      placeholder: "1.1.0"
-    validations:
-      required: true
-  - type: dropdown
-    id: os
-    attributes:
-      label: מערכת הפעלה
-      options:
-        - Windows 11
-        - Windows 10
-        - macOS
-        - Linux
-        - אחר
-    validations:
-      required: true
-  - type: dropdown
-    id: language
-    attributes:
-      label: באיזו שפה הוגדרה Penny?
-      options:
-        - עברית
-        - אנגלית
-        - אחר
-    validations:
-      required: true
+      label: Penny version
+      description: Settings shows it, or the release you downloaded.
+      placeholder: "1.1.1"
   - type: input
-    id: browser
+    id: bank
     attributes:
-      label: דפדפן וגרסה (אם ניגשים מהדפדפן)
-      description: אופציונלי. למשל Chrome 131 או Safari 18.
-      placeholder: "Chrome 131"
-  - type: input
-    id: node
-    attributes:
-      label: גרסת Node (אם מריצים מהקוד)
-      description: אופציונלי. הריצו `node -v`.
-      placeholder: "v22.11.0"
-  - type: checkboxes
-    id: tried
-    attributes:
-      label: מה כבר ניסיתם?
-      options:
-        - label: הפעלה מחדש של Penny.
-        - label: שחזור עם נתוני הדגמה (`npm run demo`).
-        - label: ניסיון במכשיר או בדפדפן אחר.
-        - label: חיפוש בהודעת השגיאה ובדוקומנטציה.
+      label: Bank or card, if it is a sync problem
+      placeholder: "e.g. Max, Hapoalim"
   - type: textarea
     id: logs
     attributes:
-      label: הודעת שגיאה או שורות לוג רלוונטיות
-      description: הסירו קודם שמות, מספרי חשבון, טוקנים וסכומים. השאירו ריק אם אין.
+      label: Error message or log lines (with personal details removed)
       render: text
-  - type: textarea
-    id: commands
-    attributes:
-      label: פקודות שהרצתם
-      description: אם מריצים מהקוד, העתיקו את הפקודות הרלוונטיות ואת הפלט שלהן, בלי נתונים אישיים.
-      render: shell
-  - type: textarea
-    id: extra
-    attributes:
-      label: משהו נוסף?
-      description: צילומי מסך מסוננים, מתי זה התחיל, או פנייה קשורה.

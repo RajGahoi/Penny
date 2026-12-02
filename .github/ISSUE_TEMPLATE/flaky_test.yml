@@ -1,78 +1,61 @@
-name: בדיקה לא יציבה
-description: בדיקה שעברה רק בניסיון חוזר, או נכשלה לסירוגין, עם אחראי ותאריך פקיעה
-title: "[בדיקה לא יציבה] "
+name: Flaky test
+description: A test that passed only on retry, or failed intermittently, with an owner and a quarantine expiry
+title: "flaky: "
 labels: ["flaky"]
 body:
   - type: markdown
     attributes:
       value: |
-        כשל לא יציב הוא כשל אמיתי שברח בריצה אחת. הבדיקה נכנסת להסגר, לא נמחקת:
-        מוסיפים `// quarantine: #<this issue>` מעל או ליד הבדיקה שדולגה. ההסגר פג אחרי שבועיים;
-        אם הוא לא תוקן עד אז, אזור הבדיקות של האחראי נצבע אדום.
+        A flake is a real failure that escaped one run. The test is quarantined, not deleted:
+        add `// quarantine: #<this issue>` on or above the skipped assertion. The quarantine
+        expires after two weeks; if it is not fixed by then the owning test area is red.
   - type: input
     id: spec
     attributes:
-      label: קובץ הבדיקה וכותרת הבדיקה
+      label: Spec and test title
       placeholder: "e2e/sync.spec.ts :: a 409 reply exits the syncing state"
     validations:
       required: true
   - type: input
     id: runs
     attributes:
-      label: ריצה שנכשלה או דוח פלייק
-      description: קישור לריצת ה-workflow או העתקה של הרשומה מ-qa/reports/flake.json.
-    validations:
-      required: true
-  - type: dropdown
-    id: environment
-    attributes:
-      label: איפה זה נכשל?
-      options:
-        - CI (GitHub Actions)
-        - מקומי
-        - גם CI וגם מקומי
-        - לא ידוע
+      label: Failing run or flake report
+      description: Link the workflow run or paste the qa/reports/flake.json entry.
     validations:
       required: true
   - type: textarea
     id: evidence
     attributes:
-      label: ראיות לכשל
-      description: שגיאה, trace, צילום מסך או שני הניסיונות החוזרים שעברו ומראים את המרוץ.
+      label: Failure evidence
+      description: Error, trace, screenshot or the two passing retries that show the race.
       render: text
     validations:
       required: true
   - type: input
     id: owner
     attributes:
-      label: אחראי
-      description: אדם אחד, לא צוות.
+      label: Owner
+      description: One person, not a team.
       placeholder: "@Sergey-Bar"
     validations:
       required: true
   - type: input
     id: expires
     attributes:
-      label: תאריך פקיעת ההסגר
-      description: תאריך שלא עובר שבועיים מהיום.
+      label: Quarantine expiry
+      description: A date at most two weeks from today.
       placeholder: "2026-12-15"
     validations:
       required: true
-  - type: input
-    id: first_seen
-    attributes:
-      label: מתי זה נראה לראשונה?
-      description: תאריך או קישור לריצה הראשונה הידועה. אופציונלי.
-      placeholder: "2026-12-02"
   - type: dropdown
     id: cause
     attributes:
-      label: סיבה משוערת
+      label: Suspected cause
       options:
-        - תזמון או אנימציה
-        - מצב משותף בין בדיקות
-        - שירות חיצוני או רשת
-        - נתוני בדיקה לא דטרמיניסטיים
-        - לא ידוע
+        - timing or animation
+        - shared state between specs
+        - external service or network
+        - nondeterministic test data
+        - unknown
     validations:
       required: true

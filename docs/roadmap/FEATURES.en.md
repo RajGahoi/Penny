@@ -34,7 +34,7 @@ This is the full detail behind the 29 epics in [ROADMAP](../../ROADMAP.en.md). E
 
 **How:**
 1. Open `docs/roadmap/GOOD-FIRST-ISSUES.md` and pick 10 items.
-2. Create one issue per item with `roadmap_task.yml`.
+2. Create one issue per item and apply `roadmap` and `type:task`.
 3. Add the file and test link, and set `Difficulty: Good first`.
 4. Add `good first issue`, `help wanted`, `area:*`.
 5. Ask two new contributors to follow the steps and mark where they got stuck.
@@ -1046,8 +1046,8 @@ This is the full detail behind the 29 epics in [ROADMAP](../../ROADMAP.en.md). E
 
 ## Appendix: turning an epic into issues
 
-1. Open a parent issue with `roadmap_epic.yml`.
-2. Add 2-4 child issues with `roadmap_task.yml`.
+1. Open a parent issue and apply `roadmap` and `type:epic`.
+2. Add 2-4 child issues and apply `roadmap` and `type:task`.
 3. Link each child to the parent with "Add sub-issue".
 4. Add the parent to the Project, set Category, Priority, Size and Release.
 5. Add `area:*` and `difficulty:*` labels.

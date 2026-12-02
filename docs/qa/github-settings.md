@@ -121,34 +121,10 @@ stack, auth, crypto or database code.
 
 ## Labels
 
-Every public issue form (`bug_report`, `bank_sync`, `feature_request`, `question`) applies
-`needs-triage`, so the queue is one filter: `is:issue is:open label:needs-triage`. Triage removes it
-after the issue is accepted, or closes the issue with `duplicate`, `invalid` or `wontfix`. Missing
-information gets `needs-repro`; the issue stays open but is not planned until the reporter replies.
-
-| Label                           | Meaning                                                                 |
-| ------------------------------- | ----------------------------------------------------------------------- |
-| `needs-triage`                  | No maintainer has reviewed it yet.                                      |
-| `type:bug`                      | Confirmed defect.                                                       |
-| `type:feature`                  | Accepted feature request.                                               |
-| `question`                      | Usage or setup question.                                                |
-| `documentation`                 | Documentation-only change.                                              |
-| `area:connections`              | Bank, card, pension or import connection.                               |
-| `roadmap`                       | Planning queue for the Penny Roadmap project.                           |
-| `type:epic`, `type:task`        | Roadmap parent and child issues.                                        |
-| `needs-repro`                   | Waiting for a minimal reproduction or missing environment details.      |
-| `good first test`, `type:test`  | A test-gap issue. It names the file and the assertion to add.           |
-| `flaky`                         | A quarantined test. It names the spec, the failing run and the expiry.  |
-| `security`                      | Internal security tracking. Public issues never contain the details.    |
-| `breaking`, `deps`, `automerge` | Release and maintenance work owned by a maintainer.                     |
-
-The full type, area, size, priority and difficulty table is in
-`docs/roadmap/ISSUE-PROJECTS.md`. A dropdown in a form records the answer; the maintainer applies
-the matching label after triage.
-
-Public forms use `type:bug` or `type:feature`; a bank sync issue also adds `area:connections`. The
-Hebrew issue title prefix (`[באג]`, `[בקשה]`, `[סנכרון]`, `[שאלה]`) makes the queue readable before
-any label is applied. Roadmap epics and tasks use `[אפיק]` and `[משימה]` and the `roadmap` project.
+`area:*`, `type:test`, `good first test`, `security`, `flaky`, `needs-repro`, `breaking`,
+`automerge`, `deps`, `documentation`. A `good first test` issue names the file to touch and the
+assertion to add. A `flaky` issue names the owning spec, the first failing run and the quarantine
+expiry.
 
 ## Quarterly review
 

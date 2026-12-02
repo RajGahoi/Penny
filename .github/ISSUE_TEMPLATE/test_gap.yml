@@ -1,57 +1,57 @@
-name: פער בבדיקות
-description: התנהגות שאין לה בדיקה, עם הקובץ והאסרשן שצריך להוסיף
-title: "[פער בדיקות] "
+name: Test gap
+description: A behaviour that is not covered by a test, with the file and the assertion to add
+title: "test: "
 labels: ["type:test"]
 body:
   - type: markdown
     attributes:
       value: |
-        פנייה טובה לפער בדיקה מציינת קובץ אחד, התנהגות אחת והאסרשן שהיה נכשל היום.
-        פנייה שמתאימה למתחילים מסומנת גם ב-`good first test` כדי שיהיה קל למצוא אותה.
+        A good test-gap issue names one file, one behaviour and the assertion that would fail today.
+        These are the issues labelled `good first test`.
   - type: input
     id: area
     attributes:
-      label: אזור
-      description: איזו שכבה ואיזו תיקייה, למשל L1 src/server/import או L2 tests/components.
+      label: Area
+      description: Which layer and folder, for example L1 src/server/import or L2 tests/components.
       placeholder: "L3 src/server/db/queries/planned.ts"
     validations:
       required: true
   - type: textarea
     id: behaviour
     attributes:
-      label: התנהגות שאינה מכוסה
-      description: מה יכול להישבר בלי שבדיקה תבחין?
+      label: Behaviour that is not covered
+      description: What can break without a test noticing?
     validations:
       required: true
   - type: textarea
     id: assertion
     attributes:
-      label: אסרשן מוצע
-      description: הבדיקה הקטנה ביותר שתיכשל היום ותעבור אחרי השינוי.
+      label: Proposed assertion
+      description: The smallest test that would fail today and pass after the change.
       render: typescript
     validations:
       required: true
   - type: input
     id: file
     attributes:
-      label: קובץ הבדיקה להוספה או לעריכה
+      label: Test file to add or edit
       placeholder: "tests/planned-route.test.ts"
     validations:
       required: true
   - type: dropdown
     id: difficulty
     attributes:
-      label: רמת קושי
+      label: Difficulty
       options:
-        - מתאים לבדיקה ראשונה (good first test)
-        - בינוני
-        - דורש fixture
+        - good first test
+        - medium
+        - needs a fixture
     validations:
       required: true
   - type: checkboxes
     id: safety
     attributes:
-      label: בטיחות נתונים
+      label: Data safety
       options:
-        - label: הבדיקה לא צריכה נתוני בנק אמיתיים, מספר חשבון, סיסמה או טוקן
+        - label: This test needs no real bank data, account number, password or token
           required: true

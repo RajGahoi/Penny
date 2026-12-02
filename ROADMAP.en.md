@@ -39,7 +39,7 @@
 
 ## 3. Current state
 
-**Version:** `1.1.0` (2026-12-02).
+**Version:** `1.1.1` (2026-12-02).
 
 **Already strong:**
 - 18 Israeli banks and card companies, file import, OFX, smart sheets.
@@ -268,8 +268,6 @@ A direction table, not a copy. Each row is a general product pattern, and the Is
 - [Issue and Project guide](docs/roadmap/ISSUE-PROJECTS.md)
 - [Contributor playbook](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md)
 - [12 starter tasks](docs/roadmap/GOOD-FIRST-ISSUES.md)
-- [Epic template](.github/ISSUE_TEMPLATE/roadmap_epic.yml)
-- [Task template](.github/ISSUE_TEMPLATE/roadmap_task.yml)
 - [Testing](docs/testing.md)
 - [P0 journeys](docs/qa/p0-flows.md)
 - [GitHub settings](docs/qa/github-settings.md)

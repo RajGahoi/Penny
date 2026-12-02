@@ -35,7 +35,7 @@
 
 **איך בונים:**
 1. פתח `docs/roadmap/GOOD-FIRST-ISSUES.md` ובחר 10 פריטים.
-2. לכל פריט צור Issue בטופס `roadmap_task.yml`.
+2. לכל פריט צור Issue והחל `roadmap` ו-`type:task`.
 3. הוסף קישור לקובץ ולבדיקה, וסמן `Difficulty: Good first`.
 4. הוסף תוויות `good first issue`, `help wanted`, `area:*`.
 5. בקש משני תורמים חדשים לעבור על ההוראות ולסמן היכן נתקעו.
@@ -1075,8 +1075,8 @@
 
 ## נספח: איך הופכים אפיק ל-Issues
 
-1. פתח Issue אב בטופס `roadmap_epic.yml`.
-2. הוסף 2-4 תתי-issues בטופס `roadmap_task.yml`.
+1. פתח Issue אב והחל `roadmap` ו-`type:epic`.
+2. הוסף 2-4 תתי-issues והחל `roadmap` ו-`type:task`.
 3. חבר כל תת-issue ל-אב דרך "Add sub-issue".
 4. הוסף את האב ל-Project, קבע Category, Priority, Size, Release.
 5. הוסף תוויות `area:*` ו-`difficulty:*`.

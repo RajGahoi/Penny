@@ -39,7 +39,7 @@
 
 ## 3. מצב נוכחי
 
-**גרסה:** `1.1.0` (2026-12-02).
+**גרסה:** `1.1.1` (2026-12-02).
 
 **חזק כבר היום:**
 - 18 בנקים וחברות אשראי, ייבוא קבצים, OFX, גיליונות חכמים.
@@ -268,8 +268,6 @@
 - [מדריך Issues ו-Projects](docs/roadmap/ISSUE-PROJECTS.md)
 - [מדריך תורם](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md)
 - [12 משימות פתיחה](docs/roadmap/GOOD-FIRST-ISSUES.md)
-- [תבנית אפיק](.github/ISSUE_TEMPLATE/roadmap_epic.yml)
-- [תבנית משימה](.github/ISSUE_TEMPLATE/roadmap_task.yml)
 - [בדיקות](docs/testing.md)
 - [מסעות P0](docs/qa/p0-flows.md)
 - [הגדרות GitHub](docs/qa/github-settings.md)
