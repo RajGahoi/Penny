@@ -226,7 +226,7 @@ The foundational epics cover the product. The life-stage layer covers the househ
 - Integrate or import, do not custody.
 - Calculate and explain, do not advise.
 - Use a checklist and a document vault for legal and estate events.
-- If a feature needs a licence, a partner or a professional, do not fake it.
+- No licence assumption. If a feature needs a financial licence, an open banking API or a direct connection to every provider, replace it with an import, a local connector, manual entry or a checklist.
 
 ---
 
@@ -303,6 +303,7 @@ The foundational epics cover the product. The life-stage layer covers the househ
 
 - Money movement, trading, bill payment, credit applications.
 - Tax, investment or insurance advice.
+- A licensed aggregator, an open banking API dependency, or a direct connection to every bank, pension provider, insurer or investment house.
 - A hosted data warehouse or cloud database.
 - A social comparison layer or user ranking.
 - A promise of every bank or every pension product.

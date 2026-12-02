@@ -5,7 +5,7 @@
 
 > **One line:** Penny is a local-first, Israeli-only financial platform for the whole household, from birth to estate. The goal is not to copy every app. The goal is to cover every necessary decision, with evidence, without turning into a bank, an insurer, a broker or a law firm.
 
-> **Rule:** If a feature does not improve a decision, do not build it. If a rare event needs a legal or licensed act, build a checklist and a document vault, not a fake engine.
+> **Rule:** If a feature does not improve a decision, do not build it. If a rare event needs a legal act, build a checklist and a document vault. We do not assume a financial licence, an open banking API, or a universal provider connection.
 
 ---
 
@@ -43,7 +43,20 @@ A household should be able to start at any life stage and get four things:
 
 ## 3. Gap register
 
-Status key: **Covered** is good today. **Deepen** exists but is not enough. **Build** is missing. **Partner** needs a licence or a provider. **Skip** is not necessary now or would be over-engineering.
+Status key: **Covered** is good today. **Deepen** exists but is not enough. **Build** is missing. **Import** means the user supplies a file or manual data. **Local connector** means user-run automation on the user's machine. **Checklist** means a guided action with no automated regulated act. **Skip** is not necessary now or would be over-engineering.
+
+### The no-licence rule
+
+Penny is open source and local-first. It will not depend on a financial licence, an open banking API, or a direct connection to every bank, pension provider, insurer or investment house.
+
+- **Data enters one of three ways:** a local connector on the user's machine, a file import, or manual entry.
+- **Credentials never leave the device.** No cloud aggregator, no API key, no custody.
+- **No licensed act.** We do not move money, open products, transfer pensions, sell insurance, file tax or draft a will.
+- **No universal connection promise.** A provider can break. The user can always import a file or enter data manually.
+- **Community-maintained connectors.** A broken connector is a normal maintenance task, not a blocked roadmap.
+- **Portable by default.** Export, wipe and restore for every new table.
+
+If an epic needs a licence to work, rewrite it as an import, a local connector, manual entry or a checklist before it enters the roadmap.
 
 ### Birth and childhood
 
@@ -122,6 +135,8 @@ Status key: **Covered** is good today. **Deepen** exists but is not enough. **Bu
 | Pension and study fund for self-employed | Partial: pension tools | Deepen | L4 |
 | Side income and irregular income | Partial: income categories | Deepen | L3, L4 |
 | Foreign income and foreign accounts | Partial: manual accounts | Build | L8, L10 |
+| Aliyah, relocation and tax residency | Missing | Build checklist | L4, L10 |
+| Business failure and debt restructuring | Missing | Build checklist | L4, L9 |
 | Severance and job change | Partial: calculator | Deepen | L3 |
 | Education funding for children | Missing | Build | L1, L5 |
 | Salary and benefits benchmark | Missing | Skip: no reliable local data | None |
@@ -164,6 +179,9 @@ Status key: **Covered** is good today. **Deepen** exists but is not enough. **Bu
 | Digital legacy and account closure | Missing | Build checklist | L11, L12 |
 | Funeral and burial costs | Missing | Build checklist | L11 |
 | Estate inventory | Partial: family document | Deepen | L11, L12 |
+| Death of spouse and widowhood | Missing | Build checklist | L11 |
+| Aging parents and care coordination | Missing | Build checklist | L11 |
+| Windfall, inheritance and sudden wealth | Missing | Build checklist | L8, L11 |
 | Inherited assets and cost basis | Missing | Build | L11, L10 |
 | Family transfers and gifts | Missing | Build checklist | L11, L12 |
 
@@ -173,6 +191,8 @@ Status key: **Covered** is good today. **Deepen** exists but is not enough. **Bu
 |---|---|---|---|
 | Emergency fund and liquidity ladder | Partial: calculator | Deepen | L9 |
 | Income shock and job loss | Partial: forecast | Deepen | L9, L13 |
+| Market crash and sequence risk | Partial: scenarios | Deepen | L9, L13 |
+| Unemployment rights and retraining | Partial: benefits | Deepen | L10 |
 | Debt cockpit across overdraft, cards, loans and mortgage | Partial: loans and credit score | Build | L9 |
 | Insurance gaps and duplicates | Partial: insurance list | Deepen | L9 |
 | Fraud, phishing and unauthorized charges | Missing | Build | L9 |
@@ -197,9 +217,9 @@ This is a pattern table, not a copy of any product. The goal is parity where it 
 | Market pattern | What users expect | Penny plan | Decision |
 |---|---|---|---|
 | Bank and card aggregation | One place for every account | 18 providers, files, imports, confidence and health states | Deepen |
-| Open banking licence and consent | Regulated read-only connection | Partner or import; never custody the password in a cloud | Partner |
+| Open banking licence and consent | Regulated read-only connection | We do not assume a licence. Use a local connector or import, and never custody a cloud password | Local connector + import |
 | Pension clearing house | One click for all pension products | Parser plus guided import, fees, tracks, beneficiaries | Build C2.2, L11 |
-| Insurance data from the national hub | All policies in one view | Import or partner, then map cover, gaps, renewals and claims | Partner, L9 |
+| Insurance data from the national hub | All policies in one view | Import the user's own report or use a local connector, then map cover, gaps, renewals and claims | Import + local connector, L9 |
 | Net worth across assets | Cash, pension, property, investments, crypto, RSU | Full asset taxonomy, liquidity, evidence | Build L8 |
 | Real estate valuation | A current value for the home | Index-based estimate with method, month and confidence | Build L7 |
 | Rental management | Rent, expenses, vacancy, tenant | Track yield and costs; no property management | Build L7 |
@@ -215,6 +235,10 @@ This is a pattern table, not a copy of any product. The goal is parity where it 
 | Manual and offline mode | No bank connection | Manual entry, import, local-first | Covered |
 | Mobile app | Use it on the phone | PWA first, native later | Deepen C8.2 |
 | Community and education | Learn with others | Life-stage checklists and guides, not a social feed | Build L13 |
+| Pension enrollment and transfer | Move or open a pension product | A licensed process we do not own. Show the checklist and official links; no transfer | Checklist |
+| Insurance purchase and claims | Buy a policy or file a claim | A licensed process we do not own. Track the policy and claim status; no sale | Checklist |
+| B2B employer pension platform | Employer-managed enrollment | Not consumer; skip | Skip |
+| Round-ups and dynamic savings | Save automatically from spending | Skip: behavior, not core | Skip |
 | Human adviser marketplace | Talk to a person | Link to official processes and licensed professionals | Skip |
 | Product sales and credit offers | Get a better product | No sales, no ranking, no hidden commission | Skip |
 | Robo-advisory | Tell me what to buy | Calculator and trade-off, not advice | Skip |
@@ -248,15 +272,16 @@ Every relevant item from the external product roadmap that we reviewed is mapped
 | Portfolio analytics | Deepen | C5.4, L8 |
 | Trash and restore | Covered | C8.3 |
 | Split descriptions | Covered | C3.1 |
-| Advanced split and link | Covered | C5.2 |
+| Advanced split and link | Covered | Existing flow matches |
+| Transfer and payment matching | Covered | Existing flow matches |
 | Rich budgeting | Deepen | C4.2 |
 | Financial goals | Deepen | C4.3 |
-| Self-hosting | Covered | C8.2 |
+| Self-hosting | Covered | Existing self-host docs |
 | Tag analysis widget | Build | C4.1 |
 | Tag-based budgeting | Build | C4.1 |
 | Native mobile | Deepen, PWA first | C8.2 |
 
-**The moat:** local-first privacy, full Israeli life-stage coverage, household collaboration, evidence, and community. Not a marketplace.
+**The moat:** local-first privacy, no licence dependency, full Israeli life-stage coverage, household collaboration, evidence, and community. Not a marketplace.
 
 ---
 
@@ -267,7 +292,9 @@ Each epic has a **depth** label:
 - **Understand:** explain what changed and why.
 - **Decide:** run a calculator or scenario.
 - **Act:** checklist, document, reminder or export.
-- **Partner:** a licensed provider or official data source does the regulated part.
+- **Import:** the user supplies a file or manual data.
+- **Local connector:** user-run automation on the user's machine, with no cloud credentials.
+- **Checklist:** a guided action with no automated regulated act.
 
 ### L1 · Child and teen money hub
 `P1` · `M` · `Fullstack/Product` · `#area:goals` `#israel` · **Depth: Track, Decide, Act**
@@ -280,6 +307,7 @@ Each epic has a **depth** label:
 - [ ] Childcare and school cost budget, including annual and monthly view.
 - [ ] Teen mode: allowance, first account, debit card and savings goal, with limited permissions.
 - [ ] Scam and digital safety checklist for teens.
+- [ ] Special needs child rights and support checklist.
 **First slice:** Add a child savings goal that links to an existing account and shows monthly progress.
 **Done when:** A parent can track one child end to end, and a teen can see only their own view.
 **Depends on:** C4.3, C8.1, L12.
@@ -294,6 +322,7 @@ Each epic has a **depth** label:
 - [ ] Soldier pay, allowances and service rights checklist.
 - [ ] Release grant, study fund and eligible uses.
 - [ ] Student loan, tuition and rent plan.
+- [ ] Pension and study fund data by file import or a local connector.
 - [ ] First job checklist: payslip, tax coordination, pension, study fund, emergency fund.
 - [ ] First car, license and travel goals.
 **First slice:** Add a release grant and study fund checklist with official links.
@@ -329,6 +358,8 @@ Each epic has a **depth** label:
 - [ ] Income stability and concentration.
 - [ ] RSU, option and ESPP tracking: vesting, cost, tax, concentration.
 - [ ] Side income and foreign income categories.
+- [ ] Aliyah, relocation and tax residency checklist.
+- [ ] Business failure and debt restructuring checklist.
 **First slice:** Add a tax reserve target for self-employed income.
 **Done when:** A user can see how much of the business cash is already committed to tax.
 **Depends on:** C6.1, L3, L8.
@@ -389,10 +420,12 @@ Each epic has a **depth** label:
 **Why:** A 360 platform cannot stop at bank accounts and a single portfolio.
 **Build:**
 - [ ] Full asset taxonomy with liquidity and tax treatment.
+- [ ] Brokerage, fund and pension data by file import or a local connector; no universal connection.
 - [ ] Crypto, P2P, private equity, collectibles and foreign accounts.
 - [ ] RSU, options and concentrated employer stock.
 - [ ] Portfolio analytics: allocation, currency, sector, concentration, gainers and losers.
 - [ ] Dividends, splits and tax lots.
+- [ ] Windfall and inheritance allocation checklist.
 **First slice:** Add one alternative asset with value, cost, currency and source.
 **Done when:** Net worth covers every asset class the user owns, with evidence.
 **Depends on:** C5.1, C5.2, C5.3, C5.4, L4.
@@ -405,10 +438,13 @@ Each epic has a **depth** label:
 **Why:** Protection and debt are the two largest sources of financial fragility in Israeli households.
 **Build:**
 - [ ] Insurance coverage map: life, health, disability, LTC, home, car, mortgage life, business.
+- [ ] Policies by import or manual entry; no insurance hub dependency.
 - [ ] Gaps, duplicates, renewals and claims checklist.
 - [ ] Debt cockpit: overdraft, cards, installments, loans and mortgage.
+- [ ] Merchant intelligence and top payees, with anomaly evidence.
 - [ ] Emergency fund and liquidity ladder.
 - [ ] Fraud, phishing, unauthorized charge and recovery checklist.
+- [ ] Market crash and income shock playbook.
 **First slice:** Add a coverage-gap card for one family profile.
 **Done when:** A household can see the top 3 protection or debt risks with a next action.
 **Depends on:** C6.3, L12.
@@ -424,6 +460,7 @@ Each epic has a **depth** label:
 - [ ] Refund, loss carryforward, donations and credit points.
 - [ ] Rental, foreign, crypto and self-employed income.
 - [ ] Rights wizard: reserves, arnona, work grant, child savings, disability, unemployment.
+- [ ] Unemployment rights and retraining checklist.
 - [ ] "What if I sell" and "what if I earn more" estimates.
 **First slice:** Add one rights wizard for reserve duty.
 **Done when:** A user can see what applies, what is missing and where to act.
@@ -440,6 +477,8 @@ Each epic has a **depth** label:
 - [ ] Beneficiary review across pension, insurance and accounts.
 - [ ] Power of attorney, guardianship and digital legacy checklist.
 - [ ] Long-term care and health cost planner.
+- [ ] Aging parents, care coordination and widowhood checklist.
+- [ ] Windfall and sudden wealth checklist.
 - [ ] Estate inventory, funeral and family transfer checklist.
 **First slice:** Add a beneficiary review checklist across 3 product types.
 **Done when:** A user can see the documents and people that need attention, with a next action.
@@ -506,7 +545,8 @@ Each epic has a **depth** label:
 - A hosted database of household data.
 - A promise of universal bank or product coverage.
 - Reverse mortgage, annuity or any regulated product we do not own.
-- A feature that needs a licence, unless it is a checklist, an import or a partner link.
+- A licensed aggregator, an open banking API dependency, or a direct connection to every bank, pension provider, insurer or investment house.
+- A feature that needs a financial licence. Replace it with an import, a local connector, manual entry or a checklist.
 
 **Why:** These are either regulated, a conflict of interest, or a permanent surface area that does not improve a household decision.
 
@@ -523,7 +563,7 @@ A 10/10 Penny is not the app with the most buttons. It is the app that answers t
 - **One document rule.** Every important document has a home and an owner.
 - **One household rule.** Roles and permissions, with separate and shared money.
 - **One exit rule.** Export, wipe and restore for every new table.
-- **One build rule.** If it needs a licence, partner or professional, do not fake it.
+- **One build rule.** No licence assumption. If it needs a financial licence, use an import, a local connector, manual entry or a checklist.
 - **One community rule.** Each epic has a first slice that a new contributor can ship.
 
 ---

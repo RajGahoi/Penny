@@ -167,6 +167,7 @@ Use the milestone as the release field. Do not add a duplicate `Release` custom 
 - [ ] 2-3 done conditions.
 - [ ] Size and skill.
 - [ ] No hidden dependency.
+- [ ] No financial licence, open banking API or universal provider connection is required. If it is, rewrite it as an import, a local connector, manual entry or a checklist.
 - [ ] Official source for tax, pension or rights.
 
 ### Definition of Done
@@ -370,4 +371,5 @@ If a command needs a project number you do not have, open the Project URL. The n
 - Do not close an epic before its child issues are Done or moved.
 - Do not add a custom automation before a real repeated pain.
 - Do not put real bank data, account numbers, passwords or tokens in any issue, PR or screenshot.
+- Do not create an epic that depends on a financial licence, an open banking API or a universal provider connection. Rewrite it as an import, a local connector, manual entry or a checklist.
 - Do not use the roadmap to promise dates to users. Use the release theme, not a promise.
