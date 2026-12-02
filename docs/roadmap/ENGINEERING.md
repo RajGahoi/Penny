@@ -475,7 +475,38 @@ Status: **Covered**, **Partial**, **Missing**, **Debt** (works but needs a plann
 
 ---
 
-## 5. What not to build
+## 5. Bugs and known risks
+
+A bug is not closed because the code changed. It is closed when the reproduction is covered by a test, or the PR explains why a test is not possible.
+
+| Severity | Example | First response | Fix target |
+|---|---|---|---|
+| P0 | Data loss, wrong money, secret leak, auth bypass | 24 hours | Immediate hotfix |
+| P1 | A core flow is blocked, no workaround | 3 days | Next patch |
+| P2 | Wrong result with a workaround | 14 days | Next minor |
+| P3 | Cosmetic or rare | Next release | Backlog |
+
+Every bug report uses `.github/ISSUE_TEMPLATE/bug_report.yml` and includes version, build, reproduction, expected, actual, data sensitivity and a screenshot with no real data.
+
+Known risks and defect classes from the current quality audit:
+
+| Risk | Severity | Why it matters | Action |
+|---|---|---|---|
+| Key file instead of OS keychain | P1 | A disk copy plus the key file decrypts secrets | E4 |
+| Plaintext SQLite instead of SQLCipher | P1 | A disk copy exposes transactions | E4 |
+| Scraper shares the server process | P1 | A compromised scraper can read the database | E4 |
+| No external penetration test | P2 | No independent adversarial result | E4 |
+| Visual baselines run only on Linux | P2 | A Windows font or layout bug can ship | E6, E11 |
+| Component coverage is low | P2 | UI regressions escape unit tests | E6, E7 |
+| Mutation tail is below target | P2 | Weak tests can miss a real defect | E6 |
+| Nightly history is short | P2 | A flake can look green | E6 |
+| Windows bind-mount performance is not the reference | P3 | A false performance number can mislead | E5 |
+| Single-maintainer bypass | P3 | A review can be skipped | E12 |
+| Scorecard can go stale | P3 | A green claim can be old | E12 |
+
+---
+
+## 6. What not to build
 
 - Microservices, Kubernetes, a service mesh or a message broker.
 - A cloud database, a hosted multi-tenant backend or a CDN dependency.
@@ -492,7 +523,7 @@ Status: **Covered**, **Partial**, **Missing**, **Debt** (works but needs a plann
 
 ---
 
-## 6. Release lanes
+## 7. Release lanes
 
 | Release | Engineering theme | Epics |
 |---|---|---|
@@ -502,7 +533,7 @@ Status: **Covered**, **Partial**, **Missing**, **Debt** (works but needs a plann
 
 ---
 
-## 7. How to contribute
+## 8. How to contribute
 
 1. Pick an E epic and read its card.
 2. Start with the "First slice", not the whole epic.
