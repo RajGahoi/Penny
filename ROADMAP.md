@@ -60,10 +60,10 @@
 - Accessibility, PWA, backup verification and test coverage in money paths.
 
 **Why this is a 10/10 roadmap:**
-- 43 epics: 29 foundational and 14 life-stage epics, each with a starting file, a test command and 3 "done" conditions.
+- 59 epics: 29 foundational, 14 life-stage and 16 engineering epics, each with a starting file, a test command and 3 "done" conditions.
 - Every epic is split into 2-4 child issues, and every child is one PR.
 - One source of truth for Status: the Project. One narrative: this document.
-- 18 real starter tasks, each with a file and a test, not "ideas".
+- 24 real starter tasks, each with a file and a test, not "ideas".
 - Success measures, anti-goals, and privacy and security rules.
 - Hebrew and English, RTL, and every number has a source or an as-of date.
 
@@ -108,6 +108,8 @@ A direction table, not a copy. Each row is a general product pattern, and the Is
 | v1.5 | 270 days | Life stages, part 1 | L1, L2, L3, L5, L6, L9, L12 |
 | v1.6 | 360 days | Life stages, part 2 | L4, L7, L8, L10, L11, L13, L14 |
 | v2.0 | Later | One-stop shop | C2.4, C3.2, C5.4, C7.2, C7.3, C8.2, C8.4, C8.5 |
+
+**Engineering lanes:** E1, E2, E4, E6, E11 in v1.2; E3, E5, E7, E8, E10, E14 in v1.3; E9, E12, E13, E15, E16 in v1.4.
 
 **Timing rule:** a release does not close because the date arrived. It closes when "done" is true.
 
@@ -230,6 +232,33 @@ The foundational epics cover the product. The life-stage layer covers the househ
 
 ---
 
+## 7.6 Engineering and product quality
+
+The product map says what a household needs. The engineering map says how to make it correct, fast, secure, observable and shippable. The full gap register and cards are in [ENGINEERING.md](docs/roadmap/ENGINEERING.md).
+
+| Epic | Focus | Priority |
+|---|---|---|
+| E1 | Backend contracts and validation | P0 |
+| E2 | Database, migrations and data integrity | P0 |
+| E3 | Sync, import and connector reliability | P1 |
+| E4 | Security, keys and process isolation | P0 |
+| E5 | Performance and scale | P1 |
+| E6 | Test pyramid and quality gates | P0 |
+| E7 | Frontend foundation and design system | P1 |
+| E8 | Frontend data, state and offline | P1 |
+| E9 | Mobile, PWA and desktop | P1 |
+| E10 | Observability, diagnostics and support | P1 |
+| E11 | Release, supply chain and updates | P0 |
+| E12 | Docs, ADRs and developer experience | P1 |
+| E13 | UX polish, onboarding and error recovery | P1 |
+| E14 | Accessibility and i18n | P1 |
+| E15 | Import, export and interoperability | P1 |
+| E16 | Architecture and local connector SDK | P2 |
+
+**MVP OP in one line:** install in under 5 minutes, work offline, lose no data, meet p95 budgets at 36k rows, keep secrets out of disk, pass accessibility, keep 0 flaky P0, and ship a signed reversible release. No microservices, no cloud database, no licence.
+
+---
+
 ## 8. How we maintain it: Issues and Projects
 
 **Decision:** local first, GitHub as a mirror.
@@ -317,6 +346,7 @@ The foundational epics cover the product. The life-stage layer covers the househ
 
 - [Local board, offline](docs/roadmap/board.html)
 - [Local roadmap data](docs/roadmap/roadmap.json)
+- [Engineering and product quality](docs/roadmap/ENGINEERING.md)
 - [Life stages and 360 coverage](docs/roadmap/LIFE-STAGES.md)
 - [Foundational epics in English](docs/roadmap/FEATURES.en.md)
 - [Foundational epics in Hebrew](docs/roadmap/FEATURES.he.md)

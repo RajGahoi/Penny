@@ -44,7 +44,7 @@ function mdTable(list) {
     "|---|---|---|---|---|---|---|---|",
     ...list.map(
       (i) =>
-        `| ${mdCell(i.id)} | ${mdCell(i.title)} | ${i.priority} | ${i.size} | ${mdCell(i.category)} | ${mdCell(i.lifeStage || "-")} | ${mdCell(i.release)} | [#${i.github}](${i.url}) |`,
+        `| ${mdCell(i.id)} | ${mdCell(i.title)} | ${i.priority} | ${i.size} | ${mdCell(i.category)} | ${mdCell(i.lifeStage || "-")} | ${mdCell(i.release)} | ${i.github ? `[#${i.github}](${i.url})` : `[Local](${i.url})`} |`,
     ),
   ];
   return `${rows.join("\n")}\n`;
@@ -212,7 +212,7 @@ function card(i) {
     '<div class="card-top"><span class="card-id">' + esc(i.id) + '</span><span class="badge prio ' + esc(i.priority) + '">' + esc(i.priority) + '</span></div>' +
     '<h3 class="card-title"><a href="' + esc(i.url) + '">' + esc(i.title) + '</a></h3>' +
     '<div class="badges"><span class="badge">' + esc(i.size) + '</span><span class="badge">' + esc(i.release) + '</span><span class="badge">' + esc(i.category) + '</span>' + (i.lifeStage ? '<span class="badge">' + esc(i.lifeStage) + '</span>' : '') + '</div>' +
-    '<div class="meta"><span class="badge">#' + esc(i.github) + '</span><span class="badge">' + esc(i.difficulty) + '</span></div>' +
+    '<div class="meta">' + (i.github ? '<span class="badge">#' + esc(i.github) + '</span>' : '<span class="badge">Local</span>') + '<span class="badge">' + esc(i.difficulty) + '</span></div>' +
   '</article>';
 }
 function render() {

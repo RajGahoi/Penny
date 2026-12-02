@@ -88,7 +88,7 @@ Use the milestone as the release field. Do not add a duplicate `Release` custom 
 3. Link each child with "Add sub-issue".
 4. Add each parent to the Project.
 5. Set Category, Priority, Size, Difficulty, Skill and Milestone.
-6. Create a pinned Issue called `Roadmap index` with links to all 43 epics: the 29 foundational epics and the 14 life-stage epics.
+6. Create a pinned Issue called `Roadmap index` with links to all 59 epics: the 29 foundational, 14 life-stage and 16 engineering epics.
 7. Add `roadmap` to every issue so the auto-add workflow picks it up.
 
 ---

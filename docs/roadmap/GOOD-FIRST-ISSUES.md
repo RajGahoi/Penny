@@ -1,6 +1,6 @@
-# 18 good first issues
+# 24 good first issues
 
-**בעברית:** 18 משימות פתיחה. לכל אחת קובץ, פקודת בדיקה ו-3 תנאי "גמור". בחר אחת, כתוב "אני לוקח את זה", ופתח PR קטן.
+**בעברית:** 24 משימות פתיחה. לכל אחת קובץ, פקודת בדיקה ו-3 תנאי "גמור". בחר אחת, כתוב "אני לוקח את זה", ופתח PR קטן.
 
 These are real, small tasks. Each one is 30-120 minutes, touches one file or two, and has a clear test. They are designed for a first contribution.
 
@@ -403,6 +403,114 @@ npm test -- tests/pension.test.ts
 - [ ] The formula has inputs, assumptions and a source.
 - [ ] The checklist names the next action.
 - [ ] There is no tax advice and no real personal data.
+
+---
+
+## GF-19 · Contract test for one route
+
+**Time:** 90 minutes · **Difficulty:** Good first · **Area:** Backend
+**File:** `tests/api-contract.test.ts`
+**Why:** A route without a contract is a route that breaks a client silently.
+
+**Task:**
+- Pick one route and add a success and an error case.
+- Assert the response envelope and the required fields.
+- Keep the OpenAPI document in sync.
+
+**Done when:**
+- [ ] The test fails when a required field is removed.
+- [ ] The error case is 4xx, not 5xx.
+- [ ] `npm run check:openapi` passes.
+
+---
+
+## GF-20 · Migration test for one index or constraint
+
+**Time:** 90 minutes · **Difficulty:** Good first · **Area:** Data
+**File:** `tests/migrations/`
+**Why:** A schema change without a test is a restore drill waiting to fail.
+
+**Task:**
+- Add a test for one index or constraint.
+- Use a synthetic database, never a real one.
+- Assert the query plan or the constraint behavior.
+
+**Done when:**
+- [ ] The test fails if the index or constraint is missing.
+- [ ] The test is deterministic.
+- [ ] `npm run test:ops` passes.
+
+---
+
+## GF-21 · Empty-state component test
+
+**Time:** 60 minutes · **Difficulty:** Good first · **Area:** Frontend
+**File:** `tests/components/`
+**Why:** Empty states are the first screen a new household sees.
+
+**Task:**
+- Render one component with empty data.
+- Assert the copy by namespace key, not prose.
+- Run axe.
+
+**Done when:**
+- [ ] The empty state renders.
+- [ ] No `NaN` or `0%`.
+- [ ] No serious or critical axe finding.
+
+---
+
+## GF-22 · Keyboard path for one page
+
+**Time:** 90 minutes · **Difficulty:** Good first · **Area:** Accessibility
+**File:** `e2e/a11y.spec.ts`
+**Why:** A keyboard user must complete one full task without a mouse.
+
+**Task:**
+- Pick one P0 page.
+- Tab to the first control, activate it and close it.
+- Assert focus returns and remains visible.
+
+**Done when:**
+- [ ] The path works with keyboard only.
+- [ ] Focus returns to the trigger.
+- [ ] `npm run test:a11y` passes.
+
+---
+
+## GF-23 · Synthetic parser fixture
+
+**Time:** 90 minutes · **Difficulty:** Good first · **Area:** Import
+**File:** `tests/fixtures/`, `tests/import-parse-file.test.ts`
+**Why:** A parser without a fixture breaks on the next format change.
+
+**Task:**
+- Add a small synthetic CSV or OFX fixture.
+- Assert parse, amount, date and one duplicate.
+- Mark the fixture as synthetic.
+
+**Done when:**
+- [ ] No real names, accounts or amounts.
+- [ ] The parse test covers one failure mode.
+- [ ] `npm run test:import` passes.
+
+---
+
+## GF-24 · Profile one slow endpoint
+
+**Time:** 90 minutes · **Difficulty:** Good first · **Area:** Performance
+**File:** `qa/perf-baseline.json`
+**Why:** A performance number without rows, connections and seed is not a measurement.
+
+**Task:**
+- Profile one endpoint with a fixed seed.
+- Record rows, connections, duration and p95.
+- Add or update one budget.
+
+**Done when:**
+- [ ] The number is reproducible.
+- [ ] The configuration is recorded.
+- [ ] `npm run check:perf` passes.
 
 ---
 
