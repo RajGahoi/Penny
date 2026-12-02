@@ -19,6 +19,8 @@ Penny is a personal finance app for Israeli households. It connects to your bank
 
 It installs like any other program: no sign-up, no subscription, and no server your data is sent to. Free and open source (MIT), Hebrew first and right-to-left, with a full English interface.
 
+[Local roadmap board](docs/roadmap/board.html) · [Roadmap](ROADMAP.md) · [Contributor playbook](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md)
+
 **Jump to:** [What it does](#what-it-does) · [Install](#install) · [Privacy](#privacy) · [FAQ](#faq) · [Docs](#documentation) · [Contributing](#contributing)
 
 ## What it does
@@ -118,7 +120,7 @@ Importing bank files and the pension report: [docs/importing.md](docs/importing.
 - **Your bank password is encrypted** (AES-256-GCM) and sent only to the bank's own site, during a sync.
 - **Outside connections only if you choose them.** Cloud AI, Telegram and cloud backup are off until you turn them on. With a local Ollama model or no AI, no transaction leaves your computer. The only thing on by default is an update check against GitHub, and you can switch it off.
 - **It listens only on `127.0.0.1`**, so only the computer it runs on can reach it.
-- **You can check.** All the code is here, and 1,200+ automated tests run on every change.
+- **You can check.** All the code is here, and thousands of automated tests run on every change. The exact count comes from CI (the badge at the top), not from a hand-maintained line.
 
 The details: [docs/security.md](docs/security.md).
 

@@ -278,6 +278,8 @@
 
 ## 12. קישורים
 
+- [לוח מקומי שעובד אופליין](docs/roadmap/board.html)
+- [נתוני המפה המקומיים](docs/roadmap/roadmap.json)
 - [שלבי חיים וכיסוי 360](docs/roadmap/LIFE-STAGES.md)
 - [פירוט אפיקי היסוד בעברית](docs/roadmap/FEATURES.he.md)
 - [אפיקי היסוד באנגלית](docs/roadmap/FEATURES.en.md)

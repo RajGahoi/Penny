@@ -232,25 +232,27 @@ The foundational epics cover the product. The life-stage layer covers the househ
 
 ## 8. How we maintain it: Issues and Projects
 
-**Decision:** both, with separate jobs.
-- **Issues** are the source of truth. Discussion, owner, PR link, history.
-- **Projects** are the view. Status, priority, category, size, release.
+**Decision:** local first, GitHub as a mirror.
+- **`docs/roadmap/roadmap.json`** is the local source of truth. Status, priority, size, release and GitHub links.
+- **`docs/roadmap/board.html`** is the local board. It works offline, with no server, account, licence or API key.
+- **`docs/roadmap/BOARD.md`** is the same board in Markdown.
+- **GitHub Issues** are the public discussion and PR mirror.
+- **GitHub Projects** is the public view when the API is available.
 - **ROADMAP.md** is the narrative. It does not change on every status update.
 
-**Why not Issues only:** no timeline, board or custom fields.
-**Why not Projects only:** drafts do not get good discussion, PR links, search or sub-issues.
-**Why not status in both:** two sources of truth become two different truths.
+**Why local first:** an open source, local-first product should not depend on a financial licence, an open banking API or a GitHub rate limit to plan its work.
 
 **Structure:**
-1. One parent Issue per epic, labelled `roadmap` and `type:epic`.
-2. 2-4 child issues per epic, each one PR.
-3. One Project called `Penny Roadmap`.
-4. Fields: Status, Category, Priority, Size, Difficulty, Skill, Release, Owner, Official source.
-5. 8 views: Roadmap, Board, Good First, Help Wanted, By Category, My Work, Blocked, Recently Done.
-6. Automations: add by `roadmap`, close to Done, linked PR to In review.
-7. Milestones: v1.2, v1.3, v1.4, v2.0.
+1. One local item per epic or task in `roadmap.json`.
+2. Regenerate the board with `node docs/roadmap/tools/build-board.mjs`.
+3. One parent Issue per epic, labelled `roadmap` and `type:epic`.
+4. 2-4 child issues per epic, each one PR.
+5. One public Project called `Penny Roadmap`, when available.
+6. Fields: Status, Category, Priority, Size, Difficulty, Skill, Life stage, Release, Official source.
+7. 9 views: Roadmap, Board, Good First, Help Wanted, By Category, By Life Stage, My Work, Blocked, Recently Done.
+8. Milestones: v1.2, v1.3, v1.4, v1.5, v1.6, v2.0.
 
-**Full guide:** [ISSUE-PROJECTS](docs/roadmap/ISSUE-PROJECTS.md).
+**Full guide:** [ISSUE-PROJECTS](docs/roadmap/ISSUE-PROJECTS.md) and [local board](docs/roadmap/board.html).
 
 ---
 
@@ -313,6 +315,8 @@ The foundational epics cover the product. The life-stage layer covers the househ
 
 ## 12. Links
 
+- [Local board, offline](docs/roadmap/board.html)
+- [Local roadmap data](docs/roadmap/roadmap.json)
 - [Life stages and 360 coverage](docs/roadmap/LIFE-STAGES.md)
 - [Foundational epics in English](docs/roadmap/FEATURES.en.md)
 - [Foundational epics in Hebrew](docs/roadmap/FEATURES.he.md)

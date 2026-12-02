@@ -1,26 +1,29 @@
 # Issues and Projects: the operating system
 
-**In one line:** GitHub Issues are the source of truth. GitHub Projects is the view. `ROADMAP.md` is the story. Status lives in one place only.
+**In one line:** `roadmap.json` is the local source of truth. `board.html` is the local view. GitHub Issues and Projects are the public mirror. `ROADMAP.md` is the story. Status lives in one place only.
 
-**בעברית:** Issues הם מקור האמת. Projects הוא הלוח. `ROADMAP.md` הוא הסיפור. סטטוס חי רק במקום אחד.
+**בעברית:** `roadmap.json` הוא מקור האמת המקומי. `board.html` הוא הלוח המקומי. GitHub Issues ו-Projects הם המראה הציבורית. `ROADMAP.md` הוא הסיפור. סטטוס חי רק במקום אחד.
 
 ---
 
 ## 1. Decision
 
-Use **both**, with separate jobs.
+Use **local first**, with GitHub as a mirror.
 
 | Layer | Owns | Does not own |
 |---|---|---|
-| Issues | The task, discussion, owner, PR link, history, sub-issues | Timeline, board, custom fields |
-| Projects | Status, priority, category, size, skill, target date | The task text, the discussion |
+| `roadmap.json` | Local status, priority, size, category, life stage, release, GitHub link | Discussion, PR history |
+| `board.html` and `BOARD.md` | Local board, generated from the JSON | Source data, public discussion |
+| Issues | The public task, discussion, owner, PR link, history, sub-issues | Local status |
+| Projects | The public view when the API is available | The local source of truth |
 | ROADMAP.md | Narrative, order, instructions, links | Daily status |
 | CHANGELOG.md | What shipped | Plans |
-| Milestones | Release grouping (v1.2, v1.3, v1.4, v2.0) | A second status field |
+| Milestones | Public release grouping (v1.2, v1.3, v1.4, v1.5, v1.6, v2.0) | A second status field |
 
-**Why not Issues only:** no timeline, no board, no custom fields, weak grouping.
+**Why local first:** an open source, local-first product should not depend on a financial licence, an open banking API or a GitHub rate limit to plan its work.
+**Why not Issues only:** no offline board, no local source, weak grouping, API dependency.
 **Why not Projects only:** drafts have no good discussion, no PR link, no sub-issues, no search.
-**Why not status in both:** two sources of truth become two different truths.
+**Why not status in both:** two sources of truth become two different truths. The local JSON wins for status; GitHub is a mirror.
 
 ---
 
@@ -267,7 +270,8 @@ Run once a week. Do not skip two weeks.
 ## 12. Drift rules
 
 - **Code and tests win** over docs. A doc that disagrees with code is a bug.
-- **Issues win** over the Markdown for status.
+- **`roadmap.json` wins** for status, priority, size and release.
+- **Issues win** for discussion, ownership and PR history.
 - **The Markdown wins** for narrative and order.
 - If a closed issue lacks a test or a doc, open a `type:docs` or `type:test` issue. Do not reopen silently.
 - If an epic has no activity for 90 days, move it to Backlog and remove its target date.
