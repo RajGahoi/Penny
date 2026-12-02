@@ -1,0 +1,114 @@
+name: שאלה או עזרה בהתקנה
+description: שאלו איך להתקין, להגדיר או להשתמש ב-Penny
+title: "[שאלה] "
+labels: ["question", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        לשיחה פתוחה, GitHub Discussions הוא המקום המתאים יותר. השתמשו בטופס הזה כשיש שאלה קונקרטית ופרטים שצריך כדי לענות.
+
+        **אל תדביקו נתוני בנק אמיתיים, סיסמאות, מספרי חשבון או טוקנים.**
+
+        **פגיעות אבטחה?** אל תפתחו פנייה ציבורית. השתמשו ב[דיווח פרטי על פגיעות](https://github.com/Sergey-Bar/Penny/security/advisories/new).
+
+        Penny לא יכולה לשחזר PIN או סיסמת גיבוי, והיא לא תומכת בכל בנק או מוצר פנסיוני. ראו SUPPORT.md לפני פתיחה.
+
+        אפשר לכתוב בעברית או באנגלית.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: לפני פתיחת הפנייה
+      options:
+        - label: קראתי את README ואת המדריך הרלוונטי ב-docs/.
+          required: true
+        - label: חיפשתי בפניות וב-Discussions.
+          required: true
+        - label: השאלה לא כוללת סיסמאות, טוקנים, מספרי חשבון או תנועות אמיתיות.
+          required: true
+  - type: dropdown
+    id: topic
+    attributes:
+      label: סוג השאלה
+      options:
+        - התקנה
+        - עדכון
+        - חיבור בנק או כרטיס
+        - ייבוא נתונים
+        - גיבוי ושחזור
+        - תקציב ותחזית
+        - פנסיה והשקעות
+        - AI ו-MCP
+        - פרטיות ואבטחה
+        - תיעוד והאתר
+        - אחר
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: במה אתם צריכים עזרה?
+      description: שאלה אחת ברורה.
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: מה כבר ניסיתם?
+      description: השלבים שעשיתם ומה קרה.
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: איך אתם מריצים את Penny?
+      options:
+        - אפליקציית Windows
+        - אפליקציית Mac
+        - Docker
+        - מהקוד (source)
+        - עוד לא התקנתי
+    validations:
+      required: true
+  - type: dropdown
+    id: access
+    attributes:
+      label: איך אתם ניגשים ל-Penny?
+      options:
+        - מהמחשב שמריץ אותה
+        - מהטלפון ברשת הביתית
+        - מרחוק דרך Tailscale או Cloudflare
+        - לא בטוח
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: גרסת Penny
+      description: מופיעה בהגדרות, או תג הגרסה. כתבו "לא מותקן" אם עוד לא התקנתם.
+      placeholder: "1.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: מערכת הפעלה
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS
+        - Linux
+        - אחר
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: הודעת שגיאה או שורות לוג רלוונטיות
+      description: הסירו קודם שמות, מספרי חשבון, טוקנים וסכומים.
+      render: text
+  - type: textarea
+    id: extra
+    attributes:
+      label: משהו נוסף?
+      description: צילומי מסך מסוננים, קישור לדיון קודם, או מה כבר ברור לכם.

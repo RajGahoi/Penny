@@ -1,0 +1,319 @@
+# 12 good first issues
+
+**בעברית:** 12 משימות פתיחה. לכל אחת קובץ, פקודת בדיקה ו-3 תנאי "גמור". בחר אחת, כתוב "אני לוקח את זה", ופתח PR קטן.
+
+These are real, small tasks. Each one is 30-120 minutes, touches one file or two, and has a clear test. They are designed for a first contribution.
+
+**Before you start:**
+- Read [CONTRIBUTOR-PLAYBOOK](CONTRIBUTOR-PLAYBOOK.md).
+- Run `npm install` and `npm run demo` once.
+- Claim the issue with a 3-line plan.
+- Do not use real bank data, account numbers or screenshots.
+
+**Definition of done for every task:**
+- [ ] The test fails before the change and passes after, or the new test is meaningful.
+- [ ] `npm run test:changed` passes.
+- [ ] `npm run lint` and `npm run format:check` pass.
+- [ ] The PR explains what and why in 1-2 sentences.
+- [ ] No `.only`, no unexplained `.skip`, no snapshot without an assertion.
+
+---
+
+## GF-01 · i18n placeholder and empty-string test
+
+**Time:** 45 minutes · **Difficulty:** Good first · **Area:** i18n
+**File:** `tests/i18n.test.ts`
+**Why:** A missing placeholder breaks a sentence in one language. An empty string is worse than a missing key.
+
+**Task:**
+- Add a test that collects every `{placeholder}` in each leaf of `he.json` and `en.json` and asserts the sets are equal per key.
+- Add a test that no leaf value is an empty string or only whitespace.
+- Keep the existing key-set test.
+
+**Test:**
+```bash
+npm test -- tests/i18n.test.ts
+```
+
+**Done when:**
+- [ ] The placeholder test fails if `{count}` exists in one language only.
+- [ ] The empty-string test fails on a whitespace-only value.
+- [ ] The test names say what broke.
+
+---
+
+## GF-02 · Goal focus empty state component test
+
+**Time:** 60 minutes · **Difficulty:** Good first · **Area:** Home
+**Files:** `tests/components/goal-focus.test.tsx`, `src/components/home/goal-focus.tsx`
+**Why:** The empty state is the first thing a new household sees. It should not crash or show a zero as a goal.
+
+**Task:**
+- Render `GoalFocus` with no goal.
+- Assert the empty copy by namespace key, not by Hebrew or English prose.
+- Assert there is no progress bar and no amount.
+- Run `expectNoSeriousA11yViolations`.
+
+**Test:**
+```bash
+npm run test:components -- tests/components/goal-focus.test.tsx
+```
+
+**Done when:**
+- [ ] Empty state renders.
+- [ ] No `NaN`, `Infinity` or `0%` in the empty state.
+- [ ] Axe has no serious or critical finding.
+
+---
+
+## GF-03 · Goal feasibility edge cases
+
+**Time:** 45 minutes · **Difficulty:** Good first · **Area:** Goals
+**File:** `tests/goal-feasibility.test.ts`
+**Why:** A zero monthly saving or a target below the current amount should return a clear result, not `NaN`.
+
+**Task:**
+- Add cases for `monthlySaving = 0`, `target <= current`, and a negative monthly amount.
+- Assert the result is finite or an explicit `null`, never `NaN` or `Infinity`.
+- Assert the function does not throw.
+
+**Test:**
+```bash
+npm test -- tests/goal-feasibility.test.ts
+```
+
+**Done when:**
+- [ ] Three edge cases are covered.
+- [ ] The assertions explain the expected behavior.
+- [ ] No implementation change unless a real bug is found.
+
+---
+
+## GF-04 · Calendar DST and month boundary
+
+**Time:** 60 minutes · **Difficulty:** Good first · **Area:** Cash flow
+**File:** `tests/calendar.test.ts`
+**Why:** Israel changes clocks, and a day can be 23 or 25 hours. A month boundary can duplicate or drop a day.
+
+**Task:**
+- Use `vi.setSystemTime` in `Asia/Jerusalem`.
+- Add a case around the DST change and a case around the last day of a month.
+- Assert the number of days and the first and last date are correct.
+
+**Test:**
+```bash
+npm test -- tests/calendar.test.ts
+```
+
+**Done when:**
+- [ ] DST is covered.
+- [ ] Month boundary is covered.
+- [ ] The test does not use `new Date()` in an assertion.
+
+---
+
+## GF-05 · Mortgage prime-track edge
+
+**Time:** 60 minutes · **Difficulty:** Good first · **Area:** Housing
+**File:** `tests/mortgage.test.ts`
+**Why:** A prime track can reset. A zero or negative rate should not produce a negative payment.
+
+**Task:**
+- Add a case with a prime-linked track and a rate change.
+- Add a case where the rate is 0.
+- Assert the payment is finite and the schedule sums to the principal within a small tolerance.
+
+**Test:**
+```bash
+npm test -- tests/mortgage.test.ts
+```
+
+**Done when:**
+- [ ] The schedule is finite.
+- [ ] The principal is fully repaid.
+- [ ] The test names the track type.
+
+---
+
+## GF-06 · Payees route boundary and workspace test
+
+**Time:** 60 minutes · **Difficulty:** Good first · **Area:** Connections
+**Files:** `tests/api-boundaries.test.ts`, `src/app/api/payees/route.ts`
+**Why:** A malformed body must be 4xx, not 5xx. A foreign workspace must be 403.
+
+**Task:**
+- Add a malformed JSON body case to the payees route.
+- Add an invalid id case.
+- Add a request with a foreign `x-workspace-id` and assert 403.
+
+**Test:**
+```bash
+npm test -- tests/api-boundaries.test.ts
+```
+
+**Done when:**
+- [ ] No case returns 5xx.
+- [ ] The foreign workspace case returns 403.
+- [ ] The route policy is unchanged unless a new method is needed.
+
+---
+
+## GF-07 · Keyboard path for the goals page
+
+**Time:** 90 minutes · **Difficulty:** Good first · **Area:** Accessibility
+**File:** `e2e/a11y.spec.ts`
+**Why:** Keyboard users must be able to open a goal, edit it and close it.
+
+**Task:**
+- Open `/budget/goals`.
+- Tab to the first goal control.
+- Press Enter or Space, then Escape.
+- Assert focus returns to the trigger and the page has no overflow.
+
+**Test:**
+```bash
+npm run test:a11y
+```
+
+**Done when:**
+- [ ] The path works with keyboard only.
+- [ ] Focus is visible.
+- [ ] The test fails if Escape does not return focus.
+
+---
+
+## GF-08 · Synthetic Israeli bank CSV fixture
+
+**Time:** 90 minutes · **Difficulty:** Good first · **Area:** Import
+**Files:** `tests/fixtures/`, `tests/import-parse-file.test.ts`
+**Why:** A real format is the best way to catch a parser regression. It must be synthetic.
+
+**Task:**
+- Add a small CSV with Hebrew headers, 3 rows and 1 refund.
+- Assert the parsed dates, amounts and kind.
+- Assert a duplicate row is detected.
+- Add a comment that the data is synthetic.
+
+**Test:**
+```bash
+npm run test:import
+```
+
+**Done when:**
+- [ ] The fixture has no real names, accounts or amounts from a real statement.
+- [ ] The parse test covers expense, income or refund, and duplicate.
+
+---
+
+## GF-09 · Calendar view empty state
+
+**Time:** 75 minutes · **Difficulty:** Good first · **Area:** Cash flow
+**Files:** `tests/components/calendar-view.test.tsx`, `src/components/calendar/calendar-view.tsx`
+**Why:** A month with no transactions should say so, not show an empty grid with no explanation.
+
+**Task:**
+- Render the calendar with no events.
+- Assert the empty copy by namespace key.
+- Assert the filter still works and the grid does not overflow.
+- Run axe.
+
+**Test:**
+```bash
+npm run test:components -- tests/components/calendar-view.test.tsx
+```
+
+**Done when:**
+- [ ] Empty state is explicit.
+- [ ] The filter is still usable.
+- [ ] No serious or critical axe finding.
+
+---
+
+## GF-10 · Milestones ordering test
+
+**Time:** 60 minutes · **Difficulty:** Good first · **Area:** Life planning
+**File:** `tests/milestones.test.ts`
+**Why:** Two events in the same year, a negative amount and a past event should not reorder the timeline.
+
+**Task:**
+- Add a test file for the milestones logic.
+- Cover same-year ordering, a negative amount and a past date.
+- Assert deterministic order and no mutation of the input.
+
+**Test:**
+```bash
+npm test -- tests/milestones.test.ts
+```
+
+**Done when:**
+- [ ] Order is deterministic.
+- [ ] The input is not mutated.
+- [ ] The test uses fixed dates.
+
+---
+
+## GF-11 · Tag rename and merge test
+
+**Time:** 45 minutes · **Difficulty:** Good first · **Area:** Budget
+**File:** `tests/tags.test.ts`
+**Why:** A rename must keep every transaction link. A merge must not orphan a tag.
+
+**Task:**
+- Add a test that renames a tag and asserts the transactions still point to it.
+- Add a test that merges two tags and asserts the count is the sum and no orphan remains.
+- Assert no duplicate tag name survives.
+
+**Test:**
+```bash
+npm test -- tests/tags.test.ts
+```
+
+**Done when:**
+- [ ] Rename preserves links.
+- [ ] Merge sums counts.
+- [ ] No orphan row.
+
+---
+
+## GF-12 · Pension label mapping edge cases
+
+**Time:** 45 minutes · **Difficulty:** Good first · **Area:** Pension
+**File:** `tests/pension.test.ts`
+**Why:** Provider labels mix Hebrew and English. A wrong mapping puts a study fund in the pension bucket.
+
+**Task:**
+- Add cases for a Hebrew label, an English label and a mixed label.
+- Add an unknown label and assert the explicit fallback.
+- Add an empty string and assert it does not throw.
+
+**Test:**
+```bash
+npm test -- tests/pension.test.ts
+```
+
+**Done when:**
+- [ ] Hebrew, English and mixed labels are covered.
+- [ ] The unknown fallback is explicit.
+- [ ] An empty label does not throw.
+
+---
+
+## How to claim
+
+```md
+### I want GF-0X
+
+- GitHub handle:
+- Experience:
+- Plan (3 lines):
+- ETA:
+- Need help with:
+```
+
+A maintainer assigns within 3 business days. If you get stuck for 20 minutes, comment in the issue with the error and what you tried. That is normal, not a failure.
+
+---
+
+## After your first PR
+
+Pick a `P1` task. Read the epic card in [FEATURES.he.md](FEATURES.he.md) or [FEATURES.en.md](FEATURES.en.md). Take one "first slice". Do not take a whole epic on your first feature.

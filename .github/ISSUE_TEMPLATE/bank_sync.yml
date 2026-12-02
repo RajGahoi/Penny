@@ -1,0 +1,161 @@
+name: בעיית סנכרון עם בנק או כרטיס
+description: חיבור לבנק, לכרטיס אשראי או לפנסיה נכשל, נתקע או מחזיר נתונים שגויים
+title: "[סנכרון] "
+labels: ["type:bug", "area:connections", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **אל תדביקו סיסמת בנק, מספר זהות, מספר חשבון, מספר כרטיס, קוד חד-פעמי, טוקן או דף חשבון אמיתי.** Penny לא יכולה לשחזר סיסמה, ופנייה ציבורית אינה מקום בטוח לפרטי התחברות.
+
+        **חשד לבעיית אבטחה?** עצרו והשתמשו ב[דיווח פרטי על פגיעות](https://github.com/Sergey-Bar/Penny/security/advisories/new) במקום.
+
+        אם הבנק חסם או נעל את החשבון, פנו לבנק. אל תנסו שוב ושוב, זה עלול להאריך את החסימה.
+
+        אפשר לכתוב בעברית או באנגלית.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: לפני פתיחת הפנייה
+      options:
+        - label: חיפשתי בפניות הקיימות את שם הבנק או הכרטיס ואין כאן כפילות.
+          required: true
+        - label: אני על הגרסה האחרונה או על `main`.
+          required: true
+        - label: הסרתי מהדיווח כל פרט התחברות, מספר חשבון, מספר כרטיס וסכום אמיתי.
+          required: true
+        - label: אם מדובר בבעיית אבטחה, אפתח דיווח פרטי ולא פנייה ציבורית.
+          required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: איזה סוג חיבור?
+      options:
+        - חשבון בנק
+        - כרטיס אשראי
+        - פנסיה או בית השקעות
+        - אחר
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: שם הבנק, הכרטיס או הגוף המנהל
+      description: השם שמופיע ב-Penny. אל תכללו מספר סניף או מספר חשבון.
+      placeholder: "למשל Max, הפועלים, מנורה"
+    validations:
+      required: true
+  - type: dropdown
+    id: method
+    attributes:
+      label: איך החיבור מוגדר?
+      options:
+        - חיבור רגיל דרך הדפדפן (scraper)
+        - Open Banking
+        - לא יודע
+    validations:
+      required: true
+  - type: dropdown
+    id: accounts
+    attributes:
+      label: האם כל החשבונות באותו בנק נכשלים?
+      options:
+        - כל החשבונות
+        - רק חשבון אחד
+        - יש רק חשבון אחד
+        - לא יודע
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: איפה זה נכשל?
+      options:
+        - בפתיחת עמוד ההתחברות
+        - בהזנת שם משתמש או סיסמה
+        - בשלב הקוד החד-פעמי או האימות
+        - בשלב CAPTCHA או אימות אנושי
+        - הבנק חסם או נעל את החשבון
+        - אחרי ההתחברות, בקריאת הנתונים
+        - הסנכרון מסתיים אבל נתונים חסרים או שגויים
+        - הסנכרון לא מסתיים
+        - לא בטוח
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: מה קורה?
+      description: מה אתם רואים ומה היה צריך לקרות. צרפו את ההודעה המדויקת אם יש כזו.
+    validations:
+      required: true
+  - type: dropdown
+    id: worked
+    attributes:
+      label: האם החיבור הזה עבד ב-Penny בעבר?
+      options:
+        - כן, והוא עדיין עובד בחשבונות אחרים
+        - כן, אבל הפסיק אחרי עדכון
+        - כן, אבל הפסיק בלי עדכון
+        - לא, הוא מעולם לא עבד
+        - לא בטוח
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: גרסת Penny
+      description: מופיעה בהגדרות, או תג הגרסה שהורדתם.
+      placeholder: "1.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: איך אתם מריצים את Penny?
+      options:
+        - אפליקציית Windows
+        - אפליקציית Mac
+        - Docker
+        - מהקוד (source)
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: מערכת הפעלה
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS
+        - Linux
+        - אחר
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: גרסת Node (אם מריצים מהקוד)
+      description: אופציונלי. הריצו `node -v`.
+      placeholder: "v22.11.0"
+  - type: checkboxes
+    id: tried
+    attributes:
+      label: מה כבר ניסיתם?
+      options:
+        - label: ניסיתי שוב עם האפשרות "הצג דפדפן בזמן סנכרון".
+        - label: בדקתי שאותה התחברות עובדת באתר הבנק.
+        - label: הסרתי את החיבור וחיברתי מחדש.
+        - label: הפעלתי מחדש את Penny.
+        - label: בדקתי את רשימת הבנקים והכרטיסים ב-docs/connections.md.
+  - type: textarea
+    id: logs
+    attributes:
+      label: הודעת שגיאה או שורות לוג רלוונטיות
+      description: הסירו קודם שמות, מספרי חשבון, טוקנים וסכומים.
+      render: text
+  - type: textarea
+    id: extra
+    attributes:
+      label: משהו נוסף?
+      description: צילומי מסך מסוננים, מסך חדש שהבנק מציג, או פנייה קשורה.

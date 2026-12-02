@@ -1,5 +1,23 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Report a security problem privately
+  - name: מפת הדרכים ותורמים
+    url: https://github.com/Sergey-Bar/Penny/blob/main/ROADMAP.md
+    about: 29 אפיקים, סדר עדיפויות, ואיך לבחור משימה ראשונה.
+  - name: מדריך התורם
+    url: https://github.com/Sergey-Bar/Penny/blob/main/docs/roadmap/CONTRIBUTOR-PLAYBOOK.md
+    about: מ-fork ל-PR ממוזג, כולל בדיקות וסקירה.
+  - name: שאלו שאלה ב-GitHub Discussions
+    url: https://github.com/Sergey-Bar/Penny/discussions
+    about: שאלות התקנה, שימוש ו"האם זה אפשרי?". דיון מתאים יותר מפנייה לשיחה פתוחה.
+  - name: מדריך התקנה ופתרון תקלות
+    url: https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md
+    about: רוב בעיות ההתקנה, העדכון וההפעלה נענות כאן.
+  - name: מדריך חיבורים
+    url: https://github.com/Sergey-Bar/Penny/blob/main/docs/connections.md
+    about: בנקים וכרטיסים נתמכים, ומה לעשות כשחיבור נכשל.
+  - name: מה כלול בתמיכה
+    url: https://github.com/Sergey-Bar/Penny/blob/main/SUPPORT.md
+    about: מה אפשר לבקש, במה המתחזק לא יכול לעזור, וזמני התגובה.
+  - name: דיווח פרטי על בעיית אבטחה
     url: https://github.com/Sergey-Bar/Penny/security/advisories/new
-    about: Please do not open a public issue for security problems.
+    about: אל תפתחו פנייה ציבורית לבעיית אבטחה. ראו SECURITY.md.

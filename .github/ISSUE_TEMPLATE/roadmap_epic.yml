@@ -1,0 +1,186 @@
+name: אפיק מפת דרכים
+description: פנייה אב עבור אפיק אחד במפת הדרכים (C1.1 עד C8.5)
+title: "[אפיק] "
+labels: ["roadmap", "type:epic"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        השתמשו בטופס הזה לאפיק, לא למשימה בודדת. אפיק מתאים לכשבועיים וצריך להתפצל ל-2 עד 4 תתי-פניות.
+        קראו קודם את מפת הדרכים: https://github.com/Sergey-Bar/Penny/blob/main/ROADMAP.md
+  - type: input
+    id: epic_id
+    attributes:
+      label: מזהה אפיק
+      description: למשל C6.1. השתמשו במזהה ממפת הדרכים.
+      placeholder: C6.1
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: הבעיה
+      description: מה משק בית לא יכול לעשות היום? פסקה קצרה, בלי פתרון עדיין.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: התוצאה
+      description: משפט אחד. מה המשתמש יוכל לעשות שלא יכול היום?
+    validations:
+      required: true
+  - type: textarea
+    id: israel
+    attributes:
+      label: הקשר ישראלי
+      description: כלל מס, מוצר פנסיוני, בנק, הטבה או הליך רשמי. הוסיפו מקור ושנה.
+      placeholder: כתובת מקור רשמי, שנה, ומה זה משנה.
+  - type: textarea
+    id: scope
+    attributes:
+      label: בתוך ההיקף
+      description: מה האפיק יעשה, כרשימה קצרה.
+      placeholder: |
+        - ...
+        - ...
+        - ...
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: מחוץ להיקף
+      description: מה האפיק לא יעשה. זה מונע התרחבות היקף.
+      placeholder: |
+        - ...
+        - ...
+  - type: textarea
+    id: children
+    attributes:
+      label: משימות ילדים
+      description: שורה אחת לכל פנייה בת. כל בת חייבת להיות PR אחד.
+      placeholder: |
+        - [ ] משימה 1
+        - [ ] משימה 2
+        - [ ] משימה 3
+    validations:
+      required: true
+  - type: input
+    id: files
+    attributes:
+      label: קבצים או מודולים להתחלה
+      description: הנתיבים המדויקים שתורם צריך לקרוא קודם.
+      placeholder: src/lib/..., src/app/..., tests/...
+    validations:
+      required: true
+  - type: textarea
+    id: tests
+    attributes:
+      label: איך לבדוק
+      description: פקודות וקבצי בדיקה. תנו ראיה, לא כוונה.
+      placeholder: |
+        - npm test -- tests/...
+        - npm run test:components
+        - npm run e2e:p0
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: סיכונים
+      description: פרטיות, אבטחה, כסף, נתונים, מיגרציה או נגישות.
+      placeholder: |
+        - כסף:
+        - אבטחה או פרטיות:
+        - מיגרציה:
+        - נגישות:
+  - type: dropdown
+    id: priority
+    attributes:
+      label: עדיפות
+      options:
+        - P0 - עכשיו, חוסם תורמים או אמון
+        - P1 - 90 הימים הקרובים
+        - P2 - מאוחר יותר
+        - P3 - רעיון, לא מתוכנן
+    validations:
+      required: true
+  - type: dropdown
+    id: release
+    attributes:
+      label: גרסת יעד
+      options:
+        - v1.2
+        - v1.3
+        - v1.4
+        - v2.0
+        - לא נקבע
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: גודל
+      options:
+        - XS - עד שעתיים
+        - S - חצי יום
+        - M - 1 עד 3 ימים
+        - L - 1 עד 2 שבועות
+        - XL - חייב להתפצל
+    validations:
+      required: true
+  - type: dropdown
+    id: skill
+    attributes:
+      label: כישור עיקרי
+      options:
+        - Frontend
+        - Backend
+        - נתונים ו-SQL
+        - Fullstack
+        - עיצוב
+        - QA
+        - תיעוד
+        - תרגום
+        - אבטחה
+        - מוצר
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: אחראי
+      description: אופציונלי. משתמש GitHub אחד, לא צוות.
+      placeholder: "@username"
+  - type: textarea
+    id: first_slice
+    attributes:
+      label: חתיכה ראשונה לתורם חדש
+      description: החלק הקטן והשימושי ביותר, 30 עד 120 דקות. זה הופך ל-good first issue.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: מקורות רשמיים
+      description: חובה למס, פנסיה, זכויות או כל מספר רגולטורי. כתובת ושנה.
+      placeholder: |
+        - מקור:
+        - שנה:
+        - נבדק בתאריך:
+  - type: checkboxes
+    id: ready
+    attributes:
+      label: הגדרת מוכנות
+      options:
+        - label: התוצאה היא משפט אחד.
+          required: true
+        - label: יש לפחות נתיב בדיקה אחד.
+          required: true
+        - label: האפיק מפוצל ל-2 עד 4 תתי-פניות.
+          required: true
+        - label: אין תלות נסתרת, או שהיא מצוינת.
+          required: true
+        - label: לפריטי מס, פנסיה או זכויות יש מקור רשמי ושנה.
+          required: false

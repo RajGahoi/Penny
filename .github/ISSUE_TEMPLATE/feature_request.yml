@@ -1,20 +1,76 @@
-name: Feature request
-description: An idea that would make Penny more useful
-labels: [enhancement]
+name: בקשת פיצ'ר
+description: רעיון שיהפוך את Penny לשימושית יותר
+title: "[בקשה] "
+labels: ["type:feature", "needs-triage"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        תארו קודם את הבעיה, ורק אחר כך את הפתרון. בקשה אחת לפנייה כדי שהדיון יישאר ברור.
+
+        פרטיות היא חלק מהמוצר: Penny שומרת את הנתונים על המחשב שלכם. בקשה שדורשת שליחת נתונים החוצה צריכה להסביר מה נשלח ולמה.
+
+        אפשר לכתוב בעברית או באנגלית.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: לפני פתיחת הפנייה
+      options:
+        - label: חיפשתי בפניות הקיימות ואין כאן כפילות.
+          required: true
+        - label: הבקשה לא כוללת נתוני בנק אמיתיים, מספרי חשבון או סיסמאות.
+          required: true
   - type: textarea
     id: problem
     attributes:
-      label: What are you trying to do?
-      description: The problem or situation, not the solution yet.
+      label: מה אתם מנסים לעשות?
+      description: המצב או הצורך, לא הפתרון.
     validations:
       required: true
   - type: textarea
+    id: example
+    attributes:
+      label: דוגמה מהחיים
+      description: איך זה נראה אצלכם, בלי נתונים אמיתיים.
+  - type: textarea
     id: idea
     attributes:
-      label: What would help?
+      label: מה יעזור?
+      description: הפתרון המוצע, אם יש לכם כזה.
+  - type: textarea
+    id: workaround
+    attributes:
+      label: מה אתם עושים היום?
+      description: פתרון זמני או עבודה ידנית שקיימת היום.
+  - type: dropdown
+    id: audience
+    attributes:
+      label: למי זה מיועד?
+      options:
+        - רק משק הבית שלי
+        - משקי בית רבים
+        - תורמים או מפתחים
+        - לא בטוח
+    validations:
+      required: true
   - type: textarea
     id: israel
     attributes:
-      label: Israeli details we should know
-      description: A bank, a tax rule, a pension product, with a source if you have one.
+      label: פרטים ישראליים שכדאי לדעת
+      description: בנק, כלל מס או מוצר פנסיוני, עם מקור רשמי אם יש.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: איך נדע שזה עובד?
+      description: שתיים או שלוש בדיקות שיראו שהבקשה הושלמה.
+  - type: textarea
+    id: test_plan
+    attributes:
+      label: תוכנית בדיקה
+      description: איך נבדוק את זה? אילו בדיקות קיימות או חדשות יכסו את השינוי?
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: תרומה
+      options:
+        - label: אני מוכן/ה לנסות לתרום מימוש, בדיקות או תיעוד.

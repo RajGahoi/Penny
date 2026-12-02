@@ -1,0 +1,111 @@
+name: משימת מפת דרכים
+description: משימה אחת שאפשר למסור, PR אחד
+title: "[משימה] "
+labels: ["roadmap", "type:task"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        השתמשו בטופס הזה למשימה אחת. אם המשימה דורשת יותר מדאגה אחת או יותר מיומיים, פצלו אותה.
+        קשרו את הפנייה כבת של האפיק שלה באמצעות "Add sub-issue".
+  - type: input
+    id: parent
+    attributes:
+      label: אפיק אב
+      description: קשרו את פניית האב.
+      placeholder: "#123"
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: תוצאה אחת
+      description: משפט אחד. מה יהיה נכון אחרי המשימה?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: שלבים
+      description: רשימה קצרה ומסודרת. תורם צריך לעקוב אחריה.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: files
+    attributes:
+      label: קבצים
+      description: הקבצים המדויקים לקרוא או לשנות.
+      placeholder: src/..., tests/...
+    validations:
+      required: true
+  - type: input
+    id: test
+    attributes:
+      label: פקודת בדיקה
+      description: הפקודה שמוכיחה שזה עובד.
+      placeholder: npm test -- tests/...
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: מוכן כאשר
+      description: 2 עד 3 תנאים, כל אחד ניתן לבדיקה.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: גודל
+      options:
+        - XS - עד שעתיים
+        - S - חצי יום
+        - M - 1 עד 3 ימים
+    validations:
+      required: true
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: רמת קושי
+      options:
+        - מתאים למתחילים (good first)
+        - בינוני
+        - מתקדם
+    validations:
+      required: true
+  - type: dropdown
+    id: skill
+    attributes:
+      label: כישור עיקרי
+      options:
+        - Frontend
+        - Backend
+        - נתונים ו-SQL
+        - Fullstack
+        - עיצוב
+        - QA
+        - תיעוד
+        - תרגום
+        - אבטחה
+        - מוצר
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: כללים
+      options:
+        - label: המשימה היא PR אחד ונושא אחד.
+          required: true
+        - label: לא כללתי נתוני בנק אמיתיים, סיסמאות, מספרי חשבון או טוקנים.
+          required: true
+        - label: פקודת הבדיקה קיימת והנתיב נכון.
+          required: true
