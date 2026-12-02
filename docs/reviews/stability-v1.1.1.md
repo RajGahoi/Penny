@@ -30,7 +30,7 @@ Tailscale remote access`). Working tree also contained the in-progress issue-tem
 | Chromium     | Bundled Chromium in the pinned Playwright image; `PENNY_E2E_CHANNEL=chromium` in CI     |
 | Image scan   | Trivy `--ignore-unfixed`: 0 HIGH/CRITICAL; full 139/4 unfixable accepted                |
 | DAST         | ZAP baseline 0 FAIL/0 WARN/67 PASS; OpenAPI safe scan 0 FAIL/0 WARN/120 PASS            |
-| GitHub alerts | Code Scanning 0, Secret Scanning 0; Dependabot 18 open, all development-scope `tar`/`minimatch`, accepted in the register |
+| GitHub alerts | Code Scanning 0, Secret Scanning 0; Dependabot 18 development-scope `tar`/`minimatch` alerts, cleared post-release by the `tar@8.0.5` and `minimatch@11.0.10` overrides |
 | Clean install | `npm ci --ignore-scripts` installed 1,446 packages from the lockfile; `qa:all` green after it |
 | SBOM         | `npm sbom --omit=dev --sbom-format=cyclonedx`: CycloneDX 1.5, 231 components; saved at `qa/reports/sbom.cdx.json` (ignored) |
 | Focused run  | `tests/random-id.test.ts`, `tests/api-client.test.ts`: 207 passed                       |
@@ -96,8 +96,9 @@ Green on 2026-12-02:
 - ZAP in Docker: baseline 0 FAIL / 0 WARN / 67 PASS; OpenAPI safe scan 0 FAIL / 0 WARN / 120 PASS.
 - SBOM: `npm sbom --omit=dev`: CycloneDX 1.5, 231 components, saved at
   `qa/reports/sbom.cdx.json` (ignored, for the release job).
-- Maintainer export: Code Scanning 0, Secret Scanning 0, Dependabot 18 development-only findings
-  accepted in `docs/qa/security-findings.md`.
+- Maintainer export: Code Scanning 0, Secret Scanning 0, Dependabot 18 development-only findings,
+  cleared after the release by the `tar@8.0.5` and `minimatch@11.0.10` overrides in
+  `docs/qa/security-findings.md`.
 - Upgrade fixture: the existing `qa/.load-data` database (migrations 001-104) opened and served
   under the 1.1.1 build. There is no migration in this release, so rollback is code-only.
 

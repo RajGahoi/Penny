@@ -33,13 +33,13 @@ in `qa/reports/` (ignored) or reference the GitHub URL.
 | npm audit (prod)          | GHSA-7pqw-9j4j-h8q3                                       | High     | `extract-zip@2.0.1`, same path                                                                                 | No, same path                                                                        | Same as above                                                                                                       | Accept (documented) | Security owner | 2027-03-01 |
 | Trivy image               | CVE-2026-19693                                            | High     | `extract-zip@2.0.1`, same path                                                                                 | No, same path                                                                        | `.trivyignore` entry names this file and the package; re-run `trivy-image` on the release commit                     | Accept (documented) | Security owner | 2027-03-01 |
 | Trivy image               | CVE-2026-56876                                            | High     | `extract-zip@2.0.1`, same path                                                                                 | No, same path                                                                        | Same as above                                                                                                       | Accept (documented) | Security owner | 2027-03-01 |
-| npm audit (dev)           | minimatch advisory range `7.0.0 - 11.0.7`                 | Moderate | `minimatch@3.1.5/5.1.9/9.0.9/10.2.6/11.0.9` through `electron-builder`, `@stryker-mutator/*`, `@electron/universal` | No: build, packaging and mutation tools only; never shipped to a user                 | `npm audit`, `npm ls minimatch --all`                                                                               | Accept (documented) | Build owner    | 2027-03-01 |
-| npm audit (dev)           | node-tar advisory set                                     | High     | `tar@7.5.23` via `electron-builder`/`app-builder-lib` and `@electron/rebuild` -> `node-gyp`                    | No: packaging and native rebuild only, on a maintainer machine or CI                  | `npm audit`, `npm ls tar --all`                                                                                     | Accept (documented) | Build owner    | 2027-03-01 |
+| npm audit (dev)           | minimatch advisory range `7.0.0 - 11.0.7`                 | Moderate | `minimatch@9.0.9/10.2.6` through `@electron/universal`, `app-builder-lib`, `@stryker-mutator/core` | No: build, packaging and mutation tools only; never shipped to a user                 | **Fixed** by `minimatch@11.0.10` overrides; `npm audit` has no minimatch finding, `desktop:build` and `qa:all` pass | Fixed              | Build owner    | -          |
+| npm audit (dev)           | node-tar advisory set                                     | High     | `tar@7.5.23` via `electron-builder`/`app-builder-lib` and `@electron/rebuild` -> `node-gyp`                    | No: packaging and native rebuild only, on a maintainer machine or CI                  | **Fixed** by the `tar@8.0.5` override; `npm audit` has no tar finding, `desktop:build` and `qa:all` pass              | Fixed              | Build owner    | -          |
 | Trivy image               | full scan: 139 HIGH/CRITICAL (135 High, 4 Critical) + 4 node High | High/Critical | Runtime image | No fix exists yet for the remaining findings | `trivy image --ignore-unfixed` returns **0** after the Dockerfile upgrades `libcups2` and `zlib1g`; all remaining are `will_not_fix`/`fix_deferred` | Accept (documented) | Ops owner | 2027-03-01 |
 | ZAP baseline              | 10044, 10049, 10055, 90004, 2, 100001                    | Medium   | Local scan target                                                                                              | Expected behaviour, each documented in `docs/qa/scorecard.md`                        | 2026-12-02 Docker run: 0 FAIL / 0 WARN / 67 PASS, 10049 IGNORE; the `-c` misuse was fixed to `-configfile`         | Closed             | Security owner | 2027-03-01 |
 | ZAP API (safe baseline)   | no findings                                               | -        | OpenAPI surface                                                                                                | -                                                                                    | 2026-12-02 Docker run with `-S`: 0 FAIL / 0 WARN / 120 PASS; active scan remains out of scope for v1.1.1             | Closed             | Security owner | -          |
 | ZAP active scan           | not scheduled in v1.1.1                                   | Medium   | Web surface                                                                                                    | Unknown until run                                                                    | `security-dynamic.yml` API job now uses `-S`; schedule an active scan before the next major                          | Accept (documented) | Security owner | 2027-03-01 |
-| GitHub Dependabot         | 18 open alerts, all `tar`/`minimatch`                     | High/Med | `package-lock.json`, dependency scope **development**                                                          | No: build/packaging tools only, never shipped to a user                              | See the exported table below; re-export on the release commit                                                       | Accept (documented) | Build owner    | 2027-03-01 |
+| GitHub Dependabot         | 18 alerts (all `tar`/`minimatch`), cleared by the overrides | High/Med | `package-lock.json`, dependency scope **development**                                                          | No: build/packaging tools only, never shipped to a user                              | `tar@8.0.5`, `minimatch@11.0.10`; GitHub closes after the dependency-graph rescan of the fixed lockfile              | Fixed              | Build owner    | -          |
 | GitHub Code Scanning      | 0 open alerts                                            | -        | CodeQL                                                                                                         | -                                                                                    | `gh api --paginate repos/Sergey-Bar/Penny/code-scanning/alerts?state=open` returned `[[]]` on 2026-12-02              | Closed             | Maintainer     | -          |
 | GitHub Secret Scanning    | 0 open alerts                                            | -        | Secrets                                                                                                        | -                                                                                    | `gh api --paginate repos/Sergey-Bar/Penny/secret-scanning/alerts?state=open` returned `[[]]` on 2026-12-02            | Closed             | Maintainer     | -          |
 | ASVS L2                   | OS keychain / SQLCipher / process isolation               | High     | `data/.encryption-key`, `data/penny.db`, scraper process                                                       | Yes: disk-read attacker, compromised scraper package                                 | `docs/qa/asvs-l2.md`; separate hardening epic, not a v1.1.1 code change                                             | Defer to epic      | Security owner | 2027-06-01 |
@@ -69,34 +69,22 @@ Dockerfile's `apt-get upgrade` plus an explicit upgrade of `libcups2` and `zlib1
 Re-run the scan on the release commit; if a fixed version appears, remove the acceptance rather
 than extending the expiry.
 
-## GitHub Dependabot export (2026-12-02)
+## GitHub Dependabot export and resolution (2026-12-02)
 
-`gh api --paginate "repos/Sergey-Bar/Penny/dependabot/alerts?state=open&per_page=100"` returned
-18 open alerts. Every one is in dependency scope **development** (`electron-builder` /
-`@electron/rebuild` -> `node-gyp`), not the shipped runtime. They cannot be fixed without forcing
-`tar@8`/`minimatch@11` into tools that declare `tar@^7.5.7`; the accepted-risk row above covers
-that decision. Re-export on the release commit.
+The export returned 18 open alerts (#9-#27), all in dependency scope **development**: 16 node-tar
+advisories through `electron-builder`/`app-builder-lib` and `@electron/rebuild` ->
+`node-gyp`, plus the minimatch escape advisory through `@electron/universal`,
+`app-builder-lib` and `@stryker-mutator/core`.
 
-| Alert | GHSA           | Severity | Package  | Vulnerable range          | First patch |
-| ----- | -------------- | -------- | -------- | ------------------------- | ----------- |
-| 27    | GHSA-wpwg-r92p-fjjh | High | tar | `< 8.0.0` | 8.0.0 |
-| 26    | GHSA-rgjp-p5j7-w36x | High | tar | `>= 7.5.0, < 8.0.0` | 8.0.0 |
-| 25    | GHSA-qv2w-fc3h-pm27 | High | tar | `< 8.0.0` | 8.0.0 |
-| 24    | GHSA-p96f-8xj2-g85p | Medium | tar | `>= 7.0.0, < 8.0.0` | 8.0.0 |
-| 23    | GHSA-mpg7-vg3p-wc3m | High | tar | `< 8.0.0` | 8.0.0 |
-| 22    | GHSA-ffhw-4r4q-5cwv | High | tar | `< 8.0.0` | 8.0.0 |
-| 21    | GHSA-7c32-79xj-j3jp | High | tar | `< 8.0.2` | 8.0.2 |
-| 19    | GHSA-ph3c-p786-j4rp | High | tar | `>= 7.0.0, < 7.5.24` | 7.5.24 |
-| 18    | GHSA-mhqm-9wj8-w7r4 | High | tar | `< 8.0.0` | 8.0.0 |
-| 17    | GHSA-jmj2-9c5q-vw73 | High | tar | `>= 7.5.5, < 8.0.0` | 8.0.0 |
-| 16    | GHSA-hqgx-p3r3-2cfg | High | tar | `< 8.0.0` | 8.0.0 |
-| 15    | GHSA-gvrf-jx37-rjv5 | High | tar | `< 8.0.0` | 8.0.0 |
-| 14    | GHSA-6wwr-g865-f46r | High | tar | `>= 7.5.22, < 8.0.0` | 8.0.0 |
-| 13    | GHSA-4pf9-5fpx-xmr6 | High | tar | `>= 7.5.5, < 8.0.0` | 8.0.0 |
-| 12    | GHSA-3wwj-8j6r-q339 | High | tar | `>= 7.5.5, < 8.0.0` | 8.0.0 |
-| 11    | GHSA-98v3-7xjr-fg83 | High | tar | `>= 7.5.22, < 8.0.0` | 8.0.0 |
-| 10    | GHSA-c859-jr93-m5j4 | Medium | minimatch | `>= 7.4.0, <= 11.0.7` | 11.0.8 |
-| 9     | GHSA-25mm-r35j-6hgm | High | tar | `>= 7.5.22, < 8.0.0` | 8.0.0 |
+Resolved in the lockfile with:
+
+- `overrides.tar = 8.0.5` (covers the node-tar findings, including the one that needs `>= 8.0.2`).
+- `overrides["minimatch@9.0.9"] = 11.0.10` and `overrides["minimatch@10.2.6"] = 11.0.10`. The
+  3.x and 5.x copies are outside the advisory range and stay put.
+
+Validation: `npm audit` now reports only the unreachable extract-zip production chain; `npm ls`
+shows no invalid overrides; `qa:all` and a full Windows `desktop:build` pass with the new tree.
+GitHub closes the 18 alerts after it rescans `package-lock.json` on `main`.
 
 ## Gate rules
 

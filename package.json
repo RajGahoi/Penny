@@ -161,7 +161,10 @@
     "basic-ftp": "6.2.6",
     "chromium-bidi": {
       "zod": "4.6.7"
-    }
+    },
+    "tar": "8.0.5",
+    "minimatch@9.0.9": "11.0.10",
+    "minimatch@10.2.6": "11.0.10"
   },
   "main": "desktop/main.cjs",
   "description": "Penny: private, local-first personal finance for Israel",

@@ -2,6 +2,14 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
+## [Unreleased]
+
+### Security
+
+- Forced `tar@8.0.5` for the Electron build toolchain and `minimatch@11.0.10` for the affected
+  9.x/10.x copies, clearing the 18 development-only Dependabot alerts. `npm audit` now reports only
+  the unreachable extract-zip production chain; `qa:all` and a full Windows `desktop:build` pass.
+
 ## [1.1.1] - 2026-12-02
 
 Stability, bugfix and security-hardening release. No new features and no database migration. Tagging
