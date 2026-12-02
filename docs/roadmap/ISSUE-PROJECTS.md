@@ -80,8 +80,8 @@ Use the milestone as the release field. Do not add a duplicate `Release` custom 
 
 ### 3.4 Seed the board
 
-1. Create one parent Issue per epic and apply `roadmap` and `type:epic`.
-2. Create 2-4 child Issues and apply `roadmap` and `type:task`.
+1. Create one parent Issue per epic with `roadmap_epic.yml`.
+2. Create 2-4 child Issues with `roadmap_task.yml`.
 3. Link each child with "Add sub-issue".
 4. Add each parent to the Project.
 5. Set Category, Priority, Size, Difficulty, Skill and Milestone.

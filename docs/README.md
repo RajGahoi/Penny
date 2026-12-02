@@ -26,6 +26,9 @@ Back to the [README](../README.en.md) ([בעברית](../README.md)). The docs a
 | [pip-operations.md](pip-operations.md) | Runbook for Pip, the household agent |
 | [../SECURITY.md](../SECURITY.md) | Reporting a vulnerability, and the project's security policy |
 | [../CHANGELOG.md](../CHANGELOG.md) | What changed in each release |
+| [../ROADMAP.md](../ROADMAP.md) | The community roadmap, in English |
+| [../ROADMAP.he.md](../ROADMAP.he.md) | The Hebrew translation of the roadmap |
+| [roadmap/](roadmap/) | Issue and Project system, contributor playbook, starter tasks |
 
 ## Design and research
 

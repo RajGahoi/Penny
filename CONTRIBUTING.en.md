@@ -4,6 +4,8 @@
 
 Thanks for helping. Penny is a solo open source project and anyone may improve it or add features, no permission needed. Penny handles people's bank data, so the bar is: **correct, private, and tested.**
 
+Looking for a first task? See [ROADMAP.md](ROADMAP.md) and [docs/roadmap/GOOD-FIRST-ISSUES.md](docs/roadmap/GOOD-FIRST-ISSUES.md).
+
 ## The short version
 
 1. Fork, branch, change, open a Pull Request against `main`.

@@ -1,275 +1,276 @@
-# מפת דרכים 2027
+# Roadmap 2027
 
-**סטטוס:** מסמך חי · **עודכן:** 2026-12-02 · **גרסה:** 1.0
-**ריפו לניהול:** `Sergey-Bar/Penny` · **Fork לדוגמה:** `IsraelShok/Penny`
+**Status:** living document · **Updated:** 2026-12-02 · **Version:** 1.0
+**Managed repo:** `Sergey-Bar/Penny` · **Example fork:** `IsraelShok/Penny`
 
-> **בשורה אחת:** Penny כבר מחברת בנקים, מתקצבת, עוקבת אחרי פנסיה ועונה על שאלות כסף. השלב הבא הוא להפוך אותה ממקום שמראה מספרים למקום שמקבל החלטות, עם קהילה שיכולה לבנות איתנו.
+> **One line:** Penny already connects banks, budgets, tracks pensions and answers money questions. The next step is to turn it from a place that shows numbers into a place that helps a household decide, with a community that can build it with us.
 
-> **אל תקרא את הכול.** בחר מסלול למטה. כל כרטיס הוא משימה אחת שאפשר לקחת.
+> **Do not read everything.** Pick a lane below. Every card is one task you can take.
 
 ---
 
-## 1. TL;DR - שלושה מסלולים
+## 1. TL;DR - three lanes
 
-| יש לך | מה עושים | איפה מתחילים |
+| You have | Do this | Start here |
 |---|---|---|
-| 15 דקות | בחר `good first issue`, קרא את הקובץ, הרץ בדיקה אחת | [GOOD-FIRST-ISSUES](docs/roadmap/GOOD-FIRST-ISSUES.md) |
-| ערב אחד | בחר פיצ'ר `P1`, פתח Issue עם התבנית, כתוב תוכנית של 5 שורות | [ISSUE-PROJECTS](docs/roadmap/ISSUE-PROJECTS.md) |
-| סוף שבוע | קח אפיק שלם, פצל ל-3 תתי-משימות, פתח PR ראשון | [CONTRIBUTOR-PLAYBOOK](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md) |
-| Maintainer | סנכרון שבועי של 15 דקות, עדכון סטטוסים, בחירת 3 הדברים הבאים | סעיף 8 למטה |
+| 15 minutes | Pick a `good first issue`, read the file, run one test | [GOOD-FIRST-ISSUES](docs/roadmap/GOOD-FIRST-ISSUES.md) |
+| One evening | Pick a `P1` feature, open an Issue with the template, write a 5-line plan | [ISSUE-PROJECTS](docs/roadmap/ISSUE-PROJECTS.md) |
+| A weekend | Take one epic, split it into 3 tasks, open your first PR | [CONTRIBUTOR-PLAYBOOK](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md) |
+| Maintainer | Run the 15-minute weekly sync, update statuses, choose the next 3 things | Section 8 below |
 
-**חוק הברזל:** לא יותר מ-3 משימות פתוחות לאדם. אחת בתהליך. השאר בתור.
+**Iron rule:** no more than 3 open tasks per person. One in progress. The rest wait.
 
 ---
 
-## 2. איך המפה עובדת
+## 2. How the roadmap works
 
-| שכבה | מה היא | מה היא לא |
+| Layer | What it is | What it is not |
 |---|---|---|
-| GitHub Issues | מקור האמת למשימות, דיון, בעלים, קישור ל-PR | לא לוח חזותי |
-| GitHub Projects | תצוגת סטטוס, עדיפות, קטגוריה, גודל, Release | לא מקור אמת לטקסט |
-| ROADMAP.md | הנרטיב, הסדר וההוראות | לא מעקב סטטוס יומי |
-| CHANGELOG.md | מה יצא בפועל | לא תוכניות |
+| GitHub Issues | Source of truth for tasks, discussion, owner, PR link | Not the visual board |
+| GitHub Projects | Status, priority, category, size, release view | Not the text source of truth |
+| ROADMAP.md | Narrative, order and instructions | Not daily status tracking |
+| CHANGELOG.md | What actually shipped | Not a plan |
 
-**כלל אחד:** אפיק = Issue אב. משימה = Issue בן. PR = משימה אחת. אם PR עושה שני דברים, מפצלים.
+**One rule:** epic = parent Issue. Task = child Issue. PR = one task. If a PR does two things, split it.
 
-**סטטוס לא נכתב במסמך הזה.** סטטוס חי בפרויקט. המסמך מתעדכן ב-Releases או פעם ברבעון.
-
----
-
-## 3. מצב נוכחי
-
-**גרסה:** `1.1.1` (2026-12-02).
-
-**חזק כבר היום:**
-- 18 בנקים וחברות אשראי, ייבוא קבצים, OFX, גיליונות חכמים.
-- תקציב, מעטפות, תזרים, תחזית, חיובים חוזרים, תכנון הוצאות.
-- פנסיה, קרנות השתלמות, השקעות, נדל"ן, רכב, הלוואות ומשכנתא.
-- מסלולי מס, נקודות זיכוי, הפסדים, זכויות, ביטוחים, קרן חירום.
-- Pip, טלגרם, גישה מרחוק, גיבוי, מנעול, MCP לקריאה בלבד.
-- עברית מלאה RTL, אנגלית, נגישות, מצב פרטיות.
-
-**חסר כדי להיות 10/10:**
-- מרכז מס ישראלי: רווחי הון, דיבידנדים, ניכוי במקור, "מה יקרה אם אמכור".
-- פנסיה כשכבת נכסים: נזילות, נעילה, השפעה על FIRE ועל שווי נקי.
-- השקעות ידניות בלי טיקר, סחורות, דיבידנדים ופיצולי מניות.
-- תכנון פרישה עם Monte Carlo, אירועי חיים ונקודות יציאה.
-- אנליטיקה יומיומית: בתי עסק, חשבונות, חריגות, לוח שנה חכם.
-- תקצוב לפי תגיות, Safe-to-Spend, התראות שקטות.
-- תורמים מבחוץ: 10 משימות פתיחה, מדריך דו-לשוני, תבניות Issue, סנכרון Projects.
-- נגישות, PWA, אימות גיבוי וכיסוי בדיקות באזורים הכספיים.
-
-**למה זו מפה 10/10:**
-- 29 אפיקים, ולכל אחד קובץ התחלה, פקודת בדיקה ו-3 תנאי "גמור".
-- כל אפיק מפוצל ל-2-4 תתי-issues, וכל תת-issue הוא PR אחד.
-- מקור אמת אחד ל-Status: Project. טקסט אחד לנרטיב: המסמך הזה.
-- 12 משימות פתיחה אמיתיות, עם קובץ ובדיקה, ולא "רעיונות".
-- מדדי הצלחה, anti-goals, וכללי אבטחה ופרטיות.
-- עברית ואנגלית, RTL, וכל מספר עם מקור או as-of.
+**Status is not written in this document.** Status lives in the Project. This document is updated at releases or once a quarter.
 
 ---
 
-## 4. השראה מהשוק והתאמה לישראל
+## 3. Current state
 
-טבלת כיוונים, לא העתקה. כל שורה היא דפוס מוצרי כללי, והעמודה הישראלית היא מה שבאמת צריך להיבנות.
+**Version:** `1.1.0` (2026-12-02).
 
-| דפוס | מה רלוונטי לנו | ההתאמה הישראלית | החלטה |
+**Already strong:**
+- 18 Israeli banks and card companies, file import, OFX, smart sheets.
+- Budgets, envelopes, cash flow, forecast, recurring charges, planned items.
+- Pension, study funds, investments, real estate, car, loans and mortgage.
+- Tax tools, credit points, loss offset, rights, insurance, emergency fund.
+- Pip, Telegram, remote access, backup, app lock, read-only MCP.
+- Full Hebrew RTL, English, accessibility, privacy mode.
+
+**Missing for 10/10:**
+- A real Israeli tax center: capital gains, dividends, withholding, "what if I sell".
+- Pension as a separate asset layer: liquidity, lock-in, impact on FIRE and net worth.
+- Manual investments without a ticker, commodities, dividends and share splits.
+- Retirement planning with Monte Carlo, life events and exit points.
+- Daily analytics: payees, accounts, anomalies, smart calendar.
+- Tag-based budgeting, safe-to-spend, quiet alerts.
+- Outside contributors: 10 starter issues, bilingual guide, Issue templates, Project sync.
+- Accessibility, PWA, backup verification and test coverage in money paths.
+
+**Why this is a 10/10 roadmap:**
+- 29 epics, each with a starting file, a test command and 3 "done" conditions.
+- Every epic is split into 2-4 child issues, and every child is one PR.
+- One source of truth for Status: the Project. One narrative: this document.
+- 12 real starter tasks, each with a file and a test, not "ideas".
+- Success measures, anti-goals, and privacy and security rules.
+- Hebrew and English, RTL, and every number has a source or an as-of date.
+
+---
+
+## 4. Market patterns adapted to Israel
+
+A direction table, not a copy. Each row is a general product pattern, and the Israeli column is what we actually need.
+
+| Pattern | What is relevant | Israeli adaptation | Decision |
 |---|---|---|---|
-| פנסיה כסוג נכס נפרד | פנסיה היא לא עוד תיק השקעות | קופת גמל, קרן השתלמות, ביטוח מנהלים, קצבה מול הון, גיל 67, נעילה ונזילות | להעמיק |
-| דיבידנדים ופיצולי מניות | תיק אמיתי צריך אירועי חברה | 25% מס דיבידנד, ניכוי זר, פיצול מתאים עלות, שער יציג | לבנות |
-| סחורות כנכס | זהב, כסף, פלטינה | כמות פיזית, מחיר מקור, מיסוי לפי מקרה, לא ייעוץ | לבנות קטן |
-| תכנון פרישה | תזרים, תרחישים, Monte Carlo | גיל פרישה, קצבה, משיכה, ביטוח לאומי, גשר עד 67 | להעמיק |
-| מרכז מס ורווחי הון | מס לפי שנה, תושבות וסוג חשבון | 25% ריאלי, 30% בעל מניות מהותי, מס יסף, 1320/1325, 867, 135 | לבנות |
-| אירועי חיים | נישואין, ילדים, רכב, דירה, שחרור | מענק, מילואים, רכישה, משכנתא, לידה, עלייה | להעמיק |
-| ניתוח בתי עסק | מי באמת מקבל את הכסף | רשתות ישראליות, שמות בעברית, כינויים, מיזוג כפילויות | לבנות |
-| לוח שנה ותחזית חיובים | מה יורד ומתי | הוראות קבע, תשלומים, ארנונה, ועד בית, חגים, שבת | להעמיק |
-| התראות חריגה | "משהו השתנה" | חופשות, חגים, מחזור חיוב כרטיס, עליית מחיר | להעמיק |
-| ציון בריאות פיננסית | תמונה אחת, לא שיפוט | קרן חירום, מינוס, דמי פנסיה, כפילות ביטוח, זכויות | להעמיק |
-| השקעות מותאמות | מה שאין לו טיקר | קרנות פנסיה, קרן השתלמות, מק"מ, עסקה פרטית | להעמיק |
-| תשלומים חוזרים בתזרים | התחייבויות הן לא הוצאה חד-פעמית | הוראת קבע, תשלומים, מנויים, ביטוח | להעמיק |
-| אנליטיקת חשבונות | כמה נכנס ויצא מחשבון | כמה בנקים, מט"ח, העברות פנימיות | לבנות |
-| קידוח בקטגוריות | "איפה הכסף" | קטגוריות אב/בן, עברית, צבעים | להעמיק |
-| אנליטיקת תיק | ריכוז, חשיפה, ביצועים | חשיפה לשקל ולמט"ח, סקטורים, טופ מרוויחים/מפסידים | להעמיק |
-| תקצוב לפי תגיות | Need/Want/Save | 50/30/20, תגיות משק בית, תקציב לפי תג | לבנות |
-| מטרות פיננסיות | טווח קצר וארוך | רכב, הון עצמי לדירה, חופשה, קרן חירום | להעמיק |
-| אפליקציית מובייל | גישה מהטלפון | PWA קודם, נייטיב אחר כך, גישה ביתית מאובטחת | להעמיק |
+| Pension as a separate asset | Pension is not another portfolio | Provident, study fund, manager insurance, annuity vs lump sum, age 67, lock-in and liquidity | Deepen |
+| Dividend and split tracking | A real portfolio needs corporate actions | 25% dividend tax, foreign withholding, split-adjusted cost basis, FX rate | Build |
+| Commodities as an asset | Gold, silver, platinum | Physical quantity, source price, tax depends on the case, no advice | Build small |
+| Retirement planning | Cash flow, scenarios, Monte Carlo | Retirement age, annuity, withdrawal, National Insurance, bridge to 67 | Deepen |
+| Tax and capital gains | Tax by year, residency, account type | 25% real gain, 30% substantial shareholder, surtax, 1320/1325, 867, 135 | Build |
+| Life events and milestones | Marriage, children, car, home, discharge | Bonus, reserves, purchase, mortgage, birth, aliyah | Deepen |
+| Payee analysis | Who actually receives the money | Israeli chains, Hebrew names, aliases, duplicate merge | Build |
+| Calendar and bill forecast | What leaves and when | Standing orders, instalments, arnona, building fees, holidays, Shabbat | Deepen |
+| Anomaly insights | "Something changed" | Vacations, holidays, card billing cycle, price increase | Deepen |
+| Financial health score | One picture, not a judgment | Emergency fund, overdraft, pension fees, duplicate insurance, rights | Deepen |
+| Custom investments | What has no ticker | Pension funds, study funds, T-bills, private deals | Deepen |
+| Recurring in cash flow | Commitments are not one-off spending | Standing orders, instalments, subscriptions, insurance | Deepen |
+| Account analytics | Money in and out per account | Multiple banks, FX, internal transfers | Build |
+| Category drill-down | The "where did the money go" question | Parent and child categories, Hebrew, colours | Deepen |
+| Portfolio analytics | Concentration, exposure, performance | ILS and FX exposure, sectors, top gainers and losers | Deepen |
+| Tag-based budgeting | Need, Want, Save | 50/30/20, household tags, budget by tag | Build |
+| Financial goals | Short and long term | Car, down payment, vacation, emergency fund | Deepen |
+| Mobile app | Access from the phone | PWA first, native later, secure home access | Deepen |
 
-**מה לא מעתיקים:** שמות מתחרים, טקסטים, מבנים קנייניים או הבטחות שיווקיות.
+**What we do not copy:** competitor names, prose, proprietary structures or marketing promises.
 
 ---
 
-## 5. מסלולי Release
+## 5. Release lanes
 
-| Release | חלון | נושא | אפיקים |
+| Release | Window | Theme | Epics |
 |---|---|---|---|
-| v1.2 | 30 יום | אמון ותורמים | C1.1, C1.2, C1.3, C1.4, C8.1, C8.3, C6.1 שלד |
-| v1.3 | 90 יום | עומק ישראלי | C2.2, C5.1, C5.2, C5.3, C6.1 מלא, C6.2, C7.1 |
-| v1.4 | 180 יום | הרגל יומי | C3.1, C3.3, C4.1, C4.2, C2.1, C2.3 |
-| v2.0 | אחר כך | One-stop shop | C2.4, C3.2, C5.4, C7.2, C7.3, C8.2, C8.4, C8.5 |
+| v1.2 | 30 days | Trust and contributors | C1.1, C1.2, C1.3, C1.4, C8.1, C8.3, C6.1 foundation |
+| v1.3 | 90 days | Israeli depth | C2.2, C5.1, C5.2, C5.3, C6.1 full, C6.2, C7.1 |
+| v1.4 | 180 days | Daily habit | C3.1, C3.3, C4.1, C4.2, C2.1, C2.3 |
+| v2.0 | Later | One-stop shop | C2.4, C3.2, C5.4, C7.2, C7.3, C8.2, C8.4, C8.5 |
 
-**חוק התזמון:** Release לא נסגר כי התאריך הגיע. הוא נסגר כשההגדרה של "גמור" מתקיימת.
+**Timing rule:** a release does not close because the date arrived. It closes when "done" is true.
 
-### 5.1 תלויות בין אפיקים
+### 5.1 Epic dependencies
 
-| אפיק | תלוי ב | למה |
+| Epic | Depends on | Why |
 |---|---|---|
-| C6.1 מרכז מס | C5.1, C5.2, C5.3 | מס צריך נכסים, לוטים, דיבידנדים ופנסיה עם טיפול מס |
-| C5.3 דיבידנדים ופיצולים | C5.2 | אירוע חברה צריך נכס ידני או תיק קיים |
-| C6.2 טפסים והחזרים | C6.1 | אותו פרופיל מס ואותם מקורות |
-| C7.1 מתכנן פרישה | C5.1 | FIRE ופרישה תלויים בהפרדת הון נזיל מנעול |
-| C7.2 אירועי חיים | C7.1 | אירוע משפיע על תחזית ותזרים |
-| C4.3 מטרות משותפות | C3.1, C4.1, C4.2 | מטרה צריכה יתרה זמינה, תגים ומעטפות |
-| C8.4 MCP Golden Suite | C8.5, C6.1 | כלי קריאה צריכים אבטחה וראיות מס |
-| C8.2 PWA | C8.1 | מובייל לא יוצא לפני נגישות בסיסית |
+| C6.1 Tax center | C5.1, C5.2, C5.3 | Tax needs assets, lots, dividends and pension treatment |
+| C5.3 Dividends and splits | C5.2 | A corporate action needs a manual or existing holding |
+| C6.2 Forms and refunds | C6.1 | Same tax profile and sources |
+| C7.1 Retirement planner | C5.1 | FIRE and retirement depend on liquid vs locked wealth |
+| C7.2 Life events | C7.1 | An event changes a projection and cash flow |
+| C4.3 Shared goals | C3.1, C4.1, C4.2 | A goal needs available balance, tags and envelopes |
+| C8.4 MCP golden suite | C8.5, C6.1 | Read tools need security and tax evidence |
+| C8.2 PWA | C8.1 | Mobile does not ship before basic accessibility |
 
 ---
 
-## 6. כללי 10/10
+## 6. 10/10 rules
 
-### Definition of Ready - Issue מוכן
-- [ ] משפט אחד: מה המשתמש יוכל לעשות שלא יכול היום.
-- [ ] קובץ או מודול התחלה מדויק.
-- [ ] דרך בדיקה אחת לפחות.
-- [ ] 2-3 תנאי "גמור כש".
-- [ ] גודל. אם `L` ומעלה, מפצלים.
-- [ ] אין תלות פתוחה, או שהיא מצוינת.
-- [ ] מס/פנסיה/זכויות: מקור רשמי ושנה.
+### Definition of Ready - an Issue can start
+- [ ] One sentence: what the user can do that they cannot do today.
+- [ ] A precise starting file or module.
+- [ ] At least one way to test it.
+- [ ] 2-3 "done when" conditions.
+- [ ] A size. If `L` or larger, split it.
+- [ ] No open dependency, or it is named.
+- [ ] Tax, pension or rights: an official source and a year.
 
-### Definition of Done - PR מוכן
-- [ ] `npm run qa:all` ירוק.
-- [ ] לוגיקה חדשה עם בדיקת Vitest.
-- [ ] רכיב חדש עם בדיקת component, מצב ריק, מקלדת ו-axe.
-- [ ] נתיב חדש מוצהר ב-`tests/fixtures/route-policy.ts` ו-OpenAPI מעודכן.
-- [ ] מיגרציה חדשה עם בדיקת מיגרציה וגיבוי.
-- [ ] טקסט ב-`he.json` וגם ב-`en.json`.
-- [ ] צילומי מסך בעברית ובאנגלית, בהיר וכהה, אם יש UI.
-- [ ] אין נתוני בנק אמיתיים, סיסמאות, מספרי חשבון או טוקנים.
-- [ ] PR קטן, נושא אחד, קישור ל-Issue.
+### Definition of Done - a PR can merge
+- [ ] `npm run qa:all` is green.
+- [ ] New logic has a Vitest test.
+- [ ] New component has a component test, empty state, keyboard and axe.
+- [ ] New route is declared in `tests/fixtures/route-policy.ts` and OpenAPI is updated.
+- [ ] New migration has a migration test and backup check.
+- [ ] Copy is in `he.json` and `en.json`.
+- [ ] Screenshots in Hebrew and English, light and dark, if there is UI.
+- [ ] No real bank data, passwords, account numbers or tokens.
+- [ ] Small PR, one concern, linked to the Issue.
 
-### פרטיות ובטיחות
-- כל דבר שיוצא מהמחשב הוא opt-in וכבוי כברירת מחדל.
-- אין ייעוץ מס, השקעות או ביטוח. מציגים חישוב, הנחות ומקור.
-- כל מספר מוצג עם as-of, נוסחה או מקור.
-- שינוי בנתיבי אמון, הצפנה, גיבוי או מיגרציה דורש סקירה נוספת.
+### Privacy and safety
+- Anything that leaves the machine is opt-in and off by default.
+- No tax, investment or insurance advice. Show the calculation, assumptions and source.
+- Every number has an as-of date, a formula or a source.
+- Changes to trust, crypto, backup or migration paths need an extra review.
 
-### שפה
-- עברית קודם, RTL מלא. אנגלית באותה רמה.
-- אין שמות מתחרים במוצר.
-- טקסט UI לא משתמש בשם המוצר.
-- אין em dash בקוד, commits או docs. משתמשים במקף רגיל.
+### Language
+- Hebrew first, full RTL. English at the same level.
+- No competitor names in the product.
+- UI copy does not use the product name.
+- No em dash in code, commits or docs. Use a regular hyphen.
 
 ---
 
-## 7. הקטגוריות במבט אחד
+## 7. Categories at a glance
 
-| קטגוריה | מה היא פותרת | אפיקים | פירוט |
+| Category | The question it answers | Epics | Details |
 |---|---|---|---|
-| 1. קהילה ותרומה | איך נכנסים, איך תורמים, איך לא הולכים לאיבוד | C1.1-C1.4 | [פירוט](docs/roadmap/FEATURES.he.md#category-1) |
-| 2. חיבורים ונתונים | בנקים, פנסיה, ייבוא, סנכרון | C2.1-C2.4 | [פירוט](docs/roadmap/FEATURES.he.md#category-2) |
-| 3. תזרים יומי | כמה נשאר, מה יורד, מה חריג | C3.1-C3.3 | [פירוט](docs/roadmap/FEATURES.he.md#category-3) |
-| 4. תקציב ומטרות | מה בטוח להוציא, לאן הכסף הולך | C4.1-C4.3 | [פירוט](docs/roadmap/FEATURES.he.md#category-4) |
-| 5. הון, פנסיה והשקעות | כל הנכסים, כולל מה שלא נזיל | C5.1-C5.4 | [פירוט](docs/roadmap/FEATURES.he.md#category-5) |
-| 6. מס, זכויות וביטוח | מה מגיע לי, מה אני משלם, מה כפול | C6.1-C6.3 | [פירוט](docs/roadmap/FEATURES.he.md#category-6) |
-| 7. תכנון חיים | פרישה, אירועים, דירה, משכנתא | C7.1-C7.3 | [פירוט](docs/roadmap/FEATURES.he.md#category-7) |
-| 8. אמון, נגישות ופלטפורמות | גיבוי, אבטחה, נגישות, מובייל, MCP | C8.1-C8.5 | [פירוט](docs/roadmap/FEATURES.he.md#category-8) |
+| 1. Community and contribution | How to join, how to help, how not to get lost | C1.1-C1.4 | [Details](docs/roadmap/FEATURES.en.md#category-1) |
+| 2. Connections and data | Banks, pension, import, sync | C2.1-C2.4 | [Details](docs/roadmap/FEATURES.en.md#category-2) |
+| 3. Daily cash flow | What is left, what is due, what changed | C3.1-C3.3 | [Details](docs/roadmap/FEATURES.en.md#category-3) |
+| 4. Budget and goals | What is safe to spend, where money goes | C4.1-C4.3 | [Details](docs/roadmap/FEATURES.en.md#category-4) |
+| 5. Wealth, pension and investments | All assets, including locked ones | C5.1-C5.4 | [Details](docs/roadmap/FEATURES.en.md#category-5) |
+| 6. Tax, rights and insurance | What I am owed, what I pay, what is duplicated | C6.1-C6.3 | [Details](docs/roadmap/FEATURES.en.md#category-6) |
+| 7. Life planning | Retirement, events, home, mortgage | C7.1-C7.3 | [Details](docs/roadmap/FEATURES.en.md#category-7) |
+| 8. Trust, accessibility and platforms | Backup, security, accessibility, mobile, MCP | C8.1-C8.5 | [Details](docs/roadmap/FEATURES.en.md#category-8) |
 
-**סדר עדיפויות:**
-- `P0` = עכשיו. חוסם תורמים או אמון.
-- `P1` = 90 יום. העומק הישראלי.
-- `P2` = אחר כך. הרחבה.
-- `P3` = רעיון. לא מתוכנן, לא מתויג.
-
----
-
-## 8. איך מתחזקים: Issues וגם Projects
-
-**ההחלטה:** שניהם, עם תפקידים נפרדים.
-- **Issues** הם מקור האמת. שם הדיון, הבעלים, קישור ל-PR, היסטוריה.
-- **Projects** הם התצוגה. שם הסטטוס, העדיפות, הקטגוריה, הגודל, ה-Release.
-- **ROADMAP.md** הוא הנרטיב. הוא לא מתעדכן בכל שינוי סטטוס.
-
-**למה לא רק Issues:** אין תצוגת Timeline, Board או שדות מותאמים.
-**למה לא רק Projects:** טיוטות לא מקבלות דיון, קישור ל-PR, חיפוש טוב או תת-issues.
-**למה לא לתעד סטטוס גם כאן:** שתי מקורות אמת שונות = שתי אמיתות שונות.
-
-**מבנה:**
-1. Issue אב לכל אפיק, מתויג `roadmap` ו-`type:epic`.
-2. 2-4 תתי-issues לכל אפיק, כל אחד PR אחד.
-3. Project אחד בשם `Penny Roadmap`.
-4. שדות: Status, Category, Priority, Size, Difficulty, Skill, Release, Owner, Official source.
-5. 8 תצוגות: Roadmap, Board, Good First, Help Wanted, By Category, My Work, Blocked, Recently Done.
-6. אוטומציות: הוספה לפי `roadmap`, סגירה ל-Done, PR מקושר ל-In review.
-7. אבני דרך: v1.2, v1.3, v1.4, v2.0.
-
-**המדריך המלא:** [ISSUE-PROJECTS](docs/roadmap/ISSUE-PROJECTS.md).
+**Priority order:**
+- `P0` = now. Blocks contributors or trust.
+- `P1` = next 90 days. Israeli depth.
+- `P2` = later. Expansion.
+- `P3` = idea. Not planned, not labelled.
 
 ---
 
-## 9. איך מצטרפים
+## 8. How we maintain it: Issues and Projects
 
-### נתיב קוד
-1. בחר Issue מתויג `good first issue` או `help wanted`.
-2. כתוב "אני לוקח את זה" עם תוכנית של 3 שורות.
+**Decision:** both, with separate jobs.
+- **Issues** are the source of truth. Discussion, owner, PR link, history.
+- **Projects** are the view. Status, priority, category, size, release.
+- **ROADMAP.md** is the narrative. It does not change on every status update.
+
+**Why not Issues only:** no timeline, board or custom fields.
+**Why not Projects only:** drafts do not get good discussion, PR links, search or sub-issues.
+**Why not status in both:** two sources of truth become two different truths.
+
+**Structure:**
+1. One parent Issue per epic, labelled `roadmap` and `type:epic`.
+2. 2-4 child issues per epic, each one PR.
+3. One Project called `Penny Roadmap`.
+4. Fields: Status, Category, Priority, Size, Difficulty, Skill, Release, Owner, Official source.
+5. 8 views: Roadmap, Board, Good First, Help Wanted, By Category, My Work, Blocked, Recently Done.
+6. Automations: add by `roadmap`, close to Done, linked PR to In review.
+7. Milestones: v1.2, v1.3, v1.4, v2.0.
+
+**Full guide:** [ISSUE-PROJECTS](docs/roadmap/ISSUE-PROJECTS.md).
+
+---
+
+## 9. How to join
+
+### Code path
+1. Pick an Issue labelled `good first issue` or `help wanted`.
+2. Comment "I will take this" with a 3-line plan.
 3. Fork, clone, `npm install`, `npm run demo`.
-4. ענף: `feat/<issue>-slug`, `fix/<issue>-slug`, `docs/<issue>-slug`.
-5. ממש, כתוב בדיקה, הרץ `npm run test:changed`.
-6. לפני PR: `npm run qa:all`. אם נגעת ב-P0: `npm run e2e:p0`.
-7. פתח PR עם התבנית, קשר `Closes #123`, צרף צילומי מסך.
-8. סקירה, CI, מיזוג. Maintainer מטפל ב-Release.
+4. Branch: `feat/<issue>-slug`, `fix/<issue>-slug`, `docs/<issue>-slug`.
+5. Implement, write the test, run `npm run test:changed`.
+6. Before PR: `npm run qa:all`. If you touched P0: `npm run e2e:p0`.
+7. Open a PR with the template, link `Closes #123`, add screenshots.
+8. Review, CI, merge. A maintainer handles the release.
 
-### נתיב לא-קוד
-- בדיקות על Windows, Mac, Linux ומובייל.
-- תרגום עברית/אנגלית ובדיקת RTL.
-- Fixtures סינתטיים לבנקים, בלי נתונים אמיתיים.
-- מחקר מקורות רשמיים למס, פנסיה וזכויות, עם שנה וקישור.
-- נגישות: מקלדת, קורא מסך, ניגודיות.
-- Triage: שחזור באגים, תיוג, סגירת כפילויות.
-- Docs: מדריכים, צילומי מסך, שאלות נפוצות.
+### Non-code path
+- Test on Windows, Mac, Linux and mobile.
+- Translate Hebrew and English, review RTL.
+- Add synthetic bank fixtures, never real data.
+- Research official sources for tax, pension and rights, with year and link.
+- Accessibility: keyboard, screen reader, contrast.
+- Triage: reproduce bugs, label, close duplicates.
+- Docs: guides, screenshots, FAQ.
 
-### התחייבות תגובה
-- Maintainer עונה ל-claim תוך 3 ימי עסקים.
-- PR מקבל תגובה ראשונה תוך 3 ימי עסקים.
-- Issue בלי התקדמות 14 יום חוזר ל-Ready, בלי כבוד אבוד.
+### Response promise
+- A maintainer answers a claim within 3 business days.
+- A PR gets a first response within 3 business days.
+- An Issue with no progress for 14 days returns to Ready, with no shame.
 
-**המדריך המלא:** [CONTRIBUTOR-PLAYBOOK](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md).
+**Full guide:** [CONTRIBUTOR-PLAYBOOK](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md).
 
 ---
 
-## 10. מדדי הצלחה
+## 10. Success measures
 
-| מדד | יעד | איך מודדים |
+| Measure | Target | How |
 |---|---|---|
-| זמן לתשובת כסף | פחות מ-10 שניות | מדידת מסלול Today |
-| כיסוי חיבורים | 100% מהבנקים שבמסמך, עם beta badge | `docs/connections.md` |
-| דיוק מספרים | 0 אי-התאמות לא פתורות | integrity report |
-| זמן עד סקירה ראשונה | פחות מ-3 ימי עסקים | Projects |
-| תורמים חדשים | 10 משימות פתיחה, 5 ממומשות ברבעון | Issues |
-| נגישות | 0 serious/critical ב-axe | `npm run test:a11y` |
-| גיבוי | שחזור מוצלח, RTO מתועד | `npm run restore:drill` |
-| אמון | 0 סודות בלוגים או בחבילת תמיכה | `npm run test:security` |
+| Time to a money answer | Under 10 seconds | Today flow measurement |
+| Connection coverage | 100% of the documented banks, with a beta badge | `docs/connections.md` |
+| Number accuracy | 0 unresolved mismatches | integrity report |
+| Time to first review | Under 3 business days | Projects |
+| New contributors | 10 starter issues, 5 completed per quarter | Issues |
+| Accessibility | 0 serious/critical axe findings | `npm run test:a11y` |
+| Backup | Successful restore, documented RTO | `npm run restore:drill` |
+| Trust | 0 secrets in logs or support bundles | `npm run test:security` |
 
 ---
 
-## 11. מה לא בונים עכשיו
+## 11. What we are not building now
 
-- תנועת כספים, מסחר, תשלום חשבונות, בקשה לאשראי.
-- ייעוץ מס, השקעות או ביטוח.
-- שרת אחסון מרוכז או מסד נתונים בענן.
-- השוואת מוצרים חברתית או דירוג משתמשים.
-- הבטחת כיסוי לכל בנק או כל מוצר פנסיוני.
-- Gamification, שיימינג, רצפי שימוש.
+- Money movement, trading, bill payment, credit applications.
+- Tax, investment or insurance advice.
+- A hosted data warehouse or cloud database.
+- A social comparison layer or user ranking.
+- A promise of every bank or every pension product.
+- Gamification, streaks or shaming.
 
 ---
 
-## 12. קישורים
+## 12. Links
 
-- [פירוט כל האפיקים בעברית](docs/roadmap/FEATURES.he.md)
-- [כל האפיקים באנגלית](docs/roadmap/FEATURES.en.md)
-- [מדריך Issues ו-Projects](docs/roadmap/ISSUE-PROJECTS.md)
-- [מדריך תורם](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md)
-- [12 משימות פתיחה](docs/roadmap/GOOD-FIRST-ISSUES.md)
-- [בדיקות](docs/testing.md)
-- [מסעות P0](docs/qa/p0-flows.md)
-- [הגדרות GitHub](docs/qa/github-settings.md)
-
-</div>
+- [Detailed epics in English](docs/roadmap/FEATURES.en.md)
+- [Detailed epics in Hebrew](docs/roadmap/FEATURES.he.md)
+- [Hebrew roadmap](ROADMAP.he.md)
+- [Issue and Project guide](docs/roadmap/ISSUE-PROJECTS.md)
+- [Contributor playbook](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md)
+- [12 starter tasks](docs/roadmap/GOOD-FIRST-ISSUES.md)
+- [Epic template](.github/ISSUE_TEMPLATE/roadmap_epic.yml)
+- [Task template](.github/ISSUE_TEMPLATE/roadmap_task.yml)
+- [Testing](docs/testing.md)
+- [P0 journeys](docs/qa/p0-flows.md)
+- [GitHub settings](docs/qa/github-settings.md)

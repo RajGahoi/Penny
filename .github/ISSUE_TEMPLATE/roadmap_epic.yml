@@ -1,0 +1,168 @@
+name: Roadmap epic
+description: A parent issue for one roadmap epic (C1.1 to C8.5)
+title: "[Epic] "
+labels: ["roadmap", "type:epic"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for an epic, not for a single task. An epic fits about two weeks and must be split into 2-4 child issues.
+        Read the roadmap first: https://github.com/Sergey-Bar/Penny/blob/main/ROADMAP.md
+  - type: input
+    id: epic_id
+    attributes:
+      label: Epic ID
+      description: For example C6.1. Use the ID from the roadmap.
+      placeholder: C6.1
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What can a household not do today? One short paragraph, no solution yet.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: The outcome
+      description: One sentence. What will the user be able to do that they cannot do today?
+    validations:
+      required: true
+  - type: textarea
+    id: israel
+    attributes:
+      label: Israeli context
+      description: A tax rule, pension product, bank, benefit or official process. Add a source and a year.
+      placeholder: Official source URL, year, and what it changes.
+  - type: textarea
+    id: scope
+    attributes:
+      label: In scope
+      description: What this epic will do, as a short list.
+      placeholder: |
+        - ...
+        - ...
+        - ...
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+      description: What this epic will not do. This prevents scope creep.
+      placeholder: |
+        - ...
+        - ...
+  - type: textarea
+    id: children
+    attributes:
+      label: Child tasks
+      description: One line per child issue. Each child must be one PR.
+      placeholder: |
+        - [ ] Task 1
+        - [ ] Task 2
+        - [ ] Task 3
+    validations:
+      required: true
+  - type: input
+    id: files
+    attributes:
+      label: Starting files or modules
+      description: The exact paths a contributor should read first.
+      placeholder: src/lib/..., src/app/..., tests/...
+    validations:
+      required: true
+  - type: textarea
+    id: tests
+    attributes:
+      label: How to test
+      description: Commands and test files. Name the evidence, not the intention.
+      placeholder: |
+        - npm test -- tests/...
+        - npm run test:components
+        - npm run e2e:p0
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risks
+      description: Privacy, security, money, data, migration or accessibility risks.
+      placeholder: |
+        - Money:
+        - Security or privacy:
+        - Migration:
+        - Accessibility:
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - P0 - now, blocks contributors or trust
+        - P1 - next 90 days
+        - P2 - later
+        - P3 - idea, not planned
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      options:
+        - XS - up to 2 hours
+        - S - half a day
+        - M - 1 to 3 days
+        - L - 1 to 2 weeks
+        - XL - must split
+    validations:
+      required: true
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Main skill
+      options:
+        - Frontend
+        - Backend
+        - Data and SQL
+        - Fullstack
+        - Design
+        - QA
+        - Docs
+        - Translation
+        - Security
+        - Product
+    validations:
+      required: true
+  - type: textarea
+    id: first_slice
+    attributes:
+      label: First slice for a new contributor
+      description: The smallest useful piece, 30-120 minutes. This becomes a good first issue.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Official sources
+      description: Required for tax, pension, rights or any regulated number. URL and year.
+      placeholder: |
+        - Source:
+        - Year:
+        - Checked on:
+  - type: checkboxes
+    id: ready
+    attributes:
+      label: Definition of Ready
+      options:
+        - label: The outcome is one sentence.
+          required: true
+        - label: There is at least one test path.
+          required: true
+        - label: The epic is split into 2-4 child issues.
+          required: true
+        - label: No hidden dependency, or it is named.
+          required: true
+        - label: Tax, pension or rights items have an official source and a year.
+          required: false

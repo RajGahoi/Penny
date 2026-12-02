@@ -1,6 +1,6 @@
 # Roadmap docs
 
-This folder holds the working documents behind [ROADMAP.md](../../ROADMAP.md) and [ROADMAP.en.md](../../ROADMAP.en.md).
+This folder holds the working documents behind [ROADMAP.md](../../ROADMAP.md) (English, canonical) and [ROADMAP.he.md](../../ROADMAP.he.md) (Hebrew translation).
 
 | File | Use it for |
 |---|---|

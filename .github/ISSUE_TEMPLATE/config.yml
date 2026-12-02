@@ -6,6 +6,12 @@ contact_links:
   - name: Read the install and troubleshooting guide
     url: https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md
     about: Most first-run, update and launch problems are answered here.
+  - name: Roadmap and contributors
+    url: https://github.com/Sergey-Bar/Penny/blob/main/ROADMAP.md
+    about: 29 epics, priorities, and how to pick a first task.
+  - name: Contributor playbook
+    url: https://github.com/Sergey-Bar/Penny/blob/main/docs/roadmap/CONTRIBUTOR-PLAYBOOK.md
+    about: From fork to merged PR, in Hebrew and English.
   - name: Report a security problem privately
     url: https://github.com/Sergey-Bar/Penny/security/advisories/new
     about: Do not open a public issue for a security problem.

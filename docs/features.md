@@ -172,6 +172,8 @@ flowchart LR
 
 ## Roadmap
 
+The short product checklist is below. The living contributor roadmap, with 29 epics, first slices and test commands, is in [ROADMAP.md](../ROADMAP.md).
+
 - [x] Hebrew-first UI with full right-to-left layout
 - [x] 18 banks and card companies, plus statement-file import
 - [x] Custom categories with colour families

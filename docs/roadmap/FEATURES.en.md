@@ -1,6 +1,6 @@
 # Detailed epics - English
 
-This is the full detail behind the 29 epics in [ROADMAP](../../ROADMAP.en.md). Each epic is a parent Issue. Each child task is one PR.
+This is the full detail behind the 29 epics in [ROADMAP](../../ROADMAP.md). Each epic is a parent Issue. Each child task is one PR.
 
 **How to read a card:**
 1. Read "One line" and "Why".
@@ -34,7 +34,7 @@ This is the full detail behind the 29 epics in [ROADMAP](../../ROADMAP.en.md). E
 
 **How:**
 1. Open `docs/roadmap/GOOD-FIRST-ISSUES.md` and pick 10 items.
-2. Create one issue per item and apply `roadmap` and `type:task`.
+2. Create one issue per item with `roadmap_task.yml`.
 3. Add the file and test link, and set `Difficulty: Good first`.
 4. Add `good first issue`, `help wanted`, `area:*`.
 5. Ask two new contributors to follow the steps and mark where they got stuck.
@@ -1046,8 +1046,8 @@ This is the full detail behind the 29 epics in [ROADMAP](../../ROADMAP.en.md). E
 
 ## Appendix: turning an epic into issues
 
-1. Open a parent issue and apply `roadmap` and `type:epic`.
-2. Add 2-4 child issues and apply `roadmap` and `type:task`.
+1. Open a parent issue with `roadmap_epic.yml`.
+2. Add 2-4 child issues with `roadmap_task.yml`.
 3. Link each child to the parent with "Add sub-issue".
 4. Add the parent to the Project, set Category, Priority, Size and Release.
 5. Add `area:*` and `difficulty:*` labels.
@@ -1055,3 +1055,4 @@ This is the full detail behind the 29 epics in [ROADMAP](../../ROADMAP.en.md). E
 7. Link the PR with `Closes #<task>`.
 
 **If you are not sure:** open a general issue and label it `help wanted`. A maintainer will split it.
+

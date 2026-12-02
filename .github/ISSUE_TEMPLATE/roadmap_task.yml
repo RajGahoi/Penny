@@ -1,0 +1,111 @@
+name: Roadmap task
+description: One shippable task, one PR
+title: "[Task] "
+labels: ["roadmap", "type:task"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for one task. If the task needs more than one concern or more than about two days, split it.
+        Link this issue as a child of its epic with "Add sub-issue".
+  - type: input
+    id: parent
+    attributes:
+      label: Parent epic
+      description: Link the parent issue.
+      placeholder: "#123"
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: One outcome
+      description: One sentence. What will be true after this task?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: A short, ordered list. A contributor should be able to follow it.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: files
+    attributes:
+      label: Files
+      description: The exact files to read or change.
+      placeholder: src/..., tests/...
+    validations:
+      required: true
+  - type: input
+    id: test
+    attributes:
+      label: Test command
+      description: The command that proves it works.
+      placeholder: npm test -- tests/...
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: 2-3 conditions, each one checkable.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      options:
+        - XS - up to 2 hours
+        - S - half a day
+        - M - 1 to 3 days
+    validations:
+      required: true
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Difficulty
+      options:
+        - Good first
+        - Intermediate
+        - Advanced
+    validations:
+      required: true
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Main skill
+      options:
+        - Frontend
+        - Backend
+        - Data and SQL
+        - Fullstack
+        - Design
+        - QA
+        - Docs
+        - Translation
+        - Security
+        - Product
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Rules
+      options:
+        - label: This task is one PR and one concern.
+          required: true
+        - label: I did not include real bank data, passwords, account numbers or tokens.
+          required: true
+        - label: The test command exists and the file path is correct.
+          required: true
