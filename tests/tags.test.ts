@@ -109,14 +109,14 @@ describe("tag rename and merge", () => {
     q = await import("@/server/db/queries/transactions");
     db.pragma("foreign_keys = OFF");
     const addTx = db.prepare(
-      `INSERT INTO transactions (id, workspace_id, account_id, date, description, amount, personal_amount, kind, is_excluded)
-       VALUES (?, 1, 1, '2026-08-01', ?, ?, ?, 'expense', 0)`,
+      `INSERT INTO transactions (id, workspace_id, account_number, date, processed_date, original_amount, original_currency, charged_amount, description, type, status, provider, sync_run_id, dedup_hash, kind)
+       VALUES (?, 1, '1', '2026-08-01', '2026-08-01', ?, 'ILS', ?, ?, 'normal', 'completed', 'manual', 1, ?, 'expense')`,
     );
-    addTx.run(10, "Hotel", -400, -400);
-    addTx.run(11, "Flight", -600, -600);
-    addTx.run(20, "Coffee", -100, -100);
-    addTx.run(21, "Dinner", -200, -200);
-    addTx.run(22, "Shared", -50, -50);
+    addTx.run(10, -400, -400, "Hotel", "tag-10");
+    addTx.run(11, -600, -600, "Flight", "tag-11");
+    addTx.run(20, -100, -100, "Coffee", "tag-20");
+    addTx.run(21, -200, -200, "Dinner", "tag-21");
+    addTx.run(22, -50, -50, "Shared", "tag-22");
 
     const addTag = db.prepare(
       "INSERT INTO transaction_tags (workspace_id, transaction_id, tag) VALUES (1, ?, ?)",
