@@ -5,9 +5,9 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { HOST, FRIENDLY_HOST } from "./paths.mjs";
 
-const MARKER_START = "# >>> penny (managed) >>>";
-const MARKER_END = "# <<< penny <<<";
-const MANAGED_LINE = `${HOST}\t${FRIENDLY_HOST}`;
+export const MARKER_START = "# >>> penny (managed) >>>";
+export const MARKER_END = "# <<< penny <<<";
+export const MANAGED_LINE = `${HOST}\t${FRIENDLY_HOST}`;
 
 export function hostsFilePath() {
   if (process.platform === "win32") {
@@ -17,33 +17,48 @@ export function hostsFilePath() {
   return "/etc/hosts";
 }
 
-function buildManagedBlock() {
+export function buildManagedBlock(eol = os.EOL) {
   return [
     MARKER_START,
     `# Added by Penny (scripts/service). Resolves ${FRIENDLY_HOST} to loopback.`,
     "# Do not edit between markers; `npm run service:uninstall` removes them.",
     MANAGED_LINE,
     MARKER_END,
-  ].join(os.EOL);
+  ].join(eol);
 }
 
-function hasAnyBlock(content) {
+export function hasAnyBlock(content) {
   return content.includes(MARKER_START);
 }
 
-function stripBlock(content, startMarker, endMarker) {
+/**
+ * Removes the managed block. A start marker without an end marker is still a Penny block:
+ * it is removed through the end of the file (and reported), instead of claiming it was
+ * removed while leaving the orphaned host line behind.
+ */
+export function stripBlock(content, startMarker, endMarker) {
   const start = content.indexOf(startMarker);
-  if (start === -1) return content;
-  const end = content.indexOf(endMarker);
-  if (end === -1) return content;
-  return content.slice(0, start) + content.slice(end + endMarker.length);
+  if (start === -1) return { content, malformed: false };
+  const end = content.indexOf(endMarker, start);
+  if (end === -1) return { content: content.slice(0, start), malformed: true };
+  return {
+    content: content.slice(0, start) + content.slice(end + endMarker.length),
+    malformed: false,
+  };
 }
 
-function stripManagedBlock(content) {
+export function stripManagedBlock(content) {
   if (!hasAnyBlock(content)) return content;
-  let trimmed = stripBlock(content, MARKER_START, MARKER_END);
-  trimmed = trimmed.replace(/\n{3,}/g, "\n\n");
-  if (!trimmed.endsWith(os.EOL)) trimmed += os.EOL;
+  const eol = content.includes("\r\n") ? "\r\n" : "\n";
+  let trimmed = content;
+  // A duplicated or interrupted block must not survive one pass and come back on the next install.
+  while (hasAnyBlock(trimmed)) {
+    const next = stripBlock(trimmed, MARKER_START, MARKER_END).content;
+    if (next === trimmed) break;
+    trimmed = next;
+  }
+  trimmed = trimmed.replace(/(?:\r?\n){3,}/g, eol + eol);
+  if (trimmed !== "" && !trimmed.endsWith(eol)) trimmed += eol;
   return trimmed;
 }
 
@@ -100,10 +115,10 @@ function writeWindows(targetPath, newContent) {
   }
 }
 
-function hasCurrentBlock(content) {
+export function hasCurrentBlock(content) {
   if (!content.includes(MARKER_START)) return false;
   const start = content.indexOf(MARKER_START);
-  const end = content.indexOf(MARKER_END);
+  const end = content.indexOf(MARKER_END, start);
   if (end === -1) return false;
   const block = content.slice(start, end + MARKER_END.length);
   return block.includes(MANAGED_LINE);
@@ -152,6 +167,11 @@ export function removeManagedBlock() {
   if (!hasAnyBlock(content)) {
     console.log(`No penny block found in ${p}. Nothing to remove.`);
     return false;
+  }
+  if (content.indexOf(MARKER_END, content.indexOf(MARKER_START)) === -1) {
+    console.warn(
+      `The penny block in ${p} has no end marker; removing it through the end of the file.`,
+    );
   }
 
   const newContent = stripManagedBlock(content);

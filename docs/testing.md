@@ -31,7 +31,7 @@ L0  Static / policy         tsc, ESLint, Prettier, knip, allowlist, headers     
 | `npm run test:a11y`                                    | L4       | axe on 12 main routes, light and dark, after a 200 and a single H1.                                                                          |
 | `npm run e2e:p0`                                       | L4       | The `@p0` flows and route gate only; the inventory is `docs/qa/p0-flows.md`.                                                                 |
 | `npm run e2e:rest`                                     | L4       | Everything not tagged `@p0`; CI runs it after the P0 gate.                                                                                   |
-| `npm run e2e`, `npm run e2e:full`                      | L4       | Full Playwright suite against a production build.                                                                                            |
+| `npm run e2e`, `npm run e2e:full`                      | L4       | Full Playwright suite against a production build: P0, then the rest on the same build.                                                       |
 | `PENNY_ROUTE_TIER=full npm run e2e:full`               | L4       | Discovers every static `page.tsx` and sweeps it (nightly).                                                                                   |
 | `npm run visual`                                       | L4       | 20 screens x 4 light/dark desktop/mobile combinations, compared on Linux; seeds its own household with `--no-deps`.                          |
 | `npm run visual:update`                                | L4       | Regenerates the baselines; run it only in the pinned Playwright Linux image.                                                                 |
@@ -47,6 +47,11 @@ L0  Static / policy         tsc, ESLint, Prettier, knip, allowlist, headers     
 | `npm run check:test-focus`                             | L0       | No `.only`, no unexplained `.skip`/`.todo`.                                                                                                  |
 | `npm run qa:all`                                       | L0-L3    | The local blocking gate: typegen, typecheck, lint, format, knip, OpenAPI drift, test focus, security gate, coverage and the component floor. |
 | `npm run qa:full`                                      | L0-L5    | `qa:all`, then full E2E, load and the perf comparison.                                                                                       |
+| `npm run qa:install -- --scope=source`                 | L0       | Setup/install contracts, idempotent hosts block and netstat parsing.                                                                         |
+| `npm run qa:install -- --scope=docker`                 | L0       | `docker compose config` with isolated container, volume and project names.                                                                   |
+| `npm run qa:install -- --scope=upgrade`                | L3       | A 001–105 database upgrades with migration 106 and the existing migration guards.                                                            |
+| `npm run coverage:gaps`                                | L0-L3    | Files below 90 lines / 85 branches from both coverage summaries, worst first, with an owner.                                                  |
+| `npm run sonar:scan`, `sonar:issues`, `sonar:gate`     | L0/L6    | Self-hosted SonarQube scan, finding export to `qa/reports/sonar/`, and the quality gate.                                                     |
 
 `qa:all` is the one command a contributor runs before a PR. `qa:full` needs a built app and a
 running server, so CI runs those tiers in separate jobs.

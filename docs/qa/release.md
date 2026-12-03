@@ -18,6 +18,10 @@ a signed tag. No gate is waived for a release; a gate that cannot run blocks it.
       were exported by a maintainer, and every reachable High/Critical has a fix or a documented
       accepted risk with an owner, proof of unreachability and an expiry.
 - [ ] `npm run security:gate` and `dependency-review` are green.
+- [ ] `npm run sonar:scan`, `npm run sonar:issues` and `npm run sonar:gate` are green against the
+      self-hosted server; `qa/reports/sonar/summary.md` shows 0 open findings and 0 hotspots to review.
+- [ ] The install matrix is green (`qa/reports/install-*.json`) or the VM-only rows have a dated
+      release-owner record.
 - [ ] `npm run check:encoding` is green (no U+FFFD or mojibake in docs, messages or release notes).
 - [ ] OpenAPI drift is clean (`npm run check:openapi`) and no breaking diff was merged without a
       version note.

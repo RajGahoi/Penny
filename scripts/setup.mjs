@@ -13,13 +13,41 @@ import { spawnSync } from "node:child_process";
 import { systemBin } from "./lib/system-bin.mjs";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "..");
 const SERVICE_INSTALL = path.join(HERE, "service", "install.mjs");
 const FRIENDLY_URL = "http://penny.localhost:41234";
 const NPM = process.platform === "win32" ? "npm.cmd" : "npm";
+const SUPPORTED_PLATFORMS = ["darwin", "win32", "linux"];
+const MIN_NODE_MAJOR = 22;
+
+/**
+ * Refuses a platform the service installers do not support. Exported and called before the build,
+ * so an unsupported host fails before it has changed anything.
+ */
+export function assertSupportedPlatform(platform = process.platform) {
+  if (!SUPPORTED_PLATFORMS.includes(platform)) {
+    throw new Error(`unsupported platform: ${platform}`);
+  }
+  return platform;
+}
+
+/** The package engine is Node >= 22; setup fails with a clear message instead of a build error. */
+export function assertNodeVersion(version = process.versions.node, minimum = MIN_NODE_MAJOR) {
+  const major = Number.parseInt(String(version).split(".")[0], 10);
+  if (!Number.isFinite(major) || major < minimum) {
+    throw new Error(`Node.js ${minimum} or newer is required (found ${version}).`);
+  }
+  return version;
+}
+
+/** macOS and Linux resolve *.localhost natively; Windows needs the managed hosts entry. */
+export function resolveDashboardUrl(platform, hasHostsEntry) {
+  if (platform !== "win32") return FRIENDLY_URL;
+  return hasHostsEntry ? FRIENDLY_URL : "http://127.0.0.1:41234";
+}
 
 function step(msg) {
   console.log(`\n=> ${msg}`);
@@ -62,6 +90,15 @@ function preflight() {
     );
   }
 
+  const sqliteBinding = path.join(REPO_ROOT, "node_modules", "better-sqlite3");
+  if (!fs.existsSync(sqliteBinding)) {
+    fail(
+      "better-sqlite3 is missing. Reinstall dependencies before setup:\n" +
+        "  npm ci\n" +
+        "A prebuilt binding is used on supported platforms; a compiler is only needed if none matches.",
+    );
+  }
+
   if (process.platform === "win32") {
     // Hosts file edit needs Administrator on Windows, but setup itself does
     // not. If the shell is not elevated, warn (so the user knows why
@@ -81,10 +118,11 @@ function preflight() {
   }
 }
 
-function windowsHostsHasPennyLocalhost() {
-  const hostsPath = `${process.env.SystemRoot ?? "C:\\Windows"}\\System32\\drivers\\etc\\hosts`;
+export function windowsHostsHasPennyLocalhost(hostsPath) {
+  const target =
+    hostsPath ?? `${process.env.SystemRoot ?? "C:\\Windows"}\\System32\\drivers\\etc\\hosts`;
   try {
-    const content = fs.readFileSync(hostsPath, "utf-8");
+    const content = fs.readFileSync(target, "utf-8");
     return /^[^#\n]*\b127\.0\.0\.1\b[^\n]*\bpenny\.localhost\b/m.test(content);
   } catch {
     return false;
@@ -95,8 +133,7 @@ function dashboardUrl() {
   // macOS and Linux resolve *.localhost natively (no hosts file needed).
   // On Windows, fall back to loopback if the hosts entry wasn't written
   // (e.g. user didn't run setup from an elevated shell).
-  if (process.platform !== "win32") return FRIENDLY_URL;
-  return windowsHostsHasPennyLocalhost() ? FRIENDLY_URL : "http://127.0.0.1:41234";
+  return resolveDashboardUrl(process.platform, windowsHostsHasPennyLocalhost());
 }
 
 function buildNextApp() {
@@ -143,9 +180,15 @@ function openDashboard() {
   else spawnSync(systemBin("xdg-open"), [url], { stdio: "ignore" });
 }
 
-async function main() {
+export async function main() {
+  // Both checks run before preflight/build/install: an unsupported host must not be
+  // left with a half-built tree or a registered service.
+  assertNodeVersion();
+  assertSupportedPlatform();
+
   console.log("Penny setup");
   console.log(`  platform: ${process.platform}`);
+  console.log(`  node:     ${process.versions.node}`);
   console.log(`  repo:     ${REPO_ROOT}`);
 
   preflight();
@@ -159,14 +202,6 @@ async function main() {
   } else {
     console.error("   server did not respond within 60s, continuing anyway.");
     console.error(`   check logs: npm run service:logs`);
-  }
-
-  if (
-    process.platform !== "darwin" &&
-    process.platform !== "win32" &&
-    process.platform !== "linux"
-  ) {
-    fail(`unsupported platform: ${process.platform}`);
   }
 
   openDashboard();
@@ -197,6 +232,11 @@ function printCheatSheet() {
   console.log("");
 }
 
-main().catch((err) => {
-  fail(err instanceof Error ? err.message : String(err));
-});
+// Importing this module (tests) must not start a build or an install.
+const invokedDirectly =
+  typeof process.argv[1] === "string" && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (invokedDirectly) {
+  main().catch((err) => {
+    fail(err instanceof Error ? err.message : String(err));
+  });
+}

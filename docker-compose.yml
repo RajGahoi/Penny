@@ -5,8 +5,9 @@ services:
       args:
         # Set by scripts/docker/start and update from git, so the update check knows the running version.
         PENNY_COMMIT: ${PENNY_COMMIT:-unknown}
-    image: penny:latest
-    container_name: penny
+    image: penny:${PENNY_IMAGE_TAG:-latest}
+    # Overridable so a second checkout (tests, a parallel install) does not collide with a live one.
+    container_name: ${PENNY_CONTAINER_NAME:-penny}
     restart: unless-stopped
     ports:
       # Reachable from this computer only.
@@ -21,6 +22,7 @@ services:
       PENNY_UPDATE_CHECK: ${PENNY_UPDATE_CHECK:-1}
     volumes:
       # The database, encryption key and backups. scripts/docker/start and update move an older install's data here once.
+      # The key is the Compose volume below; its real name is ${PENNY_VOLUME_NAME}.
       - penny-data:/data
       # Drop bank and investment-house statements here, one subfolder per account (created on the first scan).
       - ./imports:/data/import
@@ -43,4 +45,4 @@ services:
 
 volumes:
   penny-data:
-    name: penny-data
+    name: ${PENNY_VOLUME_NAME:-penny-data}

@@ -95,6 +95,35 @@ describe("executeLeasedJob", () => {
     expect(job?.last_error_code).toBe("unknown_type");
   });
 
+  it("kills a no-retry error and writes a dead-letter audit row", async () => {
+    handler("test.no-retry", async () => {
+      throw Object.assign(new Error("auth expired"), { code: "auth", noRetry: true });
+    });
+    const { id, job } = await runOne("test.no-retry");
+    expect(job?.status).toBe("dead");
+    expect(job?.last_error_code).toBe("auth");
+    expect(
+      db
+        .prepare("SELECT actor, action FROM audit_log WHERE entity_id = ? ORDER BY id DESC LIMIT 1")
+        .get(String(id)),
+    ).toEqual({ actor: "worker", action: "job.dead" });
+  });
+
+  it("passes the state saved by a previous attempt back to the handler", async () => {
+    handler("test.resume", async (ctx: never) => {
+      const c = ctx as unknown as {
+        state: Record<string, unknown>;
+        saveState: (patch: Record<string, unknown>) => void;
+      };
+      expect(c.state).toEqual({ step: 1 });
+      c.saveState({ step: 2 });
+    });
+    const { id } = queue.enqueueJob({ type: "test.resume" });
+    db.prepare("UPDATE jobs SET state_json = ? WHERE id = ?").run('{"step":1}', id);
+    const job = await worker.executeLeasedJob(id, "test-owner");
+    expect(job?.state_json).toContain('"step":2');
+  });
+
   it("returns null for a missing job and does not run a second pass on a leased job", async () => {
     expect(await worker.executeLeasedJob(999_999, "test-owner")).toBeNull();
 

@@ -3,7 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 // PENNY_E2E_PORT: run beside another checkout's test server.
 // Specs that reset the household, change the lock or replace the database are kept out of the
 // stateless projects and run in an ordered chain after them.
-const SHARED_STATE = /(profiles|passkey|a11y|onboarding|import-text|backup|visual|auth)\.spec\.ts$/;
+const SHARED_STATE =
+  /(profiles|passkey|a11y|onboarding|manual-entry|import-text|backup|visual|auth)\.spec\.ts$/;
 const PORT = Number(process.env.PENNY_E2E_PORT ?? 3100);
 // Local runs use the installed Chrome; CI sets PENNY_E2E_CHANNEL=chromium and uses the browser
 // bundled with the pinned Playwright image, so the visual baselines are reproducible.
@@ -62,10 +63,19 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
     {
+      // Manual entry writes rows, so it runs after the read-only projects and before onboarding
+      // resets the household. Desktop and mobile viewports share this one project to keep the
+      // state chain intact.
+      name: "manual",
+      testMatch: /manual-entry\.spec\.ts$/,
+      dependencies: ["desktop", "mobile", "a11y"],
+      use: { ...devices["Desktop Chrome"], channel: CHANNEL },
+    },
+    {
       // Onboarding resets household data, so it runs after the stateless projects.
       name: "flows",
       testMatch: /onboarding\.spec\.ts$/,
-      dependencies: ["desktop", "mobile", "a11y"],
+      dependencies: ["desktop", "mobile", "a11y", "manual"],
       use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
     {

@@ -6,7 +6,7 @@ import { getAppSettings } from "@/server/db/queries/settings";
 import { withIdempotency } from "@/server/lib/http/idempotency";
 import { writeAudit } from "@/server/audit/audit";
 import { z } from "zod";
-import { moneySchema, readValidatedJson } from "@/server/lib/http/schemas";
+import { readValidatedJson } from "@/server/lib/http/schemas";
 import { EditError } from "@/server/db/queries/transaction-edits";
 import {
   createManualTransaction,
@@ -14,7 +14,9 @@ import {
   updateTransactionFields,
 } from "@/server/db/queries/manual-transactions";
 
-const manualBodySchema = z.object({ amount: moneySchema.optional() }).passthrough();
+// A JSON number only: a numeric string used to be coerced by moneySchema, but the manual-entry
+// contract requires rejecting it. Every other field is validated by createManualTransaction.
+const manualBodySchema = z.object({ amount: z.number().optional() }).passthrough();
 const memberIds = (ws: number) => getAppSettings(ws).household.members.map((m) => m.id);
 const idParam = (request: Request) => {
   const raw = new URL(request.url).searchParams.get("id") ?? "";

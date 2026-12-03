@@ -67,17 +67,36 @@ function schtasks(args) {
   return spawnSync(systemBin("schtasks"), args, { encoding: "utf-8" });
 }
 
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]", "[::ffff:127.0.0.1]"]);
+
+/**
+ * Reads the local address column of `netstat -ano` and reports how the port is bound.
+ * The address must end in ":<port>" exactly, so a listener on :412340 cannot be mistaken
+ * for :41234. Any non-loopback listener counts as exposed (wildcard or LAN address).
+ */
+export function parseNetstat(output, port) {
+  const suffix = `:${Number(port)}`;
+  let listening = false;
+  let onLoopback = false;
+  let onWildcard = false;
+  for (const raw of String(output ?? "").split(/\r?\n/)) {
+    if (!/\bLISTENING\b/i.test(raw)) continue;
+    const columns = raw.trim().split(/\s+/);
+    const local = columns[1] ?? "";
+    if (!local.endsWith(suffix)) continue;
+    const host = local.slice(0, -suffix.length);
+    if (!host) continue;
+    listening = true;
+    if (LOOPBACK_HOSTS.has(host)) onLoopback = true;
+    else onWildcard = true;
+  }
+  return { listening, onLoopback, onWildcard };
+}
+
 function checkPortBinding() {
   const r = spawnSync(systemBin("netstat"), ["-ano", "-p", "TCP"], { encoding: "utf-8" });
-  if (r.status !== 0) return { listening: false };
-  const lines = r.stdout.split(/\r?\n/);
-  const portStr = `:${PORT}`;
-  const matches = lines.filter((l) => l.includes(portStr) && l.includes("LISTENING"));
-  const onLoopback = matches.some((l) => l.includes(`127.0.0.1${portStr}`));
-  const onWildcard = matches.some((l) =>
-    l.includes(`0.0.0.0${portStr}`) || /\s\[::\]:/.test(l) ? l.includes(portStr) : false,
-  );
-  return { listening: matches.length > 0, onLoopback, onWildcard };
+  if (r.status !== 0) return { listening: false, onLoopback: false, onWildcard: false };
+  return parseNetstat(r.stdout, PORT);
 }
 
 function preflight() {

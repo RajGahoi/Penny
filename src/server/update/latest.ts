@@ -14,6 +14,11 @@ import { getGlobalSetting, setGlobalSetting } from "@/server/db/queries/settings
 const SIX_HOURS = 6 * 60 * 60 * 1000;
 let cache: { at: number; info: UpdateInfo | null } | null = null;
 
+/** Test hook: forget the six-hour memo so each case starts from a clean check. */
+export function resetUpdateCache(): void {
+  cache = null;
+}
+
 // The demo asks no outside service, GitHub included, even if someone sets UPDATE_CHECK=1.
 /** The person's own switch (Settings > Privacy), on by default. */
 export const updateCheckSetting = () => getGlobalSetting("update_check") !== "off";
