@@ -58,8 +58,9 @@ function check(db: Database.Database, ws: number, body: ManualInput, memberIds: 
     } catch {
       throw new EditError("amount must have at most two decimals");
     }
-    if (amount <= 0 || amount > MAX_AMOUNT)
-      throw new EditError("amount must be between 0 and 10,000,000");
+    // The input contract rejects the boundary itself: 9,999,999.99 is the largest accepted row.
+    if (amount <= 0 || amount >= MAX_AMOUNT)
+      throw new EditError("amount must be less than 10,000,000");
     out.amount = amount;
     if (out.amount === 0) throw new EditError("amount must be at least 0.01");
   }
@@ -200,8 +201,9 @@ export function createManualTransaction(
       db
         .prepare(
           `INSERT INTO transactions (workspace_id, account_number, date, processed_date, original_amount, original_currency, charged_amount, charged_currency,
-         description, memo, type, status, provider, credential_id, sync_run_id, dedup_hash, kind, owner, category_id, category_source, is_excluded, business_share_pct, merchant_key)
-       VALUES (?, ?, ?, ?, ?, 'ILS', ?, 'ILS', ?, ?, 'normal', 'completed', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         description, memo, type, status, provider, credential_id, sync_run_id, dedup_hash, kind, owner, category_id, category_source, is_excluded, business_share_pct, merchant_key,
+         memo_source, description_source)
+       VALUES (?, ?, ?, ?, ?, 'ILS', ?, 'ILS', ?, ?, 'normal', 'completed', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'user', 'user')`,
         )
         .run(
           ws,
@@ -271,8 +273,17 @@ export function updateTransactionFields(
       sets.push(sql);
       vals.push(v);
     };
-    if (f.description !== undefined) put("description=?", f.description);
-    if (f.memo !== undefined) put("memo=?", f.memo);
+    if (f.description !== undefined) {
+      put("description=?", f.description);
+      put("description_source=?", "user");
+      // Merchant memory and payee grouping key off the name the person sees, so they follow it.
+      put("merchant_key=?", normalizeMerchant(f.description));
+    }
+    if (f.memo !== undefined) {
+      put("memo=?", f.memo);
+      // A sync adoption keeps a user note and must not overwrite a cleared one with the bank's.
+      put("memo_source=?", "user");
+    }
     if (f.owner !== undefined) put("owner=?", f.owner);
     if (f.excluded !== undefined) put("is_excluded=?", f.excluded ? 1 : 0);
     if (f.businessSharePct !== undefined) put("business_share_pct=?", f.businessSharePct);
@@ -289,11 +300,23 @@ export function updateTransactionFields(
     if (f.account !== undefined) {
       put("account_number=?", f.account);
       put("provider=?", f.account === "cash" ? "cash" : "manual");
+      // The row follows its new account; keeping the previous credential would tie it to another card.
+      const credential =
+        f.account === "cash"
+          ? null
+          : ((
+              db
+                .prepare(
+                  "SELECT credential_id AS c FROM transactions WHERE workspace_id=? AND account_number=? AND credential_id IS NOT NULL LIMIT 1",
+                )
+                .get(ws, f.account) as { c: number } | undefined
+            )?.c ?? null);
+      put("credential_id=?", credential);
     }
     if (f.amount !== undefined || f.kind !== undefined) {
       const current = db
-        .prepare("SELECT ABS(charged_amount) AS a FROM transactions WHERE id=?")
-        .get(id) as { a: number };
+        .prepare("SELECT ABS(charged_amount) AS a FROM transactions WHERE workspace_id=? AND id=?")
+        .get(ws, id) as { a: number };
       const signed = (kind === "expense" ? -1 : 1) * (f.amount ?? current.a);
       put("charged_amount=?", signed);
       put("original_amount=?", signed);
@@ -338,20 +361,23 @@ export function createCapturedCharge(
   ws: number,
   c: { amount: number; description: string; date: string; last4?: string },
 ): number {
-  const account = c.last4
-    ? (
-        db
-          .prepare(
-            "SELECT account_number AS a FROM transactions WHERE workspace_id=? AND provider NOT IN ('cash','manual') AND account_number LIKE ? LIMIT 1",
-          )
-          .get(ws, `%${c.last4}`) as { a: string } | undefined
-      )?.a
-    : undefined;
+  // A card is identified only when exactly one account ends with these four digits. An ambiguous
+  // suffix (two cards, or a merchant string) falls back to the cash wallet instead of the wrong card.
+  const matches = c.last4
+    ? (db
+        .prepare(
+          "SELECT DISTINCT account_number AS a FROM transactions WHERE workspace_id=? AND provider NOT IN ('cash','manual') AND substr(account_number, -4)=?",
+        )
+        .all(ws, c.last4) as { a: string }[])
+    : [];
+  const account = matches.length === 1 ? matches[0].a : undefined;
+  // Bank texts can carry three decimals; the ledger stores agorot, so round to the nearest one.
+  const amount = Math.round((c.amount + Number.EPSILON) * 100) / 100;
   return db.transaction(() => {
     const id = createManualTransaction(
       db,
       ws,
-      { kind: "expense", amount: c.amount, description: c.description, date: c.date, account },
+      { kind: "expense", amount, description: c.description, date: c.date, account },
       [],
     );
     db.prepare(

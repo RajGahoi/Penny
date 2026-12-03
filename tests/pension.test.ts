@@ -19,6 +19,22 @@ describe("pension helpers", () => {
     expect(savingsType("קופת גמל להשקעה")).toBe("provident");
     expect(savingsType("קרן פנסיה מקיפה")).toBe("pension");
   });
+  it("handles English, mixed Hebrew/English, unknown fallback, and empty labels without throwing", () => {
+    // English labels
+    expect(savingsType("Study Fund")).toBe("study_fund");
+    expect(savingsType("Hishtalmut")).toBe("study_fund");
+    expect(savingsType("Provident Fund")).toBe("provident");
+    expect(savingsType("Gemel")).toBe("provident");
+    // Mixed Hebrew and English labels
+    expect(savingsType("הפניקס - Study Fund")).toBe("study_fund");
+    expect(savingsType("מגדל - Provident")).toBe("provident");
+    expect(savingsType("כלל - קרן פנסיה Comprehensive")).toBe("pension");
+    // Unknown label falls back explicitly to "pension"
+    expect(savingsType("Unknown Portfolio XYZ")).toBe("pension");
+    // Empty label does not throw and falls back to "pension"
+    expect(() => savingsType("")).not.toThrow();
+    expect(savingsType("")).toBe("pension");
+  });
   it("knows which funds are wired and what they ask for", () => {
     expect(isPensionFund("meitav")).toBe(true);
     expect(isPensionFund("altshuler")).toBe(true);

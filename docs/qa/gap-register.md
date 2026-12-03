@@ -38,4 +38,9 @@ instead of "deferred to 1.1".
 | Apple Shortcuts / SMS | Done | SMS bot + `docs/shortcuts.md` |
 | LAN HTTP mutations (secure-context ids) | Done | `src/lib/random-id.ts`, `tests/random-id.test.ts`, `e2e/lan-http.spec.ts` |
 | Clipboard/PWA on insecure origin | Done | clipboard buttons hidden with textarea fallback; install card only on `beforeinstallprompt`; `tests/components/sheet-import-card.test.tsx` |
+| Install scripts as tested code | Done | `tests/install/*`, early platform/Node checks in `setup.mjs`, hosts orphan/duplicate handling, `parseNetstat`, guarded destructive cleanup in both installers, `scripts/qa/install-matrix.mjs` |
+| Docker parallel installs | Done | `${PENNY_CONTAINER_NAME}`, `${PENNY_VOLUME_NAME}` and `${PENNY_IMAGE_TAG}` in `docker-compose.yml` and `scripts/docker/*` |
+| Manual-row edits survive sync | Done | migration 106 (`description_source`), `merchant_key` refresh, `memo_source='user'`, account credential move, exact last-4 card match, three-decimal SMS rounding; tests |
+| SonarQube self-hosted scan | Partial (release owner) | `sonar-project.properties`, `sonar:scan/issues/gate`, `sonar.yml`; a server, token and pinned scanner image are still organizational actions |
+| Coverage 90/85 and mutation 80 | Partial | `coverage:gaps` added; the measured coverage and mutation scores still need raising, not floors lowered |
 | Docs/QA and release gates | Updated through this release | run the gate below |

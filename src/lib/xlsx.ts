@@ -175,20 +175,54 @@ async function sheetIndex(
     .map((file, i) => ({ name: `Sheet${i + 1}`, file, hidden: false }));
 }
 
+/**
+ * Each <tag ...>inner</tag> or <tag .../> in order, in linear time. A lazy-body regex
+ * rescans to the end for every unclosed tag, so a crafted sheet could stall the server.
+ */
+function* elements(xml: string, tag: string): Generator<{ attrs: string; inner?: string }> {
+  const open = `<${tag}`;
+  const close = `</${tag}>`;
+  let i = 0;
+  let noClose = false; // a close tag missing after i is missing after every later i too
+  while ((i = xml.indexOf(open, i)) !== -1) {
+    const start = i + open.length;
+    if (/\w/.test(xml[start] ?? "")) {
+      i = start;
+      continue;
+    }
+    const gt = xml.indexOf(">", start);
+    if (gt === -1) return;
+    if (xml[gt - 1] === "/") {
+      yield { attrs: xml.slice(start, gt - 1) };
+      i = gt + 1;
+      continue;
+    }
+    const end = noClose ? -1 : xml.indexOf(close, gt + 1);
+    if (end === -1) {
+      noClose = true;
+      i = gt + 1;
+      continue;
+    }
+    yield { attrs: xml.slice(start, gt), inner: xml.slice(gt + 1, end) };
+    i = end + close.length;
+  }
+}
+
+const textRuns = (xml: string) => [...elements(xml, "t")].map((t) => t.inner ?? "").join("");
+
 async function readSheet(xml: string, shared: string[]): Promise<string[][]> {
   const rows: string[][] = [];
-  for (const rowMatch of xml.matchAll(/<row\b[^>]*?(?:\/>|>([\s\S]*?)<\/row>)/g)) {
+  for (const rowEl of elements(xml, "row")) {
     const row: string[] = [];
-    for (const c of (rowMatch[1] ?? "").matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
-      const attrs = c[1];
-      const inner = c[2] ?? "";
+    for (const c of elements(rowEl.inner ?? "", "c")) {
+      const attrs = c.attrs;
+      const inner = c.inner ?? "";
       const ref = /\br="([A-Z]+\d*)"/.exec(attrs)?.[1];
       const type = /\bt="(\w+)"/.exec(attrs)?.[1];
       const v = /<v>([\s\S]*?)<\/v>/.exec(inner)?.[1];
       let text = "";
       if (type === "s") text = shared[Number(v)] ?? "";
-      else if (type === "inlineStr")
-        text = decodeXml([...inner.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((m) => m[1]).join(""));
+      else if (type === "inlineStr") text = decodeXml(textRuns(inner));
       else if (v != null) text = decodeXml(v);
       const i = ref ? colIndex(ref) : row.length;
       while (row.length < i) row.push("");
@@ -209,12 +243,11 @@ export async function readXlsxWorkbook(
   const date1904 = /<workbookPr\b[^>]*\bdate1904="(?:1|true)"/i.test(workbookXml ?? "");
   const shared: string[] = [];
   const ss = await files.get("xl/sharedStrings.xml")?.load();
-  for (const si of ss?.match(/<si>[\s\S]*?<\/si>/g) ?? []) {
-    // Phonetic runs (<rPh>) are hints, not cell text.
-    const body = si.replace(/<rPh[\s\S]*?<\/rPh>/g, "");
-    shared.push(
-      decodeXml([...body.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((m) => m[1]).join("")),
-    );
+  for (const si of elements(ss ?? "", "si")) {
+    // Phonetic runs (<rPh>) are hints, not cell text; the schema puts them after every <t>/<r>.
+    const body = si.inner ?? "";
+    const ph = body.search(/<rPh\b/);
+    shared.push(decodeXml(textRuns(ph === -1 ? body : body.slice(0, ph))));
   }
   const entries = await sheetIndex(files);
   const sheets: WorkbookSheet[] = [];
