@@ -13,9 +13,11 @@ knows how a change lands.
 
 ## Decisions
 
-- A routine change is decided in its PR by one maintainer approval.
-- A change to auth, crypto, the proxy, the database schema, a migration, the threat model, the
-  lockfile, a workflow or a dependency allowlist needs two approvals, one from a CODEOWNER.
+- While the repository has one maintainer, the owner merges a PR when every required check is green,
+  the branch is up to date, and there are no conflicts. No separate approval is required.
+- When a second maintainer is added, a routine change needs one maintainer approval, and a change to
+  auth, crypto, the proxy, the database schema, a migration, the threat model, the lockfile, a
+  workflow or a dependency allowlist needs two approvals, one from a CODEOWNER.
 - A disputed decision is discussed in an issue for at least seven days. If there is no consensus,
   the owner decides and records the reason in the issue.
 - A gate in `docs/testing.md` is not waived. If a gate is wrong, fix the gate in a separate PR
@@ -28,10 +30,12 @@ knows how a change lands.
 Auto-merge is a maintainer tool, not a contributor feature. A contributor cannot enable it, and a
 bot never does.
 
-A maintainer enables auto-merge only after reviewing the PR and only when every required check is
+A maintainer enables auto-merge only after checking the diff and only when every required check is
 green without a flaky retry, the branch is up to date, and the PR does not touch a sensitive path.
 The sensitive paths are listed in `docs/qa/github-settings.md` and owned in `.github/CODEOWNERS`.
-A sensitive change always needs a human CODEOWNER review, even when every check is green.
+A sensitive change always needs a human review, even when every check is green. While there is one
+maintainer, that review is the owner's; once a second maintainer exists, it needs a CODEOWNER
+approval.
 
 Dependabot may inherit auto-merge only for a non-sensitive dev dependency after CI. Never for the
 scraper stack, auth, crypto or database code.

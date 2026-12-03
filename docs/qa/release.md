@@ -52,7 +52,9 @@ Only then does the desktop matrix build:
 
 1. `git tag -s vX.Y.Z -m "vX.Y.Z"` and push the tag.
 2. The release workflow refuses a tag that is not on `main`, builds, attests provenance and uploads
-   the SBOM, checksums and installers. It never consumes an artifact produced by a pull request.
+   the SBOM, checksums and installers. The `publish` job then waits for owner approval in the
+   `release` environment, which only accepts `v*` tags and cannot be bypassed by admins. It never
+   consumes an artifact produced by a pull request.
 3. Verify the provenance and checksum from a clean machine before announcing.
 
 ## Rollback
