@@ -52,6 +52,16 @@ describe("app lock and key wrapping", () => {
     expect(lock.touchSession(token)).toBe(true);
   });
 
+  it("parallel guesses cannot skip the back-off", async () => {
+    const { lock } = await fresh();
+    await lock.enableLock("12345678", 15);
+    const t0 = 2_000_000;
+    const results = await Promise.all(
+      ["a-wrong-1", "a-wrong-2", "a-wrong-3", "12345678"].map((s) => lock.checkSecret(s, t0)),
+    );
+    expect(results.filter((r) => r.ok === false && r.reason === "wait")).toHaveLength(3);
+  });
+
   it("backs off exponentially after wrong attempts", async () => {
     const { lock } = await fresh();
     await lock.enableLock("12345678", 15);
