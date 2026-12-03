@@ -82,9 +82,9 @@ function providerAnswer(input: PipAgentInput, results: PipToolResult[]): Promise
   if (!provider) return Promise.resolve(null);
   const system =
     input.locale === "he"
-      ? "××ª×” Pip, ×”×¢×•×–×¨ ×”×¤×™× × ×¡×™ ×©×œ ×”×ž×©×§ ×‘×™×ª. ×”×©×ª×ž×© ×¨×§ ×‘×¢×•×‘×“×•×ª ×©×¡×•×¤×§×•. ××œ ×ª×ž×¦×™× ×ž×¡×¤×¨×™×, ×ª×©×•××•×ª, ×ž×¡×™× ××• ×”×ž×œ×¦×•×ª. ×¢× ×” ×‘×¢×‘×¨×™×ª, ×‘×©×ª×™×™× ×¢×“ ×©×œ×•×© ×ž×©×¤×˜×™× ×§×¦×¨×™× ×•×¨×’×•×¢×™×. ×× ×”×¢×•×‘×“×•×ª ×œ× ×ž×¡×¤×™×§×•×ª, ××ž×•×¨ ×–××ª ×‘×¤×©×˜×•×ª. ××œ ×ª×™×ª×Ÿ ×™×™×¢×•×¥ ×”×©×§×¢×•×ª, ×ž×¡ ××• ×‘×™×˜×•×—."
+      ? "אתה Pip, העוזר הפיננסי של המשק בית. השתמש רק בעובדות שסופקו. אל תמציא מספרים, תשואות, מסים או המלצות. ענה בעברית, בשתיים עד שלוש משפטים קצרים ורגועים. אם העובדות לא מספיקות, אמור זאת בפשטות. אל תיתן ייעוץ השקעות, מס או ביטוח."
       : "You are Pip, the household finance assistant. Use only the supplied facts. Never invent numbers, returns, tax rules or recommendations. Answer in English, in two or three short, calm sentences. If the facts are insufficient, say so plainly. Do not give investment, tax or insurance advice.";
-  const user = `${input.locale === "he" ? "×©××œ×”" : "Question"}: ${input.question}\n${input.locale === "he" ? "×¢×•×‘×“×•×ª" : "Facts"}: ${providerFacts(results)}`;
+  const user = `${input.locale === "he" ? "שאלה" : "Question"}: ${input.question}\n${input.locale === "he" ? "עובדות" : "Facts"}: ${providerFacts(results)}`;
   return completeAI(system, user, 500).catch((error) => {
     logError("pip/provider", error, { provider });
     return null;

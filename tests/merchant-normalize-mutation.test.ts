@@ -106,6 +106,28 @@ describe("merchant normalization edge cases", () => {
     expect(normalizeMerchantV1("7-11")).toBe("7-11");
   });
 
+  it("folds every Hebrew final form", () => {
+    expect(normalizeMerchantV2("ך")).toBe("כ");
+    expect(normalizeMerchantV2("ם")).toBe("מ");
+    expect(normalizeMerchantV2("ן")).toBe("נ");
+    expect(normalizeMerchantV2("ף")).toBe("פ");
+    expect(normalizeMerchantV2("ץ")).toBe("צ");
+    expect(normalizeMerchantV2("שלוםך")).toBe("שלומכ");
+  });
+
+  it("normalises every punctuation character and NFC", () => {
+    expect(normalizeMerchantV2("A\"B'C`D׳E״F.G,H:I;J!K?L(M)N[O]{P}\\Q|R")).toBe(
+      "a b c d e f g h i j k l m n o p q r",
+    );
+    expect(normalizeMerchantV2("Cafe\u0301")).toBe("café");
+  });
+
+  it("strips layered suffixes in one call", () => {
+    expect(normalizeMerchantV2("Coffee Ltd Branch 12 2026-03-12")).toBe("coffee");
+    expect(normalizeMerchantV2("Shop 12 34")).toBe("shop");
+    expect(normalizeMerchantV2("Wolt*** - 12")).toBe("wolt");
+  });
+
   it("falls back to v1 only when v2 is empty", () => {
     expect(normalizeMerchant("PAYPAL *")).toBe("paypal");
     expect(normalizeMerchant("Wolt*")).toBe("wolt");

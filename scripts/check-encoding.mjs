@@ -41,6 +41,11 @@ const EXTENSIONS = new Set([
 // Literal sequences produced when UTF-8 bytes are decoded as Windows-1252 / Latin-1.
 const MOJIBAKE = ["â€", "Ã¢", "Ã©", "Ã¨", "Ã­", "Ã³", "Ãº", "Ã±", "Ã¼", "Ã¤", "Ã¶", "ÃŸ"];
 
+// Hebrew UTF-8 read as Windows-1252 starts with the multiplication sign followed by a Windows-1252
+// punctuation/control byte: "×’×ž×œ" is "גמל". A close icon "×</button>" and "1.5×." are not
+// mojibake, so only the Windows-1252 special range is matched.
+const HEBREW_MOJIBAKE = /×[\u0080-\u009f\u2018-\u201e\u0152\u0153\u0161\u0160\u0178\u017e]/;
+
 function walk(dir) {
   if (!fs.existsSync(dir)) return [];
   const out = [];
@@ -70,6 +75,8 @@ for (const file of walk(ROOT)) {
     }
     const bad = MOJIBAKE.find((sequence) => line.includes(sequence));
     if (bad) failures.push(`${location}: mojibake sequence ${JSON.stringify(bad)}`);
+    else if (HEBREW_MOJIBAKE.test(line))
+      failures.push(`${location}: Hebrew mojibake (UTF-8 read as Windows-1252)`);
   });
 }
 

@@ -37,6 +37,9 @@ Stability and QA release candidate. No new features. Tagging waits for the relea
   health wait work on stock Windows PowerShell 5.1.
 - `npm run e2e:full` now runs the P0 tier and then the rest on the same build, like CI, instead of
   mixing every stateful project in one invocation.
+- Recovered two Hebrew strings that had been saved as Windows-1252 mojibake: PDF file-name
+  classification (pension/insurance/tax/receipt) and the Hebrew Pip system prompt now match and
+  render correctly. `check:encoding` now detects this Hebrew mojibake, not only the Latin sequences.
 - The managed hosts block removes an orphan start marker and duplicate blocks; the Windows netstat
   parser no longer mistakes `:412340` for `:41234` or a wildcard bind for loopback.
 - `docker-compose.yml` and the start/update scripts accept `PENNY_CONTAINER_NAME`,
