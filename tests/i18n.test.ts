@@ -62,7 +62,9 @@ describe("i18n", () => {
       })
       .filter(Boolean);
     expect(mismatches).toEqual([]);
-    expect(placeholders("Hello {count} {count, plural, one {item} other {items}}")).toEqual(["count"]);
+    expect(placeholders("Hello {count} {count, plural, one {item} other {items}}")).toEqual([
+      "count",
+    ]);
     expect(placeholders("Hello {name}")).not.toEqual(placeholders("Hello {name} ({count})"));
   });
   it("has no empty or whitespace-only leaf values in en or he", () => {
