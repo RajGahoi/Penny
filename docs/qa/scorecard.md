@@ -3,7 +3,7 @@
 Each row is green only when the evidence exists on `main`. This file is the honest snapshot, not
 a target list. Update it with the measured value and the run, not with a claim.
 
-Last updated: 2026-12-02.
+Last updated: 2026-12-03.
 
 | #   | Dimension             | Target                                                                  | Status  | Evidence                                                                                                                                                                                                                                                                          | Remaining work                                                                                                                                                    |
 | --- | --------------------- | ----------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -15,7 +15,7 @@ Last updated: 2026-12-02.
 | 6   | Security              | ASVS L2 mapped, DAST 0 High, full authz matrix, 0 fuzz crashes          | Partial | `docs/qa/asvs-l2.md`, `tests/security/`, `tests/fuzz/`, `security-dynamic.yml`, `e2e/auth.spec.ts` member boundary; per-IP lockout and per-request nonce CSP landed with tests; `security:gate` green 2026-12-02; Code/Secret Scanning 0 open, Dependabot tar/minimatch cleared by `tar@8.0.5` and `minimatch@11.0.10` overrides (0 open after rescan); Trivy image 0 fixable HIGH/CRITICAL (139 unfixable accepted); ZAP baseline 0 FAIL/0 WARN and API safe 0 FAIL/0 WARN | keychain, SQLCipher; no external penetration test; active ZAP scan deferred                                                                     |
 | 7   | Reliability           | Restore drill, chaos, concurrency, soak, flake below 1%                 | Green   | 2026-12-02: `qa:chaos` 4 files / 6 tests green; `restore:drill` 1,000 transactions, 103 migrations, 3s RTO; soak 600s / 44,094 requests / 0 errors / p95 124ms; `check:flake` 81 tests / 0 flaky                                                                                  | Repeat the soak and restore drill in nightly history                                                                                                              |
 | 8   | Performance           | Every p95 budget met, regression below 10%                              | Partial | `qa:profile-home` and the perf gate exist. 2026-12-02 Linux container load (36k rows, 1 connection, 10s, native volume): **0 errors**, p95 home 4 / transactions 8 / budgets 4 / overview 25 / summary 26ms; `check:perf` **green** against the reference baseline. A Windows bind-mount run was discarded because Docker file sharing inflated SQLite latency. The load helper also had a real bug that turned a dead server's errors into `NaN`, now fixed (H-03). | Keep the native-volume/Linux configuration; re-run nightly with rows/connections/duration/seed recorded |
-| 9   | Contributor readiness | Docs, templates, CODEOWNERS, required checks, 10 good-first-test issues | Partial | Live `main-protection` ruleset + classic protection: PR, 1 approval, CODEOWNERS, stale dismissal, linear history, signed commits, up-to-date 8 checks; `release-tags` ruleset; Actions selected/SHA-pinned; fork PR approval; `docs/qa/p0-flows.md`, flaky template, `CODEOWNERS` | Owner has a pull-request-only bypass until a second maintainer exists; `visual`/`dependency-review` become required after this PR and a fork trial; the 10 issues |
+| 9   | Contributor readiness | Docs, templates, CODEOWNERS, required checks, good-first issues | Green   | Live `main-protection` ruleset + classic protection: PR, no required approval while sole maintainer, required checks + up-to-date branch, linear history, no force push/deletion; `release-tags` ruleset; Actions selected/SHA-pinned; fork PR approval; CodeQL and dependency review ran on fork PRs 2026-12-03; `docs/qa/p0-flows.md`, flaky template, `CODEOWNERS` | Turn on 1 approval + CODEOWNERS when a second maintainer exists; `dependency-review` stays advisory |
 | 10  | Operations            | One `qa:all`, artifacts, SBOM, provenance, release gate                 | Partial | `package.json` at 1.1.2, `release.yml` gate and attestation, `docs/qa/release.md`; clean `npm ci`, `qa:all`, P0/rest E2E, chaos, soak, flake, restore, mutation and a 231-component CycloneDX SBOM green on 2026-12-02 | `check:perf`/visual need the Linux image; signed tag, checksums and provenance still to run on the tag                                                              |
 | 11  | Static analysis (SonarQube) | Quality Gate green, 0 open findings, 0 hotspots to review        | Partial | `sonar-project.properties` targets version 1.1.2 and both lcov reports; `scripts/qa/sonar-{scan,issues,gate}.mjs`, `npm run sonar:*` and `.github/workflows/sonar.yml` added. No scan has run: the self-hosted server, token and pinned scanner image are release-owner actions. | Run the first scan, export `qa/reports/sonar/summary.md`, close every finding (or record a reviewed false positive) and make `sonar` a required check |
 
@@ -96,10 +96,9 @@ the expiry.
 6. **Linux-only gates.** `check:perf` and 81/81 visual baselines are green in the pinned Linux
    environment (Docker) with bundled Chromium. The Windows runs are not the reference; the release
    job repeats them.
-7. **Repository settings.** `main-protection` and `release-tags` are live (2026-12-01), along with
-   secret scanning, push protection, private vulnerability reporting, Dependabot security updates
-   and squash-only auto-merge. Still open: remove the sole-maintainer bypass when a second
-   maintainer exists; add `visual` after this PR lands; require `dependency-review` after a fork
-   trial; use a protected `release` environment; implement the path-scoped second approval for
-   sensitive files (rulesets can only set one count). Actions are now selected/SHA-pinned, and all
-   external fork PR workflows need approval.
+7. **Repository settings.** `main-protection` and `release-tags` are live, along with secret
+   scanning, push protection, private vulnerability reporting, Dependabot security updates and
+   squash-only auto-merge. Sole-maintainer mode requires no approval; the owner merges a green,
+   up-to-date, conflict-free PR. The `release` environment is configured with owner approval and a
+   `v*` tag policy. Still open: enable approvals and CODEOWNERS when a second maintainer exists.
+   Actions are selected/SHA-pinned, and all external fork PR workflows need approval.

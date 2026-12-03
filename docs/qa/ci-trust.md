@@ -12,11 +12,11 @@ human decision remains.
 | `pull_request_target` or `workflow_run` reaches secrets | Neither trigger is used; zizmor fails an unpinned action or excessive permission |
 | Installing a dependency runs code | `npm ci --ignore-scripts`, `.npmrc` with `ignore-scripts=true`, the `allowScripts` map in `package.json` |
 | A malicious dependency release | Reviewed allowlist and signatures (`security:deps`, `security:signatures`), audit gate, `dependency-review`, Dependabot cooldown, exact pins for the scraper stack |
-| A PR edits a workflow to gain power | CODEOWNERS covers `/.github/`, `.github/workflows/` and test configs; a maintainer approval is required; actions are pinned to SHAs |
+| A PR edits a workflow to gain power | CODEOWNERS marks `/.github/`, `.github/workflows/` and test configs; the owner reviews them while sole maintainer; a CODEOWNER approval is required after a second maintainer exists; actions are pinned to SHAs |
 | A malicious artifact is published | A release is built only from a tag on `main`; the release job does not consume PR artifacts; checksums are signed |
 | A runner is abused | `timeout-minutes`, concurrency groups, no self-hosted runners, outside-collaborator approval |
-| Tests are weakened | `check:test-focus` refuses `.only` and unexplained `.skip`/`.todo`; mutation ratchet; component coverage floor; CODEOWNERS on test configs |
-| An unauthorised merge | Branch ruleset with required checks, CODEOWNERS and linear history; auto-merge is a maintainer action, never a contributor action |
+| Tests are weakened | `check:test-focus` refuses `.only` and unexplained `.skip`/`.todo`; mutation ratchet; component coverage floor; CODEOWNERS marks test configs for owner review |
+| An unauthorised merge | Branch ruleset with required checks, up-to-date branch and linear history; auto-merge is a maintainer action, never a contributor action. CODEOWNERS approval is required after a second maintainer exists |
 
 ## What a PR workflow may touch
 
@@ -28,11 +28,12 @@ human decision remains.
 
 Auto-merge is enabled for maintainers only. It is not a contributor feature:
 
-1. A maintainer reviews the PR and enables auto-merge.
+1. A maintainer checks the diff and enables auto-merge.
 2. Every required check must be green with no flaky retry.
 3. The branch must be up to date and the PR must not touch a sensitive path (see
    `GOVERNANCE.md` and `.github/CODEOWNERS`).
-4. A sensitive path always needs a human CODEOWNER review, even when every check is green.
+4. A sensitive path always needs a human review. While there is one maintainer, that review is the
+   owner's; once a second maintainer exists, it needs a CODEOWNER approval.
 
 A Dependabot PR may inherit auto-merge only for a non-sensitive dev dependency, and only after CI.
 Never for the scraper stack, auth, crypto or database code.
@@ -41,8 +42,9 @@ Never for the scraper stack, auth, crypto or database code.
 
 - **A malicious change that passes tests and review can still merge.** The last control is a human
   review of the sensitive paths, not CI.
-- **A fork PR may have restricted check permissions.** CodeQL and dependency review are only marked
-  required after a real fork PR proves they run.
+- **A fork PR may have restricted check permissions.** CodeQL (`analyze`) is required and ran on
+  real fork PRs on 2026-12-03. `dependency-review` also ran but stays advisory to keep required
+  checks small.
 - **Flaky tests exist.** Nightly uses `failOnFlakyTests`; a flake is quarantined with an issue, never
   hidden by a retry.
 - **Merge queue is not part of phase 1.** `merge_group` must be supported by every required check
