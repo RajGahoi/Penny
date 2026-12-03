@@ -580,8 +580,8 @@
     "methods": ["GET", "POST", "PATCH"],
     "roles": {
       "GET": ["admin", "viewer", "editor"],
-      "POST": ["admin", "editor"],
-      "PATCH": ["admin", "editor"]
+      "POST": ["admin"],
+      "PATCH": ["admin"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 16777216,
@@ -778,13 +778,9 @@
     "rateLimit": null
   },
   "/api/integrations/[id]/wise-statement": {
-    "methods": [
-      "POST"
-    ],
+    "methods": ["POST"],
     "roles": {
-      "POST": [
-        "admin"
-      ]
+      "POST": ["admin"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
@@ -971,8 +967,8 @@
     "methods": ["GET", "POST", "PUT"],
     "roles": {
       "GET": ["admin", "viewer", "editor"],
-      "POST": ["admin", "viewer", "editor"],
-      "PUT": ["admin", "viewer", "editor"]
+      "POST": ["admin", "editor"],
+      "PUT": ["admin", "editor"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
@@ -991,7 +987,7 @@
     "methods": ["GET", "PUT"],
     "roles": {
       "GET": ["admin", "viewer", "editor"],
-      "PUT": ["admin", "viewer", "editor"]
+      "PUT": ["admin", "editor"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
@@ -1010,7 +1006,7 @@
   "/api/pip/eval": {
     "methods": ["POST"],
     "roles": {
-      "POST": ["admin", "viewer", "editor"]
+      "POST": ["admin", "editor"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
@@ -1020,7 +1016,7 @@
     "methods": ["GET", "POST"],
     "roles": {
       "GET": ["admin", "viewer", "editor"],
-      "POST": ["admin", "viewer", "editor"]
+      "POST": ["admin", "editor"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
@@ -1030,8 +1026,8 @@
     "methods": ["GET", "POST", "DELETE"],
     "roles": {
       "GET": ["admin", "viewer", "editor"],
-      "POST": ["admin", "viewer", "editor"],
-      "DELETE": ["admin", "viewer", "editor"]
+      "POST": ["admin", "editor"],
+      "DELETE": ["admin", "editor"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
@@ -1050,7 +1046,7 @@
     "methods": ["GET", "POST"],
     "roles": {
       "GET": ["admin", "viewer", "editor"],
-      "POST": ["admin", "viewer", "editor"]
+      "POST": ["admin", "editor"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
@@ -1060,7 +1056,7 @@
     "methods": ["GET", "DELETE"],
     "roles": {
       "GET": ["admin", "viewer", "editor"],
-      "DELETE": ["admin", "viewer", "editor"]
+      "DELETE": ["admin", "editor"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
@@ -1070,7 +1066,7 @@
     "methods": ["GET", "POST"],
     "roles": {
       "GET": ["admin", "viewer", "editor"],
-      "POST": ["admin", "viewer", "editor"]
+      "POST": ["admin", "editor"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
@@ -1079,7 +1075,7 @@
   "/api/pip/what-sees": {
     "methods": ["POST"],
     "roles": {
-      "POST": ["admin", "viewer", "editor"]
+      "POST": ["admin", "editor"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
