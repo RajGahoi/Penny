@@ -85,8 +85,8 @@
     "e2e": "playwright test",
     "e2e:p0": "playwright test",
     "e2e:rest": "playwright test",
-    "e2e:full": "playwright test",
-    "test:e2e:full": "playwright test",
+    "e2e:full": "node scripts/qa/e2e-full.mjs",
+    "test:e2e:full": "node scripts/qa/e2e-full.mjs",
     "test:a11y": "playwright test --project=a11y",
     "visual": "node scripts/qa/visual.mjs",
     "visual:update": "node scripts/qa/visual.mjs --update-snapshots"

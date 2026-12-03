@@ -32,6 +32,11 @@ Stability and QA release candidate. No new features. Tagging waits for the relea
   spaces are quoted.
 - `setup.mjs` checks the platform and Node version before building or installing, and importing the
   module no longer starts an install.
+- Windows `start.ps1`/`update.ps1` no longer abort on expected Docker misses ("no such volume" or a
+  container that is not healthy yet); quiet probes run with `Continue`, so a clean install and the
+  health wait work on stock Windows PowerShell 5.1.
+- `npm run e2e:full` now runs the P0 tier and then the rest on the same build, like CI, instead of
+  mixing every stateful project in one invocation.
 - The managed hosts block removes an orphan start marker and duplicate blocks; the Windows netstat
   parser no longer mistakes `:412340` for `:41234` or a wildcard bind for loopback.
 - `docker-compose.yml` and the start/update scripts accept `PENNY_CONTAINER_NAME`,

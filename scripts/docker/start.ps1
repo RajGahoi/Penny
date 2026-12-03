@@ -7,9 +7,34 @@ $container = if ($env:PENNY_CONTAINER_NAME) { $env:PENNY_CONTAINER_NAME } else {
 $volume = if ($env:PENNY_VOLUME_NAME) { $env:PENNY_VOLUME_NAME } else { "penny-data" }
 $image = "penny:" + $(if ($env:PENNY_IMAGE_TAG) { $env:PENNY_IMAGE_TAG } else { "latest" })
 
+# Docker writes "no such volume/container" to stderr. Under ErrorActionPreference=Stop a native
+# stderr line is terminating in Windows PowerShell 5.1, so expected misses run with Continue.
+function Invoke-Quiet {
+    param([scriptblock]$Command)
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        & $Command *> $null
+        return ($LASTEXITCODE -eq 0)
+    } finally {
+        $ErrorActionPreference = $previous
+    }
+}
+function Invoke-QuietOutput {
+    param([scriptblock]$Command)
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $out = & $Command 2>$null
+        if ($LASTEXITCODE -ne 0) { return $null }
+        return ($out -join "`n")
+    } finally {
+        $ErrorActionPreference = $previous
+    }
+}
+
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { Write-Host "Docker is not installed. Get it from https://www.docker.com/products/docker-desktop/ and try again."; exit 1 }
-docker version *> $null
-if ($LASTEXITCODE -ne 0) { Write-Host "Docker is not running. Start Docker Desktop and try again."; exit 1 }
+if (-not (Invoke-Quiet { docker version })) { Write-Host "Docker is not running. Start Docker Desktop and try again."; exit 1 }
 
 # Lets the update check compare the running version with the newest one.
 $env:PENNY_COMMIT = (git rev-parse --short HEAD 2>$null)
@@ -21,9 +46,8 @@ New-Item -ItemType Directory -Force imports | Out-Null
 # so the database is consistent; the old volume is removed only after the new one comes up healthy.
 $script:OldVolume = $null
 function Move-DataVolume {
-    docker volume inspect $volume *> $null
-    if ($LASTEXITCODE -eq 0) { return $true }
-    $old = docker inspect $container --format '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}' 2>$null
+    if (Invoke-Quiet { docker volume inspect $volume }) { return $true }
+    $old = Invoke-QuietOutput { docker inspect $container --format '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}' }
     if (-not $old -or $old -eq $volume) { return $true }
     Write-Host "Moving your data to the penny-data volume (one time)..."
     docker stop $container *> $null
@@ -40,7 +64,7 @@ function Move-DataVolume {
     return $true
 }
 function Remove-OldVolume {
-    if ($script:OldVolume) { docker volume rm $script:OldVolume *> $null; if ($LASTEXITCODE -eq 0) { Write-Host "Removed the old data volume." } }
+    if ($script:OldVolume) { if (Invoke-Quiet { docker volume rm $script:OldVolume }) { Write-Host "Removed the old data volume." } }
 }
 
 if (-not (Move-DataVolume)) { exit 1 }
@@ -50,7 +74,7 @@ docker compose up -d --build --remove-orphans
 if ($LASTEXITCODE -ne 0) { Write-Host "Build failed. See the messages above."; exit 1 }
 
 for ($i = 0; $i -lt 40; $i++) {
-    if ((docker inspect --format "{{.State.Health.Status}}" $container 2>$null) -eq "healthy") {
+    if ((Invoke-QuietOutput { docker inspect --format "{{.State.Health.Status}}" $container }) -eq "healthy") {
         Write-Host "Penny is running at $url"
         Remove-OldVolume
         Start-Process $url

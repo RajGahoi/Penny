@@ -7,17 +7,42 @@ $volume = if ($env:PENNY_VOLUME_NAME) { $env:PENNY_VOLUME_NAME } else { "penny-d
 $image = "penny:" + $(if ($env:PENNY_IMAGE_TAG) { $env:PENNY_IMAGE_TAG } else { "latest" })
 $previous = "penny:previous"
 
+# Docker writes "no such volume/container" to stderr. Under ErrorActionPreference=Stop a native
+# stderr line is terminating in Windows PowerShell 5.1, so expected misses run with Continue.
+function Invoke-Quiet {
+    param([scriptblock]$Command)
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        & $Command *> $null
+        return ($LASTEXITCODE -eq 0)
+    } finally {
+        $ErrorActionPreference = $previous
+    }
+}
+function Invoke-QuietOutput {
+    param([scriptblock]$Command)
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $out = & $Command 2>$null
+        if ($LASTEXITCODE -ne 0) { return $null }
+        return ($out -join "`n")
+    } finally {
+        $ErrorActionPreference = $previous
+    }
+}
+
 function Wait-Healthy {
     for ($i = 0; $i -lt 40; $i++) {
-        if ((docker inspect --format "{{.State.Health.Status}}" $container 2>$null) -eq "healthy") { return $true }
+        if ((Invoke-QuietOutput { docker inspect --format "{{.State.Health.Status}}" $container }) -eq "healthy") { return $true }
         Start-Sleep 3
     }
     return $false
 }
 
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { Write-Host "Docker is not installed. Get it from https://www.docker.com/products/docker-desktop/ and try again."; exit 1 }
-docker version *> $null
-if ($LASTEXITCODE -ne 0) { Write-Host "Docker is not running. Start Docker Desktop and try again."; exit 1 }
+if (-not (Invoke-Quiet { docker version })) { Write-Host "Docker is not running. Start Docker Desktop and try again."; exit 1 }
 
 # 1. Get the newest release (a vX.Y.Z tag), never unreleased work. A dirty checkout stops instead of being overwritten.
 if (git remote) {
@@ -33,7 +58,7 @@ if (git remote) {
 }
 
 # 2. Back up the database and encryption key inside the data volume (newest five are kept).
-$running = @($container) | Where-Object { (docker inspect --format "{{.State.Running}}" $_ 2>$null) -eq "true" } | Select-Object -First 1
+$running = @($container) | Where-Object { (Invoke-QuietOutput { docker inspect --format "{{.State.Running}}" $_ }) -eq "true" } | Select-Object -First 1
 if ($running) {
     docker exec $running node scripts/backup-data.mjs /data
     if ($LASTEXITCODE -ne 0) { Write-Host "Backup failed. Nothing was changed."; exit 1 }
@@ -43,9 +68,8 @@ if ($running) {
 # so the database is consistent; the old volume is removed only after the new one comes up healthy.
 $script:OldVolume = $null
 function Move-DataVolume {
-    docker volume inspect $volume *> $null
-    if ($LASTEXITCODE -eq 0) { return $true }
-    $old = docker inspect $container --format '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}' 2>$null
+    if (Invoke-Quiet { docker volume inspect $volume }) { return $true }
+    $old = Invoke-QuietOutput { docker inspect $container --format '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}' }
     if (-not $old -or $old -eq $volume) { return $true }
     Write-Host "Moving your data to the penny-data volume (one time)..."
     docker stop $container *> $null
@@ -62,13 +86,13 @@ function Move-DataVolume {
     return $true
 }
 function Remove-OldVolume {
-    if ($script:OldVolume) { docker volume rm $script:OldVolume *> $null; if ($LASTEXITCODE -eq 0) { Write-Host "Removed the old data volume." } }
+    if ($script:OldVolume) { if (Invoke-Quiet { docker volume rm $script:OldVolume }) { Write-Host "Removed the old data volume." } }
 }
 
 if (-not (Move-DataVolume)) { exit 1 }
 
 # 3. Keep the current image so we can go back to it.
-$current = @($image) | Where-Object { docker image inspect $_ *> $null; $LASTEXITCODE -eq 0 } | Select-Object -First 1
+$current = @($image) | Where-Object { Invoke-Quiet { docker image inspect $_ } } | Select-Object -First 1
 $hadPrevious = [bool]$current
 if ($hadPrevious) { docker tag $current $previous }
 
