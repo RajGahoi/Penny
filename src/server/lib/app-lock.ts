@@ -271,13 +271,15 @@ export type CheckResult =
 export async function checkSecret(secret: unknown, now = Date.now()): Promise<CheckResult> {
   const wait = backoff(now);
   if (wait) return wait;
+  // Count the attempt before the async scrypt, so parallel guesses hit the back-off too.
+  const charged = failed(now);
   const lock = readLock();
   if (
     !lock ||
     typeof secret !== "string" ||
     !((await verify(lock, secret)) || tryRecovery(lock, secret))
   )
-    return failed(now);
+    return charged;
   succeeded();
   return { ok: true };
 }

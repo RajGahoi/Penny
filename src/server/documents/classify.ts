@@ -17,10 +17,10 @@ export function classifyBytes(name: string, mime: string, bytes: Uint8Array): Do
   if (kind === "pdf") {
     if (byName === "statement" || byName === "other") {
       const lower = name.toLowerCase();
-      if (/pension|×’×ž×œ|×¤×¡×™×”|×”×©×ª×œ×ž×•×ª/.test(lower)) return "pension_report";
-      if (/policy|×¤×•×œ×™×¡×”|×‘×™×˜×•×—/.test(lower)) return "insurance_policy";
-      if (/106|tax|×ž×¡|×˜×•×¤×¡/.test(lower)) return "tax_form";
-      if (/receipt|×§×‘×œ×”|×—×©×‘×•× ×™×ª/.test(lower)) return "receipt";
+      if (/pension|גמל|פסיה|השתלמות/.test(lower)) return "pension_report";
+      if (/policy|פוליסה|ביטוח/.test(lower)) return "insurance_policy";
+      if (/106|tax|מס|טופס/.test(lower)) return "tax_form";
+      if (/receipt|קבלה|חשבונית/.test(lower)) return "receipt";
     }
     return byName === "other" ? "statement" : byName;
   }

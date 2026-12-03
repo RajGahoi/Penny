@@ -18,6 +18,10 @@ a signed tag. No gate is waived for a release; a gate that cannot run blocks it.
       were exported by a maintainer, and every reachable High/Critical has a fix or a documented
       accepted risk with an owner, proof of unreachability and an expiry.
 - [ ] `npm run security:gate` and `dependency-review` are green.
+- [ ] `npm run sonar:scan`, `npm run sonar:issues` and `npm run sonar:gate` are green against the
+      self-hosted server; `qa/reports/sonar/summary.md` shows 0 open findings and 0 hotspots to review.
+- [ ] The install matrix is green (`qa/reports/install-*.json`) or the VM-only rows have a dated
+      release-owner record.
 - [ ] `npm run check:encoding` is green (no U+FFFD or mojibake in docs, messages or release notes).
 - [ ] OpenAPI drift is clean (`npm run check:openapi`) and no breaking diff was merged without a
       version note.
@@ -48,7 +52,9 @@ Only then does the desktop matrix build:
 
 1. `git tag -s vX.Y.Z -m "vX.Y.Z"` and push the tag.
 2. The release workflow refuses a tag that is not on `main`, builds, attests provenance and uploads
-   the SBOM, checksums and installers. It never consumes an artifact produced by a pull request.
+   the SBOM, checksums and installers. The `publish` job then waits for owner approval in the
+   `release` environment, which only accepts `v*` tags and cannot be bypassed by admins. It never
+   consumes an artifact produced by a pull request.
 3. Verify the provenance and checksum from a clean machine before announcing.
 
 ## Rollback

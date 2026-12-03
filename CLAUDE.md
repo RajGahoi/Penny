@@ -15,7 +15,13 @@ npx vitest run tests/fi.test.ts          # single file
 npx vitest run -t "name of test"         # single test by name
 npx playwright test          # e2e (e2e/)
 npm run build
+npm run check:openapi        # OpenAPI spec in sync (regen: npm run docs:openapi)
+npm run check:encoding       # file encoding check
+npm run check:anonymity      # no personal data in tracked files
+npm run security:deps        # dependency pin check; runs automatically before dev/start
 ```
+
+`npm start` serves on 127.0.0.1:41234 (dev uses 3000). `npm run demo` runs with seeded demo data.
 
 Node 22+. Data lives in `PENNY_DATA_DIR` or `./data` (`penny.db` + encryption key).
 

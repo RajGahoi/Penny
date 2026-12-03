@@ -138,6 +138,8 @@ jobs:
   publish:
     needs: [desktop, attest]
     runs-on: ubuntu-latest
+    # Signing and publishing wait for the owner approval in the release environment.
+    environment: release
     # Only the job that creates the release may write to the repository.
     permissions:
       contents: write

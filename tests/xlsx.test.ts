@@ -107,6 +107,22 @@ describe("readXlsx", () => {
     expect(await readXlsx(bytes, { maxUncompressed: total })).toEqual([["x"]]);
   });
 
+  it("parses unclosed tags in linear time (no regex backtracking)", async () => {
+    const evil = '<row r="1"><c><v>1</v></c>'.repeat(80_000) + "<row";
+    const si = "<si><t>x</t>".repeat(80_000);
+    const bytes = await zip(
+      {
+        "[Content_Types].xml": "<Types/>",
+        "xl/sharedStrings.xml": `<sst>${si}</sst>`,
+        "xl/worksheets/sheet1.xml": `<worksheet><sheetData><row r="1"><c><v>7</v></c></row>${evil}</sheetData></worksheet>`,
+      },
+      [],
+    );
+    const t = performance.now();
+    expect(await readXlsx(bytes)).toEqual([["7"]]);
+    expect(performance.now() - t).toBeLessThan(2_000);
+  });
+
   it("rejects non-zip input", async () => {
     await expect(readXlsx(new TextEncoder().encode("a,b\n1,2"))).rejects.toThrow();
   });

@@ -87,6 +87,8 @@ export function runMigrations(db: Database.Database): void {
       "102_goal_account_links.sql",
       "103_session_meta.sql",
       "104_price_alerts.sql",
+      "105_access_ip_attempts.sql",
+      "106_description_source.sql",
     ].some((f) => !applied.has(f) && files.includes(f))
       ? backupBeforeProfiles(db)
       : null;

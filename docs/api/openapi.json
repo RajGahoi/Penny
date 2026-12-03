@@ -5617,8 +5617,7 @@
         },
         "x-penny-policy": {
           "roles": [
-            "admin",
-            "editor"
+            "admin"
           ],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
@@ -5681,8 +5680,7 @@
         },
         "x-penny-policy": {
           "roles": [
-            "admin",
-            "editor"
+            "admin"
           ],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
@@ -10158,7 +10156,6 @@
         "x-penny-policy": {
           "roles": [
             "admin",
-            "viewer",
             "editor"
           ],
           "workspaceScoped": true,
@@ -10223,7 +10220,6 @@
         "x-penny-policy": {
           "roles": [
             "admin",
-            "viewer",
             "editor"
           ],
           "workspaceScoped": true,
@@ -10408,7 +10404,6 @@
         "x-penny-policy": {
           "roles": [
             "admin",
-            "viewer",
             "editor"
           ],
           "workspaceScoped": true,
@@ -10591,7 +10586,6 @@
         "x-penny-policy": {
           "roles": [
             "admin",
-            "viewer",
             "editor"
           ],
           "workspaceScoped": true,
@@ -10709,7 +10703,6 @@
         "x-penny-policy": {
           "roles": [
             "admin",
-            "viewer",
             "editor"
           ],
           "workspaceScoped": true,
@@ -10827,7 +10820,6 @@
         "x-penny-policy": {
           "roles": [
             "admin",
-            "viewer",
             "editor"
           ],
           "workspaceScoped": true,
@@ -10892,7 +10884,6 @@
         "x-penny-policy": {
           "roles": [
             "admin",
-            "viewer",
             "editor"
           ],
           "workspaceScoped": true,
@@ -11063,7 +11054,6 @@
         "x-penny-policy": {
           "roles": [
             "admin",
-            "viewer",
             "editor"
           ],
           "workspaceScoped": true,
@@ -11203,7 +11193,6 @@
         "x-penny-policy": {
           "roles": [
             "admin",
-            "viewer",
             "editor"
           ],
           "workspaceScoped": true,
@@ -11343,7 +11332,6 @@
         "x-penny-policy": {
           "roles": [
             "admin",
-            "viewer",
             "editor"
           ],
           "workspaceScoped": true,
@@ -11410,7 +11398,6 @@
         "x-penny-policy": {
           "roles": [
             "admin",
-            "viewer",
             "editor"
           ],
           "workspaceScoped": true,
